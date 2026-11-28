@@ -185,3 +185,7 @@ Exact 21,894,085-byte original SHA-256 `a5cc92a07aced1ef5c28c775d0c1683e4fa91533
 ### F1.26 — first-save recovery hardening
 
 The first successful 16.2 save now creates a validated backup even when the migrated state is unchanged. Changed saves rotate the valid previous primary; corrupted primaries do not replace a valid recovery copy. Missing/corrupt backups are repaired, future versions and concurrent primary changes are still protected, and backup write failures are reported with retry available. Added VM regression tests and actual offline corrupt-primary recovery to both browser gates. The original 16.2 source checksum and other six games remain unchanged; only the integration adapter checksum changes. F1.26 was not previously deployed.
+
+## F1.27 — SHADOW BLADE lobby branding
+
+Rename the released Huyền Ảnh card to SHADOW BLADE in the public Xi catalog, remove the unreleased titles and their discovery section, and retain seven playable games only. The internal `huyen-anh` ID, version 0.82.3, game bytes, path and save keys remain unchanged so a shell-only update neither requires a game redownload nor affects progress. In-game original branding is unchanged. All migration and offline browser gates remain mandatory; the planned-title validator is exercised by a synthetic test fixture.

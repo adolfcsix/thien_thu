@@ -1,4 +1,4 @@
-"""Actual F1.26 site: seven titles, independent downloads and offline return."""
+"""Actual F1.27 site: seven titles, independent downloads and offline return."""
 import argparse,functools,http.server,threading,tempfile,shutil,json,hashlib
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -22,9 +22,9 @@ with tempfile.TemporaryDirectory() as tmp:
    # during claim can leave a replacement WebKit tab uncontrolled. Poll actual
    # VERSION replies, not a cached lifecycle-state snapshot.
    expected_hash=hashlib.sha256((a.site/'index.html').read_bytes()).hexdigest()
-   expected_worker={'version':'1.26.0','scope':url,'shell':'xi:'+url+':shell:1.26.0'}
+   expected_worker={'version':'1.27.0','scope':url,'shell':'xi:'+url+':shell:1.27.0'}
    page=ctx.new_page();page.on('dialog',lambda d:d.accept());page.bring_to_front()
-   response=page.goto(url+'index.html?xi-release=1.26.0',wait_until='domcontentloaded')
+   response=page.goto(url+'index.html?xi-release=1.27.0',wait_until='domcontentloaded')
    assert response and response.ok
    assert hashlib.sha256(response.body()).hexdigest()==expected_hash,('online shell',page.title())
    import time
@@ -38,7 +38,7 @@ with tempfile.TemporaryDirectory() as tmp:
      if reply==expected_worker:break
     if last.get('active')=='activated' and not last.get('installing') and not last.get('waiting') and time.monotonic()>=next_navigation:
      # Real navigation, no unregister, skipWaiting, cache injection or offline bypass.
-     response=page.goto(url+'index.html?xi-release=1.26.0',wait_until='domcontentloaded')
+     response=page.goto(url+'index.html?xi-release=1.27.0',wait_until='domcontentloaded')
      assert response and response.ok
      assert hashlib.sha256(response.body()).hexdigest()==expected_hash
      next_navigation=time.monotonic()+10
@@ -50,18 +50,25 @@ with tempfile.TemporaryDirectory() as tmp:
    ctx.set_offline(True)
    try:
     response=page.goto(url,wait_until='domcontentloaded')
-    assert response and response.ok and response.header_value('x-xi-shell-version')=='1.26.0',('offline shell',response.all_headers() if response else None)
+    assert response and response.ok and response.header_value('x-xi-shell-version')=='1.27.0',('offline shell',response.all_headers() if response else None)
     assert hashlib.sha256(response.body()).hexdigest()==expected_hash
     assert rpc(page,'VERSION')['value']==expected_worker
-    page.wait_for_function("globalThis.XI_CATALOG?.HUB_VERSION==='1.26.0'")
+    page.wait_for_function("globalThis.XI_CATALOG?.HUB_VERSION==='1.27.0'")
    finally:
     ctx.set_offline(False)
    page.locator('#intro').wait_for(state='hidden')
    page.locator('#discover h2').wait_for()
-   assert page.evaluate('XI_CATALOG.HUB_VERSION')=='1.26.0'
+   assert page.evaluate('XI_CATALOG.HUB_VERSION')=='1.27.0'
    ids=['legacy','cubiq','block-nova','feather-fury','ky-vien','garden-through-time','huyen-anh']
    assert page.evaluate('XI_CATALOG.released.map(g=>g.id)')==ids
+   assert page.evaluate("XI_CATALOG.games.length===7&&XI_CATALOG.games.every(g=>g.status==='released')")
+   assert page.evaluate("XI_CATALOG.getGame('huyen-anh').title==='SHADOW BLADE'")
+   assert page.locator('#planned').count()==0
+   assert page.get_by_text('Đang phát triển',exact=True).count()==0
+   assert page.get_by_text('Chưa phát hành',exact=True).count()==0
    page.wait_for_function("document.querySelectorAll('#featured article').length===7")
+   assert page.locator('#featured article[data-game-id="huyen-anh"]').get_by_text('SHADOW BLADE',exact=True).count()==1
+   print('PASS public catalog: Shadow Blade, no planned section and seven released titles',flush=True)
    # Local cover assets are versioned shell resources and remain readable offline.
    ctx.set_offline(True)
    try:
