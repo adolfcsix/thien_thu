@@ -1,4 +1,4 @@
-"""Actual F1.30 site: eight titles, independent downloads and offline return."""
+"""Actual F1.31 site: eight titles, independent downloads and offline return."""
 import argparse,functools,http.server,threading,tempfile,shutil,json,hashlib
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -22,9 +22,9 @@ with tempfile.TemporaryDirectory() as tmp:
    # during claim can leave a replacement WebKit tab uncontrolled. Poll actual
    # VERSION replies, not a cached lifecycle-state snapshot.
    expected_hash=hashlib.sha256((a.site/'index.html').read_bytes()).hexdigest()
-   expected_worker={'version':'1.30.0','scope':url,'shell':'xi:'+url+':shell:1.30.0'}
+   expected_worker={'version':'1.31.0','scope':url,'shell':'xi:'+url+':shell:1.31.0'}
    page=ctx.new_page();page.on('dialog',lambda d:d.accept());page.bring_to_front()
-   response=page.goto(url+'index.html?xi-release=1.30.0',wait_until='domcontentloaded')
+   response=page.goto(url+'index.html?xi-release=1.31.0',wait_until='domcontentloaded')
    assert response and response.ok
    assert hashlib.sha256(response.body()).hexdigest()==expected_hash,('online shell',page.title())
    import time
@@ -38,7 +38,7 @@ with tempfile.TemporaryDirectory() as tmp:
      if reply==expected_worker:break
     if last.get('active')=='activated' and not last.get('installing') and not last.get('waiting') and time.monotonic()>=next_navigation:
      # Real navigation, no unregister, skipWaiting, cache injection or offline bypass.
-     response=page.goto(url+'index.html?xi-release=1.30.0',wait_until='domcontentloaded')
+     response=page.goto(url+'index.html?xi-release=1.31.0',wait_until='domcontentloaded')
      assert response and response.ok
      assert hashlib.sha256(response.body()).hexdigest()==expected_hash
      next_navigation=time.monotonic()+10
@@ -50,15 +50,15 @@ with tempfile.TemporaryDirectory() as tmp:
    ctx.set_offline(True)
    try:
     response=page.goto(url,wait_until='domcontentloaded')
-    assert response and response.ok and response.header_value('x-xi-shell-version')=='1.30.0',('offline shell',response.all_headers() if response else None)
+    assert response and response.ok and response.header_value('x-xi-shell-version')=='1.31.0',('offline shell',response.all_headers() if response else None)
     assert hashlib.sha256(response.body()).hexdigest()==expected_hash
     assert rpc(page,'VERSION')['value']==expected_worker
-    page.wait_for_function("globalThis.XI_CATALOG?.HUB_VERSION==='1.30.0'")
+    page.wait_for_function("globalThis.XI_CATALOG?.HUB_VERSION==='1.31.0'")
    finally:
     ctx.set_offline(False)
    page.locator('#intro').wait_for(state='hidden')
    page.locator('#discover h2').wait_for()
-   assert page.evaluate('XI_CATALOG.HUB_VERSION')=='1.30.0'
+   assert page.evaluate('XI_CATALOG.HUB_VERSION')=='1.31.0'
    ids=['legacy','cubiq','block-nova','feather-fury','ky-vien','garden-through-time','huyen-anh','traffic-loop']
    assert page.evaluate('XI_CATALOG.released.map(g=>g.id)')==ids
    assert page.evaluate("XI_CATALOG.games.length===8&&XI_CATALOG.games.every(g=>g.status==='released')")
@@ -84,7 +84,7 @@ with tempfile.TemporaryDirectory() as tmp:
    for gid in ids: assert rpc(page,'INSTALL',gid)['ok'],gid
    state=rpc(page,'DETAILS')['value'];assert all(state[g]['ready'] for g in ids)
    assert state['feather-fury']['installedVersion']=='16.2'
-   assert state['ky-vien']['installedVersion']=='1.0' and state['garden-through-time']['installedVersion']=='0.90.2' and state['huyen-anh']['installedVersion']=='0.82.3'
+   assert state['ky-vien']['installedVersion']=='1.0' and state['garden-through-time']['installedVersion']=='0.90.3' and state['huyen-anh']['installedVersion']=='0.82.3'
    page.evaluate("""()=>{localStorage.setItem('ky-vien-theme','light');localStorage.setItem('garden-audio-v1',JSON.stringify({music:0,effects:0,muted:true}))}""")
    ctx.set_offline(True)
    for gid in ('ky-vien','garden-through-time'):
@@ -134,7 +134,9 @@ with tempfile.TemporaryDirectory() as tmp:
     page.locator('#gameDetailClose').click();d.wait_for(state='hidden')
    page.set_viewport_size({'width':390,'height':844});ctx.set_offline(False)
    print('PASS eight public manuals, no private terminology, offline and responsive dialogs',flush=True)
+   assert page.locator('#gardenSandbox').count()==0 and page.locator('#xiSettingsAccess').count()==0
    def unlock_garden():
+    page.locator('#settingsToggle').click()
     assert page.locator('#gardenSandbox').is_hidden()
     page.locator('#xiSettingsAccess').click()
     # Existing private PIN is supplied only to the fixture, never public manuals.
@@ -143,15 +145,15 @@ with tempfile.TemporaryDirectory() as tmp:
     assert page.locator('#gardenSandbox').is_hidden()
     page.locator('#xiSettingsPin').fill('040804');page.locator('#xiSettingsGate button[type=submit]').click()
     page.locator('#gardenSandbox').wait_for()
-   # Launch Sandbox through lobby settings, even offline. Keep the normal save exact.
+   # Launch the game and unlock the private settings in-game, even offline.
    ns='xi:game:garden-through-time:'
    normal_key=ns+'garden-time-v1';sandbox_key=ns+'sandbox-progress-v1'
    normal_save=json.dumps({'intl':0,'china':0,'economy':{'intl':{'coins':123,'plants':{}},'china':{'coins':456,'plants':{}}}},separators=(',',':'))
    page.evaluate('([k,v])=>localStorage.setItem(k,v)',[normal_key,normal_save])
-   page.get_by_role('button',name='Cài đặt',exact=True).click()
+   ctx.set_offline(True)
+   page.goto(url+'games/garden-through-time/index.html');page.locator('#continueAdventure').wait_for()
    unlock_garden()
    assert page.locator('[data-garden-option]').count()==9
-   ctx.set_offline(True)
    page.locator('#gardenSandboxLaunch').click()
    page.wait_for_url('**/games/garden-through-time/index.html?sandbox=1')
    page.locator('#xi-sandbox-label').wait_for()
@@ -169,14 +171,16 @@ with tempfile.TemporaryDirectory() as tmp:
    page.locator('#levels button').first.click();page.locator('#autoDeck').click();page.locator('#fight').click();page.locator('#board').wait_for()
    assert page.evaluate('g.sun>=9999&&g.food>=3')
    assert page.locator('#foodCount887').inner_text()=='∞'
-   page.locator('#xi-return').click();page.locator('#discover h2').wait_for()
+   # Switch back from native settings during a paused battle; keep both saves.
+   sandbox_before=page.evaluate('(k)=>localStorage.getItem(k)',sandbox_key)
+   unlock_garden();page.locator('#gardenNormalLaunch').click()
+   page.wait_for_url('**/games/garden-through-time/index.html');page.locator('#continueAdventure').wait_for()
    assert page.evaluate('(k)=>localStorage.getItem(k)',normal_key)==normal_save
+   assert page.evaluate('(k)=>localStorage.getItem(k)',sandbox_key)==sandbox_before
    page.goto(url+'games/garden-through-time/index.html?sandbox=1');page.locator('#continueAdventure').wait_for()
    assert page.evaluate("!XI_SANDBOX&&economy.intl.coins===123&&plantRank(economy.intl,'pea')===1&&save.intl===0")
    assert page.evaluate("new Game('intl',0).food===1&&!costumeOptions('intl','pea',1).find(x=>x.id==='gold').unlocked")
    assert page.locator('#xi-sandbox-label').is_hidden()
-   page.locator('#xi-return').click();page.locator('#discover h2').wait_for()
-   page.get_by_role('button',name='Cài đặt',exact=True).click()
    unlock_garden()
    page.locator('#gardenSandboxReset').click()
    assert page.evaluate('(k)=>localStorage.getItem(k)',sandbox_key) is None
@@ -188,7 +192,7 @@ with tempfile.TemporaryDirectory() as tmp:
    assert page.evaluate('(k)=>localStorage.getItem(k)',normal_key)==normal_save
    page.locator('#xi-return').click();page.locator('#discover h2').wait_for()
    ctx.set_offline(False)
-   print('PASS Garden 0.90.1, 173 plants, 310 campaign stages, Sandbox full unlock, independent normal save, reset and offline launch',flush=True)
+   print('PASS Garden native PIN settings, 9 switches, 173 plants, 310 stages, in-game mode switching, separate saves, reset and offline launch',flush=True)
    # Preserve the native 0.90.1 optimistic save-conflict check in normal mode.
    ctx.set_offline(True)
    page.goto(url+'games/garden-through-time/index.html');page.locator('#continueAdventure').wait_for()

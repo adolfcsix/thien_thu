@@ -78,7 +78,7 @@ jobs:
           python candidate/tests/imported-ui.py
           python candidate/tests/personalization-ui.py
           python candidate/tests/layout.py
-      - name: Integrate and verify F1.30 eight-game release
+      - name: Integrate and verify F1.31 eight-game release
         run: |
           python3 updates/six-games/apply.py candidate release
           cp release.zip baseline-f125.zip
@@ -89,6 +89,7 @@ jobs:
           python3 updates/traffic-loop-101/apply.py release
           python3 updates/garden-0901/apply.py release
           python3 updates/public-guides/apply.py release
+          python3 updates/garden-private-settings/apply.py release
           python3 updates/six-games/freeze.py release
           sha256sum release.zip > release.sha256
       - uses: actions/upload-artifact@v4
@@ -222,7 +223,7 @@ jobs:
         run: |
           python -m pip install playwright
           python -m playwright install --with-deps ${{ matrix.engine }}
-      - name: F1.30 actual eight-game release acceptance
+      - name: F1.31 actual eight-game release acceptance
         run: |
           set -o pipefail
           sha256sum -c release.sha256
@@ -292,7 +293,7 @@ jobs:
           mkdir canonical
           unzip -q release.zip -d canonical
           python3 canonical/tools/verify-source.py canonical
-          branch="consolidation/f1.30-$(echo "$GITHUB_SHA" | cut -c1-12)"
+          branch="consolidation/f1.31-$(echo "$GITHUB_SHA" | cut -c1-12)"
           git config user.name "Xi release automation"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -c "$branch"
