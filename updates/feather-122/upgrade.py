@@ -18,9 +18,18 @@ with tempfile.TemporaryDirectory() as tmp:
  server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Handler,directory=str(root)));threading.Thread(target=server.serve_forever,daemon=True).start();url=f'http://127.0.0.1:{server.server_port}/thien_thu/'
  try:
   with sync_playwright() as pw:
-   browser=getattr(pw,args.engine).launch();ctx=browser.new_context(viewport={'width':390,'height':844},is_mobile=True,has_touch=True,reduced_motion='reduce');ctx.set_default_timeout(30000);page=ctx.new_page();page.goto(url)
-   probe=ctx.new_page();probe.goto(f'http://127.0.0.1:{server.server_port}/probe.html');probe.wait_for_function("async url=>{const r=await navigator.serviceWorker.getRegistration(url);return r?.active?.state==='activated'&&!r.installing&&!r.waiting}",arg=url,timeout=60000);page.close();page=ctx.new_page();page.goto(url);probe.close()
-   page.wait_for_function('navigator.serviceWorker.controller?.state==="activated"');page.locator('#discover h2').wait_for()
+   browser=getattr(pw,args.engine).launch();ctx=browser.new_context(viewport={'width':390,'height':844},is_mobile=True,has_touch=True,reduced_motion='reduce');ctx.set_default_timeout(90000);page=ctx.new_page();page.bring_to_front();page.goto(url,wait_until='domcontentloaded')
+   # Keep the original foreground client alive until the older worker has actually claimed it.
+   import time
+   deadline=time.monotonic()+90;next_nav=time.monotonic()+5
+   while time.monotonic()<deadline:
+    state=page.evaluate('''async()=>{const r=await navigator.serviceWorker.getRegistration();return {active:r?.active?.state,installing:r?.installing?.state,waiting:r?.waiting?.state,controller:navigator.serviceWorker.controller?.state}}''')
+    if state.get('controller')=='activated':break
+    if state.get('active')=='activated' and not state.get('installing') and not state.get('waiting') and time.monotonic()>=next_nav:
+     page.goto(url+'index.html?xi-baseline-ready=1',wait_until='domcontentloaded');next_nav=time.monotonic()+5
+    page.wait_for_timeout(500)
+   else:raise AssertionError(('legacy worker did not control foreground client',state))
+   page.locator('#discover h2').wait_for()
    for g in ['legacy','cubiq','block-nova','feather-fury']:assert rpc(page,'INSTALL',g)['ok']
    page.goto(url+'games/feather-fury/index.html');page.locator('#canvas').wait_for();page.locator('#menu').click();page.get_by_role('button',name='Về sảnh Xi',exact=True).click();page.get_by_role('button',name='Xác nhận về sảnh',exact=True).click();page.locator('#discover h2').wait_for()
    oldkey='xi:game:feather-fury:ff10-progress';newkey='xi:game:feather-fury:ff14.1-progress';fixture=json.loads(page.evaluate('(k)=>localStorage.getItem(k)',oldkey));fixture.update(coins=12345,feathers=567);fixture['stars'][0]=3;fixture['best'][0]=777;fixture['claimed'][0]=True;fixture['birds'][0]['lv']=5;oldsave=json.dumps(fixture);page.evaluate('([k,v])=>localStorage.setItem(k,v)',[oldkey,oldsave])

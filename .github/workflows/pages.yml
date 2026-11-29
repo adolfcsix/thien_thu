@@ -78,7 +78,7 @@ jobs:
           python candidate/tests/imported-ui.py
           python candidate/tests/personalization-ui.py
           python candidate/tests/layout.py
-      - name: Integrate and verify F1.27 seven-game release
+      - name: Integrate and verify F1.28 eight-game release
         run: |
           python3 updates/six-games/apply.py candidate release
           cp release.zip baseline-f125.zip
@@ -86,6 +86,7 @@ jobs:
           python3 updates/feather-162/apply.py release
           node updates/feather-162/save-test.cjs release/site/games/feather-fury/index.html
           python3 updates/shadow-blade-brand/apply.py release
+          python3 updates/traffic-loop-101/apply.py release
           python3 updates/six-games/freeze.py release
           sha256sum release.zip > release.sha256
       - uses: actions/upload-artifact@v4
@@ -219,7 +220,7 @@ jobs:
         run: |
           python -m pip install playwright
           python -m playwright install --with-deps ${{ matrix.engine }}
-      - name: F1.27 actual seven-game release acceptance
+      - name: F1.28 actual eight-game release acceptance
         run: |
           set -o pipefail
           sha256sum -c release.sha256
@@ -247,7 +248,7 @@ jobs:
         run: |
           sha256sum -c candidate.sha256
           unzip -q candidate.zip -d candidate
-      - name: Extract verified seven-game release
+      - name: Extract verified eight-game release
         run: |
           sha256sum -c release.sha256
           unzip -q release.zip -d release
@@ -289,13 +290,13 @@ jobs:
           mkdir canonical
           unzip -q release.zip -d canonical
           python3 canonical/tools/verify-source.py canonical
-          branch="consolidation/f1.27-$(echo "$GITHUB_SHA" | cut -c1-12)"
+          branch="consolidation/f1.28-$(echo "$GITHUB_SHA" | cut -c1-12)"
           git config user.name "Xi release automation"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -c "$branch"
           git add -f canonical
           git diff --cached --stat
-          git commit -m "Consolidated seven-game source verified at $GITHUB_SHA"
+          git commit -m "Consolidated eight-game source verified at $GITHUB_SHA"
           if git ls-remote --exit-code --heads origin "$branch" >/dev/null; then
             echo "Snapshot branch already exists; refusing to overwrite"
             exit 1

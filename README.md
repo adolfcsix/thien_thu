@@ -189,3 +189,7 @@ The first successful 16.2 save now creates a validated backup even when the migr
 ## F1.27 — SHADOW BLADE lobby branding
 
 Rename the released Huyền Ảnh card to SHADOW BLADE in the public Xi catalog, remove the unreleased titles and their discovery section, and retain seven playable games only. The internal `huyen-anh` ID, version 0.82.3, game bytes, path and save keys remain unchanged so a shell-only update neither requires a game redownload nor affects progress. In-game original branding is unchanged. All migration and offline browser gates remain mandatory; the planned-title validator is exercised by a synthetic test fixture.
+
+## F1.28 — Traffic Loop 1.0.1
+
+Eight released games only; SHADOW BLADE branding retained. Exact original Traffic Loop HTML is pinned by SHA-256, with a scoped save document, same-origin legacy copy, return-to-hub controls, cover art and offline package. Other seven modules remain byte-identical. Tests include actual install, checkpoint/reopen offline, independent removal/reinstall, and native checksum validation. Legacy Feather first-claim test now keeps the foreground tab until the worker controls it; no regression gates removed.

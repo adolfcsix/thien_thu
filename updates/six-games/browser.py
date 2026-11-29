@@ -1,4 +1,4 @@
-"""Actual F1.27 site: seven titles, independent downloads and offline return."""
+"""Actual F1.28 site: eight titles, independent downloads and offline return."""
 import argparse,functools,http.server,threading,tempfile,shutil,json,hashlib
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -22,9 +22,9 @@ with tempfile.TemporaryDirectory() as tmp:
    # during claim can leave a replacement WebKit tab uncontrolled. Poll actual
    # VERSION replies, not a cached lifecycle-state snapshot.
    expected_hash=hashlib.sha256((a.site/'index.html').read_bytes()).hexdigest()
-   expected_worker={'version':'1.27.0','scope':url,'shell':'xi:'+url+':shell:1.27.0'}
+   expected_worker={'version':'1.28.0','scope':url,'shell':'xi:'+url+':shell:1.28.0'}
    page=ctx.new_page();page.on('dialog',lambda d:d.accept());page.bring_to_front()
-   response=page.goto(url+'index.html?xi-release=1.27.0',wait_until='domcontentloaded')
+   response=page.goto(url+'index.html?xi-release=1.28.0',wait_until='domcontentloaded')
    assert response and response.ok
    assert hashlib.sha256(response.body()).hexdigest()==expected_hash,('online shell',page.title())
    import time
@@ -38,7 +38,7 @@ with tempfile.TemporaryDirectory() as tmp:
      if reply==expected_worker:break
     if last.get('active')=='activated' and not last.get('installing') and not last.get('waiting') and time.monotonic()>=next_navigation:
      # Real navigation, no unregister, skipWaiting, cache injection or offline bypass.
-     response=page.goto(url+'index.html?xi-release=1.27.0',wait_until='domcontentloaded')
+     response=page.goto(url+'index.html?xi-release=1.28.0',wait_until='domcontentloaded')
      assert response and response.ok
      assert hashlib.sha256(response.body()).hexdigest()==expected_hash
      next_navigation=time.monotonic()+10
@@ -50,29 +50,29 @@ with tempfile.TemporaryDirectory() as tmp:
    ctx.set_offline(True)
    try:
     response=page.goto(url,wait_until='domcontentloaded')
-    assert response and response.ok and response.header_value('x-xi-shell-version')=='1.27.0',('offline shell',response.all_headers() if response else None)
+    assert response and response.ok and response.header_value('x-xi-shell-version')=='1.28.0',('offline shell',response.all_headers() if response else None)
     assert hashlib.sha256(response.body()).hexdigest()==expected_hash
     assert rpc(page,'VERSION')['value']==expected_worker
-    page.wait_for_function("globalThis.XI_CATALOG?.HUB_VERSION==='1.27.0'")
+    page.wait_for_function("globalThis.XI_CATALOG?.HUB_VERSION==='1.28.0'")
    finally:
     ctx.set_offline(False)
    page.locator('#intro').wait_for(state='hidden')
    page.locator('#discover h2').wait_for()
-   assert page.evaluate('XI_CATALOG.HUB_VERSION')=='1.27.0'
-   ids=['legacy','cubiq','block-nova','feather-fury','ky-vien','garden-through-time','huyen-anh']
+   assert page.evaluate('XI_CATALOG.HUB_VERSION')=='1.28.0'
+   ids=['legacy','cubiq','block-nova','feather-fury','ky-vien','garden-through-time','huyen-anh','traffic-loop']
    assert page.evaluate('XI_CATALOG.released.map(g=>g.id)')==ids
-   assert page.evaluate("XI_CATALOG.games.length===7&&XI_CATALOG.games.every(g=>g.status==='released')")
+   assert page.evaluate("XI_CATALOG.games.length===8&&XI_CATALOG.games.every(g=>g.status==='released')")
    assert page.evaluate("XI_CATALOG.getGame('huyen-anh').title==='SHADOW BLADE'")
    assert page.locator('#planned').count()==0
    assert page.get_by_text('Đang phát triển',exact=True).count()==0
    assert page.get_by_text('Chưa phát hành',exact=True).count()==0
-   page.wait_for_function("document.querySelectorAll('#featured article').length===7")
+   page.wait_for_function("document.querySelectorAll('#featured article').length===8")
    assert page.locator('#featured article[data-game-id="huyen-anh"]').get_by_text('SHADOW BLADE',exact=True).count()==1
-   print('PASS public catalog: Shadow Blade, no planned section and seven released titles',flush=True)
+   print('PASS public catalog: Shadow Blade, no planned section and eight released titles',flush=True)
    # Local cover assets are versioned shell resources and remain readable offline.
    ctx.set_offline(True)
    try:
-    for gid in ('feather-fury','ky-vien','garden-through-time','huyen-anh'):
+    for gid in ('feather-fury','ky-vien','garden-through-time','huyen-anh','traffic-loop'):
      cover='assets/'+gid+('-cover.webp' if gid=='huyen-anh' else '-cover.svg')
      # The lobby refreshes cards asynchronously; poll the current live node
      # rather than scrolling a stale ElementHandle. Keep image and offline hash gates.
@@ -80,7 +80,7 @@ with tempfile.TemporaryDirectory() as tmp:
      actual=page.evaluate('''async p=>{const r=await fetch(p);if(!r.ok)throw Error('cover '+r.status);return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await r.arrayBuffer())),x=>x.toString(16).padStart(2,'0')).join('')}''',cover)
      assert actual==hashlib.sha256((a.site/cover).read_bytes()).hexdigest(),gid
    finally:ctx.set_offline(False)
-   print('PASS four versioned offline cover artworks',flush=True)
+   print('PASS five versioned offline cover artworks',flush=True)
    for gid in ids: assert rpc(page,'INSTALL',gid)['ok'],gid
    state=rpc(page,'DETAILS')['value'];assert all(state[g]['ready'] for g in ids)
    assert state['feather-fury']['installedVersion']=='16.2'
@@ -189,6 +189,31 @@ with tempfile.TemporaryDirectory() as tmp:
    assert rpc(page,'DETAILS')['value']['huyen-anh']['installedVersion']=='0.82.3'
    page.set_viewport_size({'width':390,'height':844})
    print('PASS Huyen Anh native offline journey, save/backup/reopen, notices and independent remove/reinstall',flush=True)
+   # Traffic Loop: prove independent install, native round persistence and offline return.
+   ctx.set_offline(True)
+   traffic_key='xi:game:traffic-loop:traffic-loop'
+   page.evaluate("()=>localStorage.setItem('traffic-loop',JSON.stringify({level:1,unlocked:1,coins:321,sound:false,haptics:false,eco:false,finalCleared:false}))")
+   page.goto(url+'games/traffic-loop/index.html');page.locator('#xi-return').wait_for()
+   assert page.evaluate('MAX')==180
+   assert page.evaluate('SAVE_KEY')==traffic_key and page.evaluate('save.coins')==321
+   assert page.locator('#c').is_visible()
+   page.locator('.home-actions .primary').click()
+   page.evaluate("()=>{save.coins=432;return persist()}")
+   assert page.evaluate("()=>trafficTest.validateRound(JSON.parse(localStorage.getItem(SAVE_KEY)).round).level===1")
+   page.evaluate('menu()');page.locator('#xi-return').click();page.locator('#discover h2').wait_for()
+   traffic_save=page.evaluate('(k)=>localStorage.getItem(k)',traffic_key)
+   assert json.loads(traffic_save)['coins']==432
+   assert json.loads(page.evaluate("localStorage.getItem('traffic-loop')"))['coins']==321
+   page.goto(url+'games/traffic-loop/index.html');page.locator('#xi-return').wait_for()
+   assert page.evaluate('save.coins')==432 and page.evaluate('trafficTest.state().level')==1
+   page.locator('#xi-return').click();page.locator('#discover h2').wait_for()
+   traffic_before=rpc(page,'DETAILS')['value'];assert traffic_before['traffic-loop']['installedVersion']=='1.0.1'
+   assert rpc(page,'REMOVE','traffic-loop')['ok']
+   traffic_after=rpc(page,'DETAILS')['value'];assert not traffic_after['traffic-loop']['ready'] and all(traffic_after[g]==traffic_before[g] for g in ids if g!='traffic-loop')
+   assert json.loads(page.evaluate('(k)=>localStorage.getItem(k)',traffic_key))['coins']==432
+   assert not rpc(page,'INSTALL','traffic-loop')['ok']
+   ctx.set_offline(False);assert rpc(page,'INSTALL','traffic-loop')['ok']
+   print('PASS Traffic Loop 180 stages, legacy copy, checkpoint reload, offline return and independent reinstall',flush=True)
    # Exercise real import UI and verify rejected data cannot replace saved values.
    page.get_by_role('button',name='Cài đặt',exact=True).click()
    theme='xi:game:ky-vien:ky-vien-theme';archive='xi:game:ky-vien:kv-archive-v1'
@@ -209,5 +234,5 @@ with tempfile.TemporaryDirectory() as tmp:
    assert page.evaluate('(k)=>localStorage.getItem(k)',theme)=='light'
    assert not errors,errors
    b.close()
-  print('PASS seven-game discovery, actual SW install, offline launch/return, legacy preference copy, independent remove/reinstall',flush=True)
+  print('PASS eight-game discovery, actual SW install, offline launch/return, legacy preference copy, independent remove/reinstall',flush=True)
  finally:server.shutdown();server.server_close()
