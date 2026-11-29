@@ -1,0 +1,146 @@
+{
+  "legacy": [
+    [
+      "Mục tiêu",
+      "Giữ vững thành trì qua 3 chiến trường. Ngăn quái tiến đến đích, bảo toàn sinh lực và hoàn thành các đợt tấn công."
+    ],
+    [
+      "Điều khiển",
+      "Chọn loại trụ rồi chạm một vị trí xây trụ trống trên bản đồ. Chạm trụ đã xây để xem chỉ số, nâng cấp, đổi mục tiêu hoặc bán. Chọn Điều động rồi chạm đường đi để di chuyển tướng."
+    ],
+    [
+      "Vận hành trận đấu",
+      "Chuẩn bị đội hình bằng vàng trước khi bấm Bắt đầu đợt. Quan sát đường tiến quân, dùng Thiên thạch tại vị trí chọn, Băng vực và tuyệt kỹ tướng khi đã hồi. Có thể tạm dừng, đổi tốc độ và bật tầm bắn."
+    ],
+    [
+      "Tiến trình & chiến thuật",
+      "Thắng để nhận sao, huy chương và mở chiến trường tiếp theo; vượt chiến dịch để mở thử thách tinh nhuệ. Học viện hoàng gia dùng huy chương cho nghiên cứu áp dụng vào trận mới. Phối hợp trụ tầm xa, khống chế và tướng ở đoạn đường đông quái."
+    ]
+  ],
+  "cubiq": [
+    [
+      "Mục tiêu",
+      "Giải phóng toàn bộ mũi tên trên khối lập phương. Chỉ mũi tên có đường thoát thông thoáng mới rời được khối."
+    ],
+    [
+      "Điều khiển",
+      "Vuốt trên vùng khối để xoay và quan sát sáu mặt; chạm mũi tên để giải phóng. Đặt lại góc nhìn trong Cài đặt nếu cần."
+    ],
+    [
+      "Vận hành ván chơi",
+      "Quan sát hướng mũi tên và các khối chắn phía trước. Chạm sai làm mất một mạng; hết ba mạng thì thua. Dùng Gợi ý để tìm một mũi tên có thể đi, Hoàn tác để phục hồi bước trước, Chơi lại để thử phương án khác."
+    ],
+    [
+      "Tiến trình & chiến thuật",
+      "Hoàn thành khi không còn mũi tên; tiếp tục màn sau hoặc chọn màn đã mở. Ưu tiên mũi tên ngoài cùng, xoay sang mặt khuất để xác định vật cản rồi giải dần từ ngoài vào trong."
+    ]
+  ],
+  "block-nova": [
+    [
+      "Mục tiêu",
+      "Xếp các khối vào bảng 8×8 để lấp đầy và xóa hàng ngang hoặc cột dọc, giữ đủ chỗ cho các khối tiếp theo."
+    ],
+    [
+      "Điều khiển",
+      "Kéo khối từ khay vào bảng hoặc chạm khối rồi chạm ô muốn đặt. Khối chỉ được đặt khi toàn bộ ô nằm trong bảng và không đè lên ô đã có."
+    ],
+    [
+      "Vận hành ván chơi",
+      "Mỗi lượt nhận ba khối; dùng hết để nhận bộ mới. Xóa hàng hoặc cột để ghi điểm, duy trì combo bằng cách xóa trong vòng ba lượt. Không còn khối nào đặt được thì kết thúc ván."
+    ],
+    [
+      "Chế độ & chiến thuật",
+      "Classic tích điểm kỷ lục; Adventure hoàn thành mục tiêu xóa hàng của từng màn; Thử thách tuần có bố cục theo tuần. Chừa khoảng trống lớn cho khối khó, ưu tiên nước đi xóa được nhiều hàng/cột cùng lúc."
+    ]
+  ],
+  "feather-fury": [
+    [
+      "Mục tiêu",
+      "Bắn chim bằng ná để hạ mục tiêu trong các công trình và vượt từng chặng. Tận dụng điểm yếu của cấu trúc để đạt điểm và sao cao."
+    ],
+    [
+      "Điều khiển",
+      "Kéo chim đang nằm trên ná về phía sau để điều chỉnh góc và lực, sau đó thả tay để phóng. Chạm vùng chiến đấu trong lúc chim bay để kích hoạt kỹ năng khi chim đó có kỹ năng phù hợp."
+    ],
+    [
+      "Vận hành trận đấu",
+      "Quan sát đường bay, vật cản và đặc tính của từng chim. Chọn thời điểm kích hoạt kỹ năng; các màn không gian có cơ chế và bố cục riêng. Dùng bản đồ để chọn màn, menu để thay đội hình hoặc điều chỉnh trải nghiệm."
+    ],
+    [
+      "Tiến trình & chiến thuật",
+      "210 màn, 420 chặng và 24 loại chim; chọn 8 chim ra trận. Thu thập xu, lông vũ, nâng cấp và chọn đội hình phù hợp với địa hình. Ưu tiên điểm tựa yếu, đợi vật thể ổn định rồi quyết định cú bắn tiếp theo."
+    ]
+  ],
+  "ky-vien": [
+    [
+      "Mục tiêu",
+      "Rèn luyện và thi đấu các môn cờ trong phòng cờ cá nhân: cờ vua, cờ tướng, cờ caro, cờ lật, cờ vây, cờ đam, cờ úp, Shogi và Janggi."
+    ],
+    [
+      "Điều khiển",
+      "Chọn môn cờ, chế độ Đấu với máy hoặc Hai người cùng máy, độ khó và đồng hồ nếu muốn. Với môn di chuyển quân, chạm quân của lượt mình rồi chạm đích hợp lệ; với môn đặt quân, chạm ô hoặc giao điểm phù hợp."
+    ],
+    [
+      "Vận hành ván chơi",
+      "Quan sát lượt đi và luật riêng của từng môn. Đấu máy sử dụng thuật toán trên thiết bị, không cần dịch vụ AI trực tuyến. Có thể theo dõi ván hiện tại, học luật, học quân và xem lại kỳ phổ."
+    ],
+    [
+      "Học tập & chiến thuật",
+      "Dùng Học viện, khai cuộc có hướng dẫn, thế cờ, chiến thuật và phân tích để luyện từng kỹ năng; nội dung khai cuộc được hỗ trợ cho cờ vua và cờ tướng. Xem luật trong game trước khi chơi môn chưa quen."
+    ]
+  ],
+  "garden-through-time": [
+    [
+      "Mục tiêu",
+      "Bố trí cây phòng thủ để ngăn zombie vượt qua sân. Vượt chiến dịch quốc tế và Trung Quốc, hoàn thành các thử thách và phát triển bộ sưu tập cây."
+    ],
+    [
+      "Điều khiển",
+      "Chạm thẻ cây rồi chạm ô đất hoặc kéo thẻ đến ô. Ô xanh là vị trí hợp lệ, ô đỏ là không hợp lệ. Chạm mặt trời để thu năng lượng. Chọn Plant Food rồi chạm cây; Hủy chọn để thoát chế độ ngắm."
+    ],
+    [
+      "Vận hành trận đấu",
+      "Trước trận chọn bộ cây theo địa hình, chi phí và loại zombie. Trồng cây tạo mặt trời trước, kết hợp cây gây sát thương, phòng thủ và khống chế. Theo dõi thời gian hồi thẻ, đợt quái và năng lượng; kích hoạt Plant Food đúng lúc để phát huy kỹ năng từng cây."
+    ],
+    [
+      "Tiến trình & chiến thuật",
+      "173 loại cây, 310 màn chiến dịch (135 quốc tế, 175 Trung Quốc). Chơi để mở cây và màn mới, tích lũy xu, mảnh nâng cấp, tăng cấp cây và sử dụng cửa hàng; tham khảo danh mục cây và sân thử kỹ năng. Xoay ngang điện thoại để dễ quan sát và thao tác."
+    ]
+  ],
+  "huyen-anh": [
+    [
+      "Mục tiêu",
+      "Khám phá hành trình hành động 2D offline, phát triển nhân vật, vượt các khu vực, đánh quái và Boss để nhận phần thưởng."
+    ],
+    [
+      "Điều khiển",
+      "Trong Cài đặt điều khiển, chọn Cảm ứng (chạm, kéo, vuốt) hoặc Nút (trái, phải, nhảy). Chạm kỹ năng để thi triển; trên máy tính có thể dùng phím 1–9 và 0 cho kỹ năng."
+    ],
+    [
+      "Vận hành chiến đấu",
+      "Theo dõi HP, KI và thời gian hồi kỹ năng. Né đòn, chọn khoảng cách phù hợp, dùng Đậu thần để hồi HP và KI. Khám phá khu vực, nói chuyện NPC, thực hiện nhiệm vụ và tiến vào các trận Boss khi đủ sức mạnh."
+    ],
+    [
+      "Tiến trình & chiến thuật",
+      "111 bản đồ, 6 chủng tộc, 60 kỹ năng. Kiếm vàng, nguyên liệu, trang bị và di vật; mở Hành trang & rèn đồ để nâng cấp, chọn phụ kiện và linh thú. Vượt trọn tuyến để mở phó bản; chuẩn bị trang bị và tài nguyên trước trận khó."
+    ]
+  ],
+  "traffic-loop": [
+    [
+      "Mục tiêu",
+      "Giải phóng bãi xe và đón toàn bộ khách theo đúng màu xe mà không làm kín các ô đỗ."
+    ],
+    [
+      "Điều khiển",
+      "Chạm xe theo mũi tên hướng di chuyển. Xe chỉ đi khi đường thoát thông thoáng. Khách đứng đầu hàng lên xe cùng màu, không vượt hàng; xe đầy tự rời ô đỗ."
+    ],
+    [
+      "Vận hành ván chơi",
+      "Có 4 ô đỗ cơ bản, nên giữ chỗ trống cho màu khách kế tiếp. VIP giúp lấy xe bị chặn; Sort mở ở màn 8, đổi màu giữa xe cùng sức chứa; Shuffle mở ở màn 13, xáo màu khi có phương án an toàn."
+    ],
+    [
+      "Tiến trình & chiến thuật",
+      "180 màn với xe bí ẩn, hầm xuất xe lần lượt và xe cứu hỏa có giới hạn thời gian. Ưu tiên giải phóng xe có màu khách đang chờ và xe cứu hỏa. Vào mục Cách chơi để xem hướng dẫn từng bước; có thể tiếp tục ván đã lưu."
+    ]
+  ]
+}
