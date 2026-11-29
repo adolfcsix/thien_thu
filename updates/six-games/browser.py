@@ -124,7 +124,7 @@ with tempfile.TemporaryDirectory() as tmp:
    page.evaluate('([k,v])=>localStorage.setItem(k,v)',[normal_key,normal_save])
    page.get_by_role('button',name='Cài đặt',exact=True).click()
    page.locator('#gardenSandbox').wait_for()
-   assert page.locator('[data-garden-option]').count()==6
+   assert page.locator('[data-garden-option]').count()==9
    ctx.set_offline(True)
    page.locator('#gardenSandboxLaunch').click()
    page.wait_for_url('**/games/garden-through-time/index.html?sandbox=1')
@@ -133,16 +133,21 @@ with tempfile.TemporaryDirectory() as tmp:
    assert page.evaluate("masteryRank(economy.intl,'pea')===MASTERY_MAX")
    assert page.evaluate("Object.keys(PLANTS).length===173&&stageMax('intl')+1===135&&stageMax('china')+1===175")
    assert page.evaluate("!saveBlocked&&!saveConflict")
-   assert page.evaluate("new Game('intl',0).pool.includes('laser')")
+   assert page.evaluate("Object.keys(WORLDS).every(c=>new Game(c,0).pool.length===Object.keys(PLANTS).length)")
+   assert page.evaluate("Object.keys(WORLDS).every(c=>almanac(c,{intl:0,china:0}).plants.every(p=>p.unlocked&&p.available)&&Object.keys(PLANTS).every(id=>costumeOptions(c,id,1).every(x=>x.unlocked)&&economy[c].plants[id].costume==='gold'))")
+   assert page.evaluate("graphics.quality==='high'&&!graphics.reducedEffects")
+   assert page.evaluate("""()=>{const t=new Game('intl',0,()=>.5);t.sun=9999;t.food=3;if(!t.plant('pea',0,0)||!t.plant('sun',1,0))return false;return t.boost(0,0)&&t.food===3&&t.boost(1,0)&&t.food===3}""")
    assert page.evaluate("SAVE_FORMAT==='garden-through-time-sandbox'")
    assert page.evaluate('(k)=>localStorage.getItem(k)',normal_key)==normal_save
    assert page.evaluate('(k)=>!!localStorage.getItem(k)',sandbox_key)
    page.locator('#levels button').first.click();page.locator('#autoDeck').click();page.locator('#fight').click();page.locator('#board').wait_for()
    assert page.evaluate('g.sun>=9999&&g.food>=3')
+   assert page.locator('#foodCount887').inner_text()=='∞'
    page.locator('#xi-return').click();page.locator('#discover h2').wait_for()
    assert page.evaluate('(k)=>localStorage.getItem(k)',normal_key)==normal_save
    page.goto(url+'games/garden-through-time/index.html');page.locator('#continueAdventure').wait_for()
    assert page.evaluate("!XI_SANDBOX&&economy.intl.coins===123&&plantRank(economy.intl,'pea')===1&&save.intl===0")
+   assert page.evaluate("new Game('intl',0).food===1&&!costumeOptions('intl','pea',1).find(x=>x.id==='gold').unlocked")
    assert page.locator('#xi-sandbox-label').is_hidden()
    page.locator('#xi-return').click();page.locator('#discover h2').wait_for()
    page.get_by_role('button',name='Cài đặt',exact=True).click()
@@ -152,6 +157,7 @@ with tempfile.TemporaryDirectory() as tmp:
    page.locator('#gardenSandboxLaunch').click();page.wait_for_url('**/games/garden-through-time/index.html?sandbox=1')
    page.locator('#xi-sandbox-label').wait_for()
    assert page.evaluate("XI_SANDBOX&&save.intl===0&&economy.intl.coins===0&&plantRank(economy.intl,'pea')===1")
+   assert page.evaluate("new Game('intl',0).pool.length<Object.keys(PLANTS).length&&!XI_SANDBOX_OPTIONS.unlimitedFood&&!XI_SANDBOX_OPTIONS.effects&&!costumeOptions('intl','pea',1).find(x=>x.id==='gold').unlocked")
    assert page.evaluate('(k)=>localStorage.getItem(k)',normal_key)==normal_save
    page.locator('#xi-return').click();page.locator('#discover h2').wait_for()
    ctx.set_offline(False)
