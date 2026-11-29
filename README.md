@@ -197,3 +197,7 @@ Eight released games only; SHADOW BLADE branding retained. Exact original Traffi
 ## F1.29 — Garden Through Time 0.90.1 Final Stability Hotfix
 
 Reconstruct the exact original HTML from six pinned source parts. Upgrade only Garden; retain the existing normal and Sandbox save namespaces, independent install and cache backup, terrain restrictions, native conflict detection and import readback safeguards. The new title includes 173 plants and 310 campaign stages. Retain the Xi Sandbox settings and test both ordinary and Sandbox progress; test actual 0.79.3 -> 0.90.1 offline fallback, data migration and independent update on both browser engines. Seven other game modules remain byte-identical.
+
+### F1.29 — historical WebKit activation barrier
+
+The F1.18 migration fixture now registers its unchanged original service worker from an out-of-scope same-origin observer, waits for natural activation, verifies the cached shell hash, opens a controlled lobby, and proves offline navigation before exercising the existing migration gates. This avoids the old lobby's initial controller-change reload race without forcing activation, seeding caches, bypassing browser tests or modifying any shipped game. The full F1.29 Garden and eight-game browser acceptance already passed on both engines; all deployment gates remain mandatory.
