@@ -18,13 +18,42 @@ with tempfile.TemporaryDirectory() as tmp:
  server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Handler,directory=str(root)));threading.Thread(target=server.serve_forever,daemon=True).start();url=f'http://127.0.0.1:{server.server_port}/thien_thu/'
  try:
   with sync_playwright() as pw:
-   b=getattr(pw,args.engine).launch();ctx=b.new_context(viewport={'width':390,'height':844},is_mobile=True,has_touch=True,reduced_motion='reduce');ctx.set_default_timeout(30000);page=ctx.new_page();page.goto(url)
-   # Observe first install from an unscoped page, avoiding competing reloads
-   # from hub.js controllerchange and Playwright's explicit page.reload().
-   initial=ctx.new_page();initial.goto(f'http://127.0.0.1:{server.server_port}/probe.html')
-   initial.wait_for_function("async url=>{const r=await navigator.serviceWorker.getRegistration(url);return r?.active?.state==='activated'&&!r.installing&&!r.waiting}",arg=url,timeout=60000)
-   page.close();page=ctx.new_page();page.goto(url);initial.close()
-   page.wait_for_function('navigator.serviceWorker.controller?.state === "activated"',timeout=60000);page.locator('#discover h2').wait_for()
+   b=getattr(pw,args.engine).launch();ctx=b.new_context(viewport={'width':390,'height':844},is_mobile=True,has_touch=True,reduced_motion='reduce');ctx.set_default_timeout(90000)
+   import hashlib,time
+   observer=ctx.new_page();observer.bring_to_front();observer.goto(f'http://127.0.0.1:{server.server_port}/probe.html')
+   assert observer.evaluate('navigator.serviceWorker.controller===null')
+   observer.evaluate("async url=>{await navigator.serviceWorker.register(url+'sw.js',{scope:url})}",url)
+   expected_cache='xi:'+url+':shell:1.7.0'
+   deadline=time.monotonic()+120
+   # Poll resolved values rather than an async wait_for_function predicate.
+   # WebKit can return a truthy Promise before the active worker exists.
+   while time.monotonic()<deadline:
+    state=observer.evaluate("""async ([url,key])=>{const r=await navigator.serviceWorker.getRegistration(url);return {state:r?.active?.state||null,script:r?.active?.scriptURL||null,waiting:!!r?.waiting,installing:!!r?.installing,cached:(await caches.keys()).includes(key)}}""",[url,expected_cache])
+    if state['state']=='activated' and state['script']==url+'sw.js' and not state['waiting'] and not state['installing'] and state['cached']:break
+    observer.wait_for_timeout(500)
+   else:raise AssertionError(('natural baseline activation',state))
+   expected_hash=hashlib.sha256((target/'index.html').read_bytes()).hexdigest()
+   cached=observer.evaluate("""async ([url,key])=>{const r=await (await caches.open(key)).match(url+'index.html');if(!r)return null;return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await r.arrayBuffer())),x=>x.toString(16).padStart(2,'0')).join('')}""",[url,expected_cache])
+   assert cached==expected_hash
+   page=ctx.new_page();page.bring_to_front();response=page.goto(url,wait_until='domcontentloaded')
+   assert response and response.ok and hashlib.sha256(response.body()).hexdigest()==expected_hash
+   deadline=time.monotonic()+90;next_nav=time.monotonic()+5
+   while time.monotonic()<deadline:
+    state=page.evaluate("""async()=>{const r=await navigator.serviceWorker.getRegistration();return {active:r?.active?.state||null,controller:navigator.serviceWorker.controller?.state||null,script:navigator.serviceWorker.controller?.scriptURL||null}}""")
+    if state['active']=='activated' and state['controller']=='activated' and state['script']==url+'sw.js':break
+    if time.monotonic()>=next_nav:
+     page.goto(url,wait_until='domcontentloaded');next_nav=time.monotonic()+5
+    page.wait_for_timeout(500)
+   else:raise AssertionError(('controlled historical lobby',state))
+   observer.close()
+   assert page.evaluate('globalThis.XI_CATALOG.HUB_VERSION')=='1.7.0'
+   ctx.set_offline(True)
+   try:
+    response=page.goto(url,wait_until='domcontentloaded')
+    assert response and response.ok and hashlib.sha256(response.body()).hexdigest()==expected_hash
+    page.locator('#discover h2').wait_for()
+   finally:ctx.set_offline(False)
+   print('PASS natural 1.7.0 activation, exact cached shell and controlled offline navigation',flush=True)
    ids=['legacy','cubiq','block-nova','feather-fury'];old=['9.0','1.0','1.0','10.1'];new=['9.2','1.2','1.2','14.1']
    for g in ids:assert rpc(page,'INSTALL',g)['ok']
    saves={'thien-thu-v8':'legacy-sentinel','thien-thu-v8-recovery':'recovery-sentinel','xi:game:cubiq:save':'cubiq-sentinel','xi:game:block-nova:classic':'nova-sentinel','xi:game:feather-fury:ff10-progress':'feather-sentinel'}

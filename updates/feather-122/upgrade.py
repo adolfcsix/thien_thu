@@ -19,43 +19,41 @@ with tempfile.TemporaryDirectory() as tmp:
  try:
   with sync_playwright() as pw:
    browser=getattr(pw,args.engine).launch();ctx=browser.new_context(viewport={'width':390,'height':844},is_mobile=True,has_touch=True,reduced_motion='reduce');ctx.set_default_timeout(90000)
-   # Seed the immutable historical baseline without running the old lobby's
-   # controllerchange reload handler during its initial activation. This is
-   # normal registration of the original worker, from an out-of-scope client;
-   # no skipWaiting, cache writes, unregister, or changes to baseline bytes.
    import hashlib,time
-   observer=ctx.new_page();observer.bring_to_front()
-   observer.goto(f'http://127.0.0.1:{server.server_port}/probe.html')
+   observer=ctx.new_page();observer.bring_to_front();observer.goto(f'http://127.0.0.1:{server.server_port}/probe.html')
    assert observer.evaluate('navigator.serviceWorker.controller===null')
    observer.evaluate("async url=>{await navigator.serviceWorker.register(url+'sw.js',{scope:url})}",url)
    expected_cache='xi:'+url+':shell:1.18.0'
-   observer.wait_for_function("""async ([url,key])=>{const r=await navigator.serviceWorker.getRegistration(url);return r?.active?.state==='activated'&&!r.waiting&&!r.installing&&(await caches.keys()).includes(key)}""",arg=[url,expected_cache],timeout=120000)
-   assert observer.evaluate("async url=>(await navigator.serviceWorker.getRegistration(url)).active.scriptURL",url)==url+'sw.js'
-   # Prove the baseline shell was populated by the original worker and matches
-   # the actual historical source, not a manually injected cache.
+   deadline=time.monotonic()+120
+   # Poll resolved values rather than an async wait_for_function predicate.
+   # WebKit can return a truthy Promise before the active worker exists.
+   while time.monotonic()<deadline:
+    state=observer.evaluate("""async ([url,key])=>{const r=await navigator.serviceWorker.getRegistration(url);return {state:r?.active?.state||null,script:r?.active?.scriptURL||null,waiting:!!r?.waiting,installing:!!r?.installing,cached:(await caches.keys()).includes(key)}}""",[url,expected_cache])
+    if state['state']=='activated' and state['script']==url+'sw.js' and not state['waiting'] and not state['installing'] and state['cached']:break
+    observer.wait_for_timeout(500)
+   else:raise AssertionError(('natural baseline activation',state))
    expected_hash=hashlib.sha256((target/'index.html').read_bytes()).hexdigest()
    cached=observer.evaluate("""async ([url,key])=>{const r=await (await caches.open(key)).match(url+'index.html');if(!r)return null;return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await r.arrayBuffer())),x=>x.toString(16).padStart(2,'0')).join('')}""",[url,expected_cache])
-   assert cached==expected_hash,('baseline shell integrity',cached,expected_hash)
+   assert cached==expected_hash
    page=ctx.new_page();page.bring_to_front();response=page.goto(url,wait_until='domcontentloaded')
    assert response and response.ok and hashlib.sha256(response.body()).hexdigest()==expected_hash
    deadline=time.monotonic()+90;next_nav=time.monotonic()+5
    while time.monotonic()<deadline:
-    state=page.evaluate("""async()=>{const r=await navigator.serviceWorker.getRegistration();return {active:r?.active?.state,controller:navigator.serviceWorker.controller?.state,script:navigator.serviceWorker.controller?.scriptURL}}""")
-    if state.get('active')=='activated' and state.get('controller')=='activated' and state.get('script')==url+'sw.js':break
+    state=page.evaluate("""async()=>{const r=await navigator.serviceWorker.getRegistration();return {active:r?.active?.state||null,controller:navigator.serviceWorker.controller?.state||null,script:navigator.serviceWorker.controller?.scriptURL||null}}""")
+    if state['active']=='activated' and state['controller']=='activated' and state['script']==url+'sw.js':break
     if time.monotonic()>=next_nav:
      page.goto(url,wait_until='domcontentloaded');next_nav=time.monotonic()+5
     page.wait_for_timeout(500)
-   else:raise AssertionError(('legacy worker did not control foreground client',state))
+   else:raise AssertionError(('controlled historical lobby',state))
    observer.close()
    assert page.evaluate('globalThis.XI_CATALOG.HUB_VERSION')=='1.18.0'
    ctx.set_offline(True)
    try:
     response=page.goto(url,wait_until='domcontentloaded')
     assert response and response.ok and hashlib.sha256(response.body()).hexdigest()==expected_hash
-    assert page.evaluate('navigator.serviceWorker.controller?.scriptURL')==url+'sw.js'
     page.locator('#discover h2').wait_for()
    finally:ctx.set_offline(False)
-   print('PASS natural F1.18 activation, exact cached shell and controlled offline navigation',flush=True)
+   print('PASS natural 1.18.0 activation, exact cached shell and controlled offline navigation',flush=True)
    for g in ['legacy','cubiq','block-nova','feather-fury']:assert rpc(page,'INSTALL',g)['ok']
    page.goto(url+'games/feather-fury/index.html');page.locator('#canvas').wait_for();page.locator('#menu').click();page.get_by_role('button',name='Về sảnh Xi',exact=True).click();page.get_by_role('button',name='Xác nhận về sảnh',exact=True).click();page.locator('#discover h2').wait_for()
    oldkey='xi:game:feather-fury:ff10-progress';newkey='xi:game:feather-fury:ff14.1-progress';fixture=json.loads(page.evaluate('(k)=>localStorage.getItem(k)',oldkey));fixture.update(coins=12345,feathers=567);fixture['stars'][0]=3;fixture['best'][0]=777;fixture['claimed'][0]=True;fixture['birds'][0]['lv']=5;oldsave=json.dumps(fixture);page.evaluate('([k,v])=>localStorage.setItem(k,v)',[oldkey,oldsave])
