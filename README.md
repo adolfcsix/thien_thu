@@ -193,3 +193,7 @@ Rename the released Huyền Ảnh card to SHADOW BLADE in the public Xi catalog,
 ## F1.28 — Traffic Loop 1.0.1
 
 Eight released games only; SHADOW BLADE branding retained. Exact original Traffic Loop HTML is pinned by SHA-256, with a scoped save document, same-origin legacy copy, return-to-hub controls, cover art and offline package. Other seven modules remain byte-identical. Tests include actual install, checkpoint/reopen offline, independent removal/reinstall, and native checksum validation. Legacy Feather first-claim test now keeps the foreground tab until the worker controls it; no regression gates removed.
+
+## F1.29 — Garden Through Time 0.90.1 Final Stability Hotfix
+
+Reconstruct the exact original HTML from six pinned source parts. Upgrade only Garden; retain the existing normal and Sandbox save namespaces, independent install and cache backup, terrain restrictions, native conflict detection and import readback safeguards. The new title includes 173 plants and 310 campaign stages. Retain the Xi Sandbox settings and test both ordinary and Sandbox progress; test actual 0.79.3 -> 0.90.1 offline fallback, data migration and independent update on both browser engines. Seven other game modules remain byte-identical.

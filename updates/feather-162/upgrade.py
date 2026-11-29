@@ -1,4 +1,4 @@
-"""F1.25 -> F1.28: real independent update, offline fallback and 14.1 save migration."""
+"""F1.25 -> F1.29: real independent update, offline fallback and 14.1 save migration."""
 import argparse,functools,http.server,threading,tempfile,shutil,zipfile,json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -38,8 +38,9 @@ with tempfile.TemporaryDirectory() as tmp:
    names=page.evaluate("async()=> (await caches.keys()).filter(k=>k.includes(':game:')).sort()")
    shutil.rmtree(target);shutil.copytree(args.site,target);page.evaluate('async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update()}');page.wait_for_function('async()=>!!(await navigator.serviceWorker.getRegistration()).waiting',timeout=90000)
    probe=ctx.new_page();probe.goto(f'http://127.0.0.1:{server.server_port}/probe.html');assert probe.evaluate('navigator.serviceWorker.controller===null');page.close()
-   probe.wait_for_function("""async url=>{const r=await navigator.serviceWorker.getRegistration(url),k=await caches.keys();return r?.active?.state==='activated'&&!r.waiting&&!r.installing&&k.includes('xi:'+url+':shell:1.28.0')&&!k.includes('xi:'+url+':shell:1.25.0')}""",arg=url,timeout=90000)
-   page=ctx.new_page();page.bring_to_front();page.goto(url,wait_until='domcontentloaded');probe.close();acquire(page,'1.28.0');page.locator('#discover h2').wait_for();old['feather-fury']['availableVersion']='16.2';old['feather-fury']['updateAvailable']=True
+   probe.wait_for_function("""async url=>{const r=await navigator.serviceWorker.getRegistration(url),k=await caches.keys();return r?.active?.state==='activated'&&!r.waiting&&!r.installing&&k.includes('xi:'+url+':shell:1.29.0')&&!k.includes('xi:'+url+':shell:1.25.0')}""",arg=url,timeout=90000)
+   page=ctx.new_page();page.bring_to_front();page.goto(url,wait_until='domcontentloaded');probe.close();acquire(page,'1.29.0');page.locator('#discover h2').wait_for();old['feather-fury']['availableVersion']='16.2';old['feather-fury']['updateAvailable']=True
+   old['garden-through-time']['availableVersion']='0.90.1';old['garden-through-time']['updateAvailable']=True
    old['traffic-loop']={'ready':False,'installedVersion':None,'availableVersion':'1.0.1','updateAvailable':False,'needsRepair':False,'bytes':0,'activeBytes':0,'backupBytes':0}
    assert rpc(page,'DETAILS')['value']==old;assert page.evaluate("async()=> (await caches.keys()).filter(k=>k.includes(':game:')).sort()")==names
    ctx.set_offline(True);assert not rpc(page,'UPDATE','feather-fury')['ok'];assert rpc(page,'DETAILS')['value']==old
@@ -63,5 +64,26 @@ with tempfile.TemporaryDirectory() as tmp:
    assert page.evaluate('(k)=>localStorage.getItem(k)',oldkey)==preserved
    assert rpc(page,'DETAILS')['value']==now
    print('PASS first-save backup, valid recovery copy and offline corrupt-primary recovery',flush=True)
-   print('PASS 14.1 old offline cache, independent verified 16.2 update, migrated save and previous version preserved',flush=True);b.close()
+   print('PASS 14.1 old offline cache, independent verified 16.2 update, migrated save and previous version preserved',flush=True)
+   # The previously installed Garden remains usable offline until its own update.
+   garden_key='xi:game:garden-through-time:garden-time-v1';garden_url=url+'games/garden-through-time/index.html'
+   fixture=json.dumps({'intl':1,'china':0,'economy':{'intl':{'coins':765,'plants':{'pea':{'level':3,'packets':44}}},'china':{'coins':123,'plants':{}}}},separators=(',',':'))
+   page.evaluate('([k,v])=>localStorage.setItem(k,v)',[garden_key,fixture])
+   assert not rpc(page,'UPDATE','garden-through-time')['ok']
+   page.goto(garden_url);page.locator('#continueAdventure').wait_for()
+   assert page.evaluate("economy.intl.coins===765&&plantRank(economy.intl,'pea')===3")
+   page.locator('#xi-return').click();page.locator('#discover h2').wait_for()
+   old_progress=page.evaluate('(k)=>localStorage.getItem(k)',garden_key)
+   ctx.set_offline(False);assert rpc(page,'UPDATE','garden-through-time')['ok']
+   updated=rpc(page,'DETAILS')['value']
+   assert updated['garden-through-time']['installedVersion']=='0.90.1' and updated['garden-through-time']['backupBytes']>0
+   assert all(updated[g]==now[g] for g in now if g!='garden-through-time')
+   ctx.set_offline(True);page.goto(garden_url);page.locator('#continueAdventure').wait_for()
+   assert page.evaluate("!saveBlocked&&!saveConflict&&economy.intl.coins===765&&plantRank(economy.intl,'pea')===3&&economy.intl.plants.pea.packets===44&&save.intl===1")
+   assert page.evaluate('(k)=>localStorage.getItem(k)',garden_key)==old_progress
+   assert page.evaluate("()=>{economy.intl.coins=766;return persist()}")
+   page.reload();page.locator('#continueAdventure').wait_for();assert page.evaluate('economy.intl.coins===766')
+   page.locator('#xi-return').click();page.locator('#discover h2').wait_for()
+   print('PASS independent Garden 0.79.3 -> 0.90.1 update, offline fallback, save and seven unaffected modules',flush=True)
+   b.close()
  finally:server.shutdown();server.server_close()

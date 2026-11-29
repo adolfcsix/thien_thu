@@ -1,4 +1,4 @@
-"""Actual F1.28 site: eight titles, independent downloads and offline return."""
+"""Actual F1.29 site: eight titles, independent downloads and offline return."""
 import argparse,functools,http.server,threading,tempfile,shutil,json,hashlib
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -22,9 +22,9 @@ with tempfile.TemporaryDirectory() as tmp:
    # during claim can leave a replacement WebKit tab uncontrolled. Poll actual
    # VERSION replies, not a cached lifecycle-state snapshot.
    expected_hash=hashlib.sha256((a.site/'index.html').read_bytes()).hexdigest()
-   expected_worker={'version':'1.28.0','scope':url,'shell':'xi:'+url+':shell:1.28.0'}
+   expected_worker={'version':'1.29.0','scope':url,'shell':'xi:'+url+':shell:1.29.0'}
    page=ctx.new_page();page.on('dialog',lambda d:d.accept());page.bring_to_front()
-   response=page.goto(url+'index.html?xi-release=1.28.0',wait_until='domcontentloaded')
+   response=page.goto(url+'index.html?xi-release=1.29.0',wait_until='domcontentloaded')
    assert response and response.ok
    assert hashlib.sha256(response.body()).hexdigest()==expected_hash,('online shell',page.title())
    import time
@@ -38,7 +38,7 @@ with tempfile.TemporaryDirectory() as tmp:
      if reply==expected_worker:break
     if last.get('active')=='activated' and not last.get('installing') and not last.get('waiting') and time.monotonic()>=next_navigation:
      # Real navigation, no unregister, skipWaiting, cache injection or offline bypass.
-     response=page.goto(url+'index.html?xi-release=1.28.0',wait_until='domcontentloaded')
+     response=page.goto(url+'index.html?xi-release=1.29.0',wait_until='domcontentloaded')
      assert response and response.ok
      assert hashlib.sha256(response.body()).hexdigest()==expected_hash
      next_navigation=time.monotonic()+10
@@ -50,15 +50,15 @@ with tempfile.TemporaryDirectory() as tmp:
    ctx.set_offline(True)
    try:
     response=page.goto(url,wait_until='domcontentloaded')
-    assert response and response.ok and response.header_value('x-xi-shell-version')=='1.28.0',('offline shell',response.all_headers() if response else None)
+    assert response and response.ok and response.header_value('x-xi-shell-version')=='1.29.0',('offline shell',response.all_headers() if response else None)
     assert hashlib.sha256(response.body()).hexdigest()==expected_hash
     assert rpc(page,'VERSION')['value']==expected_worker
-    page.wait_for_function("globalThis.XI_CATALOG?.HUB_VERSION==='1.28.0'")
+    page.wait_for_function("globalThis.XI_CATALOG?.HUB_VERSION==='1.29.0'")
    finally:
     ctx.set_offline(False)
    page.locator('#intro').wait_for(state='hidden')
    page.locator('#discover h2').wait_for()
-   assert page.evaluate('XI_CATALOG.HUB_VERSION')=='1.28.0'
+   assert page.evaluate('XI_CATALOG.HUB_VERSION')=='1.29.0'
    ids=['legacy','cubiq','block-nova','feather-fury','ky-vien','garden-through-time','huyen-anh','traffic-loop']
    assert page.evaluate('XI_CATALOG.released.map(g=>g.id)')==ids
    assert page.evaluate("XI_CATALOG.games.length===8&&XI_CATALOG.games.every(g=>g.status==='released')")
@@ -84,7 +84,7 @@ with tempfile.TemporaryDirectory() as tmp:
    for gid in ids: assert rpc(page,'INSTALL',gid)['ok'],gid
    state=rpc(page,'DETAILS')['value'];assert all(state[g]['ready'] for g in ids)
    assert state['feather-fury']['installedVersion']=='16.2'
-   assert state['ky-vien']['installedVersion']=='1.0' and state['garden-through-time']['installedVersion']=='0.79.3' and state['huyen-anh']['installedVersion']=='0.82.3'
+   assert state['ky-vien']['installedVersion']=='1.0' and state['garden-through-time']['installedVersion']=='0.90.1' and state['huyen-anh']['installedVersion']=='0.82.3'
    page.evaluate("""()=>{localStorage.setItem('ky-vien-theme','light');localStorage.setItem('garden-audio-v1',JSON.stringify({music:0,effects:0,muted:true}))}""")
    ctx.set_offline(True)
    for gid in ('ky-vien','garden-through-time'):
@@ -131,6 +131,8 @@ with tempfile.TemporaryDirectory() as tmp:
    page.locator('#xi-sandbox-label').wait_for()
    assert page.evaluate('''()=>Object.keys(WORLDS).every(c=>save.completed[c]===stageMax(c)+1&&save.hard.completed[c]===stageMax(c)+1&&economy[c].coins>=10000000&&Object.keys(PLANTS).every(id=>plantRank(economy[c],id)===UPGRADE_RULES[c].max&&economy[c].plants[id].packets>=10000)&&Object.keys(SHOP_ITEMS).every(id=>shop[c].items[id]===99))''')
    assert page.evaluate("masteryRank(economy.intl,'pea')===MASTERY_MAX")
+   assert page.evaluate("Object.keys(PLANTS).length===173&&stageMax('intl')+1===135&&stageMax('china')+1===175")
+   assert page.evaluate("!saveBlocked&&!saveConflict")
    assert page.evaluate("new Game('intl',0).pool.includes('laser')")
    assert page.evaluate("SAVE_FORMAT==='garden-through-time-sandbox'")
    assert page.evaluate('(k)=>localStorage.getItem(k)',normal_key)==normal_save
@@ -153,7 +155,24 @@ with tempfile.TemporaryDirectory() as tmp:
    assert page.evaluate('(k)=>localStorage.getItem(k)',normal_key)==normal_save
    page.locator('#xi-return').click();page.locator('#discover h2').wait_for()
    ctx.set_offline(False)
-   print('PASS Garden Sandbox full unlock, independent normal save, reset, options-off and offline launch',flush=True)
+   print('PASS Garden 0.90.1, 173 plants, 310 campaign stages, Sandbox full unlock, independent normal save, reset and offline launch',flush=True)
+   # Preserve the native 0.90.1 optimistic save-conflict check in normal mode.
+   ctx.set_offline(True)
+   page.goto(url+'games/garden-through-time/index.html');page.locator('#continueAdventure').wait_for()
+   assert page.evaluate("!saveBlocked&&economy.intl.coins===123")
+   assert page.evaluate("()=>{economy.intl.coins=777;return persist()}")
+   page.reload();page.locator('#continueAdventure').wait_for()
+   assert page.evaluate("economy.intl.coins===777")
+   external=page.evaluate("()=>{let x=JSON.parse(localStorage.getItem(XI_PROGRESS_KEY));x.economy.intl.coins=888;let v=JSON.stringify(x);localStorage.setItem(XI_PROGRESS_KEY,v);return v}")
+   assert page.evaluate("()=>{economy.intl.coins=999;return persist()}") is False
+   assert page.evaluate("saveConflict")
+   assert page.evaluate('(k)=>localStorage.getItem(k)',normal_key)==external
+   page.reload();page.locator('#continueAdventure').wait_for()
+   assert page.evaluate("economy.intl.coins===888&&!saveConflict")
+   page.locator('#xi-return').click();page.locator('#discover h2').wait_for()
+   normal_save=external
+   ctx.set_offline(False)
+   print('PASS Garden native 0.90.1 save, reopen and concurrent-write protection offline',flush=True)
    # Huyen Anh: native saves, isolated namespace, backup rotation, offline journey and notices.
    ctx.set_offline(True)
    page.set_viewport_size({'width':926,'height':428})
