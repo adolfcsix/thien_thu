@@ -78,7 +78,7 @@ jobs:
           python candidate/tests/imported-ui.py
           python candidate/tests/personalization-ui.py
           python candidate/tests/layout.py
-      - name: Integrate and verify F1.34 eight-game release
+      - name: Integrate and verify F1.35 eight-game release
         run: |
           python3 updates/six-games/apply.py candidate release
           cp release.zip baseline-f125.zip
@@ -225,13 +225,14 @@ jobs:
         run: |
           python -m pip install playwright
           python -m playwright install --with-deps ${{ matrix.engine }}
-      - name: F1.34 actual eight-game release acceptance
+      - name: F1.35 actual eight-game release acceptance
         run: |
           set -o pipefail
           sha256sum -c release.sha256
           unzip -q release.zip -d release
           python3 release/tools/verify-source.py release
           python -u release/tests/browser.py --engine ${{ matrix.engine }} --site release/site 2>&1 | tee -a browser-acceptance.log
+          python -u updates/huyen-anh-264/qa265.py --engine ${{ matrix.engine }} --site release/site 2>&1 | tee -a browser-acceptance.log
           sha256sum -c baseline-f125.sha256
           python -u updates/feather-162/upgrade.py --engine ${{ matrix.engine }} --site release/site --baseline baseline-f125.zip 2>&1 | tee -a browser-acceptance.log
       - uses: actions/upload-artifact@v4
@@ -295,7 +296,7 @@ jobs:
           mkdir canonical
           unzip -q release.zip -d canonical
           python3 canonical/tools/verify-source.py canonical
-          branch="consolidation/f1.34-$(echo "$GITHUB_SHA" | cut -c1-12)"
+          branch="consolidation/f1.35-$(echo "$GITHUB_SHA" | cut -c1-12)"
           git config user.name "Xi release automation"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -c "$branch"
