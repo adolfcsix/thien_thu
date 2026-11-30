@@ -205,3 +205,6 @@ The F1.18 migration fixture now registers its unchanged original service worker 
 ### F1.29 — extended Garden Sandbox
 
 Nine independent switches: all 173 seeds available in the deck pool from stage one (native placement rules and deck limits retained), maximum ranks/Mastery, resources, shop items, stages, starting resources, unlimited Plant Food in normal/hard battles, costumes and Gold, and high-quality native effects. Old six-switch option exports remain accepted. Ordinary game progression and graphics preferences remain isolated. Challenge-specific food rules are not overridden. Native cast pipeline and visual effects remain intact.
+
+### Garden Through Time — Offline Edition
+The latest release build integrates Garden Through Time 1.0.1 using the original source checksum and the existing Xi game adapter. Normal and Sandbox saves retain their existing namespaces. The catalog, offline kit and worker integrity are regenerated; Chromium and WebKit acceptance remain mandatory before deployment.

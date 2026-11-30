@@ -1,0 +1,200 @@
+ return true;
+}
+// 0.95.3: bounded tactical relief before the scheduled boss, only on a fresh successful aid.
+const VANGUARD953=Object.freeze({uses:4,cooldown:18,targets:5,damage:.55,slow:4,heal:.15,sun:300});
+// 0.95.4: earned, battle-local food supply; no aid without successful tactical play.
+function frontlineFood954(game){
+ if(!hellActive940(game)||game.status!=='playing'||game.bossArrived953||![2,4].includes(game.vanguardUses953)||game.food>=3)return false;
+ const bit=1<<(game.vanguardUses953/2-1);if((game.frontlineFoodMask954||0)&bit)return false;
+ game.frontlineFoodMask954=(game.frontlineFoodMask954||0)|bit;game.food++;return true;
+}
+function finalFood954(game,z){
+ if(!lastStandReady970(game,z)||(z.finalFood954||0)>=3||game.food>1)return false;
+ const n=z.lastStandUses951||0;if(n<2||n%2!==0||z.finalFoodMark954===n)return false;
+ z.finalFoodMark954=n;z.finalFood954=(z.finalFood954||0)+1;game.food++;return true;
+}
+function vanguard953(game){
+ if(!hellActive940(game)||game.status!=='playing'||game.setup||!game.siege938?.boss||game.bossArrived953||game.zombies.some(z=>z.type==='boss')||(game.vanguardUses953||0)>=VANGUARD953.uses||game.time<(game.vanguardReady953||0)||!hellBreach940(game))return false;
+ const danger=z=>game.world.style==='underwater'&&z.dir===1?9-z.x:z.x;
+ const targets=game.zombies.filter(z=>z.hp>0&&z.type!=='boss'&&z.type!=='octobind'&&danger(z)<=5).sort((a,b)=>danger(a)-danger(b)||a.r-b.r).slice(0,VANGUARD953.targets);
+ if(!targets.length)return false;
+ game.vanguardUses953=(game.vanguardUses953||0)+1;game.vanguardReady953=game.time+VANGUARD953.cooldown;game.vanguardFlash953=game.time+VANGUARD953.slow;
+ game.sun+=VANGUARD953.sun;frontlineFood954(game);
+ for(const p of wardTargets947(game)){const max=game.plantDefinition(p).hp;if(Number.isFinite(max)&&p.hp<max){p.hp=Math.min(max,p.hp+max*VANGUARD953.heal);game.defenseFX876(p,'heal',.6);}}
+ for(const z of targets){cancelElite946(game,z);delete z.medicCast943;z.medicReady943=game.time+VANGUARD953.slow;game.hit(z,z.max*VANGUARD953.damage,VANGUARD953.slow,'ice');game.effects.push({r:z.r,c:clamp(Math.floor(z.x),0,8),t:.8,type:'botanicalcounter'});}
+ return true;
+}
+// 0.97.4: late international boss attacks also expose a precision counter window.
+function counterEligible974(game,z,a){return !!(a&&(a.infernal941||a.legion942||(hellActive940(game)&&game.campaign==='intl'&&z.phase===3&&a.cells?.length&&!['summon','sculpture','sabotage939'].includes(a.kind))));}
+function markCounter945(game){
+ if(!hellActive940(game)||game.status!=='playing'||game.setup)return;
+ for(const z of game.zombies){const a=z.pending;if(z.type==='boss'&&z.hp>0&&counterEligible974(game,z,a)&&a.time>0&&a.time<=PERFECT945)a.perfect945=true;}
+}
+// 0.95.6: earn up to two extra finisher credits in the last phase.
+// A credit never raises the six-use cap or changes enemy strength.
+function finalReserve955(game,z){
+ if(!hellActive940(game)||game.status!=='playing'||z.type!=='boss'||z.phase<2||z.hp<=0)return false;
+ if(z.phase===3)z.finalCounters955=(z.finalCounters955||0)+1;
+ const remaining=STRIKE947.uses-(game.strikeUses947||0),credits=z.strikeCredits948||0;
+ const eligible=z.phase===2?(z.midCounters972||0)>=4&&(z.midCounters972||0)%2===0&&!(z.finalReserve955||0)&&credits===0:z.finalCounters955%2===0;
+ if(!eligible||(z.finalReserve955||0)>=2||remaining<=credits)return false;
+ z.finalReserve955=(z.finalReserve955||0)+1;z.strikeCredits948=credits+1;
+ game.effects.push({r:z.r,c:clamp(Math.floor(z.x),0,8),t:.8,type:'boost'});return true;
+}
+function perfectCounter945(game,z,a){
+ if(game.status!=='playing'||!hellBreach940(game)||!a.perfect945||a.rewarded945||z.hp<=0)return false;
+ a.rewarded945=true;z.perfectUntil945=game.time+4;z.lastPerfect945=game.time;
+ openHell940(game,4);z.counterCount946=(z.counterCount946||0)+1;counterSupply948(game,z);if(z.phase===2)z.midCounters972=(z.midCounters972||0)+1;finalReserve955(game,z);counterRelief950(game,z);recovery951(game,z);
+ if(z.counterCount946%2===0&&(z.counterFood946||0)<3&&game.food<3){game.food++;z.counterFood946=(z.counterFood946||0)+1;game.effects.push({r:z.r,c:clamp(Math.floor(z.x),0,8),t:1,type:'boost'});}
+ // A bounded last-phase supply is earned only through fresh, resolved precision counters.
+ if(((z.phase===3&&(z.finalCounters955||0)>0&&(z.finalCounters955||0)%2===0)||(z.phase===2&&(z.midCounters972||0)>=4&&(z.midCounters972||0)%2===0&&!(z.finalCounterFood971||0)))&&(z.counterFood946||0)>=3&&(z.finalCounterFood971||0)<3&&game.food<=1){game.food++;z.finalCounterFood971=(z.finalCounterFood971||0)+1;game.effects.push({r:z.r,c:clamp(Math.floor(z.x),0,8),t:1,type:'boost'});}
+ // 0.97.9: limited emergency supply for the international final phase, earned only through resolved counters.
+ if(game.campaign==='intl'&&z.phase===3&&(z.counterCount946||0)>=8&&(z.finalCounters955||0)>=2&&z.finalCounters955%2===0&&(z.emergencyFood979||0)<2&&game.food===0){game.food++;z.emergencyFood979=(z.emergencyFood979||0)+1;game.effects.push({r:z.r,c:clamp(Math.floor(z.x),0,8),t:1,type:'boost'});}
+ z.coreBudget939=Math.max(z.coreBudget939||0,z.max*.12);
+ z.stun=Math.max(z.stun||0,3);
+ if(a.tactic944==='breaker'){
+  z.armor=Math.max(0,(z.armor||0)*.8);
+  if(z.regentWard>0)z.regentWard*=.8;
+ }
+ if(a.tactic944==='seal'||a.tactic944==='frost'){
+  const cells=new Set(a.cells.map(t=>t.r*9+t.c));
+  for(const p of game.plants)if(p.hp>0&&cells.has(p.r*9+p.c)){if(a.tactic944==='seal')p.rootedUntil=0;else p.frozen=0;}
+ }
+ game.effects.push({r:z.r,c:clamp(Math.floor(z.x),0,8),t:.9,type:'botanicalcounter'});
+ if(lastStand951(game,z))finalFood954(game,z);return true;
+}
+// 0.94.6: interruptible active elite abilities, bounded per unit.
+const ELITE_SKILL946={guard:{name:'Tái giáp',wind:1.5,charges:1},rush:{name:'Bứt tốc',wind:1.0,charges:1},siege:{name:'Phá thành',wind:1.8,charges:2}};
+function cancelElite946(game,z){if(z.eliteCast946){delete z.eliteCast946;z.eliteReady946=game.time+5;}z.eliteSprint946=0;}
+function eliteStep946(game,z){
+ const skill=ELITE_SKILL946[z.elite941];if(!skill||!hellActive940(game)||z.hp<=0)return false;
+ if(hellBreach940(game)||z.frozen>0||z.riceRoot>0||game.mageSilenced(z)){cancelElite946(game,z);return false;}
+ const front=p=>p.hp>0&&p.r===z.r&&Math.abs(p.c+.5-z.x)<=1.35&&(p.c+.5-z.x)*(game.world.style==='underwater'?(z.dir||-1):-1)>=-.48;
+ if(z.eliteCast946){const a=z.eliteCast946;if(game.time<a.until)return true;delete z.eliteCast946;z.eliteUses946=(z.eliteUses946||0)+1;z.eliteReady946=game.time+9;
+  if(z.elite941==='guard'){const cap=Math.max(0,z.max-z.bodyMax);z.armor=Math.min(cap,z.armor+Math.round(z.bodyMax*.12));}
+  if(z.elite941==='rush')z.eliteSprint946=game.time+3;
+  if(z.elite941==='siege'){for(const p of game.plants)if(front(p)&&p.c===a.c)game.shellDamage(p,game.plantDefinition(p).hp*.22);}
+  game.effects.push({r:z.r,c:a.c,t:.65,type:z.elite941==='guard'?'heal':z.elite941==='rush'?'boost':'strike'});return true;
+ }
+ if((z.eliteUses946||0)>=skill.charges||game.time<(z.eliteReady946??4))return false;
+ const target=game.plants.filter(front).sort((a,b)=>Math.abs(a.c+.5-z.x)-Math.abs(b.c+.5-z.x))[0];
+ if(z.elite941==='guard'&&(!(z.max-z.bodyMax>0)||z.armor>(z.max-z.bodyMax)*.5))return false;
+ if(z.elite941==='rush'&&(target||z.x<1||z.x>8.5))return false;
+ if(z.elite941==='siege'&&!target)return false;
+ const c=target?.c??clamp(Math.floor(z.x),0,8);z.eliteCast946={until:game.time+skill.wind,total:skill.wind,c};return true;
+}
+// 0.94.1: infernal elite roles and telegraphed signature attacks.
+const ELITE941={guard:{name:'Hộ vệ',color:'#86bce8'},rush:{name:'Đột kích',color:'#ffb45e'},siege:{name:'Công thành',color:'#e68cd5'},medic:{name:'Yểm trợ',color:'#8de9b5'}};
+function elite941(game,z){if(!hellActive940(game)||!['normal','cone','bucket','shield','runner','jumper','swash','diver','bambootrooper','maplesword','ironfist'].includes(z.type))return;const count=game.eliteCount941=(game.eliteCount941||0)+1;if(count%4!==0)return;z.elite941=['guard','rush','siege'][(Math.floor(count/4)-1)%3];if(z.elite941==='guard'){z.armor+=Math.round(z.hp*.18);z.max=z.hp+z.armor;}}
+const SIGNATURE941={egypt:['infernalColumn','Phán quyết sa mạc'],pirate:['infernalRows','Pháo kích hạm đội'],west:['infernalColumn','Đường ray tử thần'],kungfu:['infernalSeal','Thiên thủ phong ấn'],sky:['infernalRows','Bão trời'],steam:['infernalColumn','Lò hơi quá tải'],future:['infernalColumn','Tia plasma'],dark:['infernalSeal','Lời nguyền hắc ám'],frost:['infernalFreeze','Băng phong vĩnh cửu'],beach:['infernalRows','Sóng thần'],lost:['infernalSeal','Lời nguyền cổ tích'],renaissance:['infernalColumn','Mưa đá cẩm thạch'],heian:['infernalSeal','Âm dương phong ấn'],neon:['infernalRows','Sóng âm tận diệt'],jurassic:['infernalRows','Địa chấn'],modern:['infernalColumn','Xé rách thời không'],underwater:['infernalRows','Áp suất vực sâu'],twilight:['infernalSeal','Hoàng hôn tàn lụi'],sandstorm:['infernalRows','Bão cát tử thần'],timeruins:['infernalSeal','Đình trệ thời gian'],fairy:['infernalFreeze','Băng tinh huyền thuật'],palace:['infernalSeal','Lệnh trừng phạt'],celestial:['infernalColumn','Thiên lôi'],bamboogrove:['infernalSeal','Trúc trận'],volcano:['infernalColumn','Dung nham phán quyết'],rainforest:['infernalRows','Rừng nổi giận']};
+const INFERNAL_NAMES941={infernalColumn:'Phán quyết',infernalRows:'Quét phòng tuyến',infernalSeal:'Phong ấn chủ lực',infernalFreeze:'Băng phong'};Object.assign(ATTACK_NAMES,INFERNAL_NAMES941);
+function signature941(game,z){const [kind,name]=game.world.orientalLegion?['infernalSeal','Thiên Môn · Ngọc ấn diệt trận']:(SIGNATURE941[game.world.style]||['infernalColumn','Đại chiêu Địa Ngục']);let cells=[],rows=[];const targets=game.plants.filter(p=>p.hp>0&&!p.primalRemnant);const score=p=>{const d=game.definition(p.id);return (d.damage||0)/Math.max(.5,d.rate||1)+(d.type==='sun'?80:0)+(p.ultimateUntil>game.time?150:0)};const sorted=targets.slice().sort((a,b)=>score(b)-score(a)||a.r-b.r||a.c-b.c);const top=sorted[0]||{r:z.r,c:4};if(kind==='infernalColumn'){const cols=[top.c];if(z.phase===3)cols.push(top.c===8?7:top.c+1);cells=cols.flatMap(c=>Array.from({length:5},(_,r)=>({r,c})));}else if(kind==='infernalRows'){rows=[top.r];if(z.phase>=2)rows.push((top.r+2)%5);cells=rows.flatMap(r=>Array.from({length:9},(_,c)=>({r,c})));}else{cells=[...new Map(sorted.map(p=>[p.r*9+p.c,{r:p.r,c:p.c}])).values()].slice(0,z.phase+2);if(!cells.length)cells=[{r:top.r,c:top.c}];}const total=3.2;return {kind,name,rows,cells,time:total,total,infernal941:true};}
+function resolveSignature941(game,z,a){const aid=hellBreach940(game),factor=aid?.25:1;const fraction=a.aftershock943?.24:a.tactic944?({breaker:[.28,.37,.48],cross:[.24,.34,.42],seal:[.18,.24,.32],frost:[.20,.27,.34]}[a.tactic944][z.phase-1]):[.22,.32,.44][z.phase-1];const keys=new Set(a.cells.map(t=>t.r*9+t.c));for(const p of game.plants){if(p.hp<=0||!keys.has(p.r*9+p.c))continue;const max=game.plantDefinition(p).hp;game.shellDamage(p,max*fraction*factor);if(p.hp>0&&!aid){if(a.kind==='infernalSeal')p.rootedUntil=Math.max(p.rootedUntil||0,game.time+2+z.phase+(a.tactic944?1:0));if(a.kind==='infernalFreeze')p.frozen=Math.max(p.frozen||0,2+z.phase+(a.tactic944?1:0));}}for(const t of a.cells)game.effects.push({...t,t:.75,type:aid?'botanicalcounter':'strike'});z.lastSignature941={at:game.time,countered:aid,name:a.name};z.r=(z.r+2)%5;if(aid){z.stun=Math.max(z.stun||0,a.tactic944?2.5:1.2);openHell940(game,3);perfectCounter945(game,z,a);}}
+// 0.94.3: coordinated infernal reinforcements, with a telegraphed counter window.
+ATTACK_NAMES.infernalLegion='Triệu hồi quân đoàn';
+function legionPlan942(game,z){const allowed=game.world.style==='pirate'?[1,3]:[0,1,2,3,4];const density=r=>game.plants.filter(p=>p.hp>0&&p.r===r).reduce((n,p)=>n+1+Math.min(3,p.hp/Math.max(1,game.plantDefinition(p).hp)),0);const prior=new Set(z.legionRows944||[]);const rows=allowed.slice().sort((a,b)=>(density(a)+Number(prior.has(a))*3)-(density(b)+Number(prior.has(b))*3)||a-b).slice(0,z.phase===1?1:2);return {kind:'infernalLegion',name:'Quân đoàn Địa Ngục',rows,cells:rows.map(r=>({r,c:game.world.style==='underwater'&&r%2===0?0:8})),time:3.6,total:3.6,legion942:true};}
+function assignLegion942(z,role){if(z.elite941==='guard')z.armor=Math.max(0,z.armor-Math.round(z.hp*.18));z.elite941=role;if(role==='guard')z.armor+=Math.round(z.hp*.24);z.max=z.hp+z.armor;z.legion942=true;}
+function resolveLegion942(game,z,a){if(!hellActive940(game))return;const counter=hellBreach940(game);z.lastLegion942={at:game.time,countered:counter,count:0};if(counter){z.stun=Math.max(z.stun||0,2);openHell940(game,4);for(const cell of a.cells)game.effects.push({...cell,t:.75,type:'botanicalcounter'});perfectCounter945(game,z,a);return;}z.legionRows944=a.rows.slice();let slots=Math.max(0,9-game.zombies.filter(o=>o.hp>0&&o.legion942).length);for(const row of a.rows){const roles=z.phase===1?['guard','rush']:z.phase===2?['guard','siege','rush']:['guard','siege','medic','rush'];for(const [i,role] of roles.entries()){if(slots<=0)break;const type=role==='guard'?'bucket':role==='siege'?'shield':role==='medic'?'normal':'runner';const o=game.spawn(type,row);assignLegion942(o,role);if(role==='medic'){o.medicCharges943=3;o.medicReady943=game.time+3;}const reverse=game.world.style==='underwater'&&row%2===0;o.x=reverse?.25+i*.25:8.75+i*.3;if(game.world.style==='underwater')o.dir=reverse?1:-1;o.reinforcement=true;o.arrival881={at:game.time,duration:.6,kind:'summon'};slots--;z.lastLegion942.count++;}game.effects.push({r:row,c:game.world.style==='underwater'&&row%2===0?0:8,t:.75,type:'boost'});}}
+function legionDamage942(game,z,damage){if(!hellActive940(game)||hellBreach940(game)||!z.legion942||z.elite941==='guard')return damage;return game.zombies.some(o=>o!==z&&o.hp>0&&o.legion942&&o.elite941==='guard'&&o.armor>0&&o.r===z.r&&Math.abs(o.x-z.x)<=1.6)?damage*.65:damage;}
+// 0.94.3: interruptible finite support casts and two-step boss attack.
+function medicStep943(game,z){
+ if(z.elite941!=='medic'||!hellActive940(game))return false;
+ if(hellBreach940(game)||z.frozen>0||z.riceRoot>0||game.mageSilenced(z)){if(z.medicCast943){delete z.medicCast943;z.medicReady943=game.time+5;}return false;}
+ const eligible=o=>o!==z&&o.hp>0&&o.legion942&&o.elite941!=='medic'&&o.type!=='boss'&&o.r===z.r&&Math.abs(o.x-z.x)<=2.2&&o.hp<Math.min(o.bodyMax,o.max);
+ if(z.medicCast943){if(game.time<z.medicCast943.until)return true;const targets=z.medicCast943.targets;delete z.medicCast943;z.medicReady943=game.time+6;z.medicCharges943--;for(const o of targets.filter(eligible)){o.hp=Math.min(o.bodyMax,o.max,o.hp+Math.round(o.bodyMax*.12));game.effects.push({r:o.r,c:clamp(Math.floor(o.x),0,8),t:.6,type:'heal'});}return true;}
+ if(z.medicCharges943<=0||game.time<z.medicReady943)return false;
+ const targets=game.zombies.filter(eligible).sort((a,b)=>a.hp/a.bodyMax-b.hp/b.bodyMax||a.id-b.id).slice(0,2);if(!targets.length)return false;
+ z.medicCast943={targets,until:game.time+1.3};game.effects.push({r:z.r,c:clamp(Math.floor(z.x),0,8),t:1.3,type:'heal'});return true;
+}
+function cataclysm943(game,z){const a=signature941(game,z);return {...a,name:a.name+' · 1/2',chain943:true};}
+function followup943(game,z,a){if(!a.chain943||!hellActive940(game)||z.hp<=0||(z.lastSignature941?.at===game.time&&z.lastSignature941.countered))return null;const used=new Set(a.cells.map(t=>t.r));const allowed=game.world.style==='pirate'?[1,3]:[0,1,2,3,4];const score=r=>game.plants.filter(p=>p.hp>0&&p.r===r).length;const rows=allowed.slice().sort((x,y)=>Number(used.has(x))-Number(used.has(y))||score(y)-score(x)||x-y).slice(0,2);return {kind:'infernalRows',name:'Dư chấn tận thế · 2/2',rows,cells:rows.flatMap(r=>Array.from({length:9},(_,c)=>({r,c}))),time:3,total:3,infernal941:true,aftershock943:true};}
+// 0.94.4: world-specific secondary tactics. Warnings and damage share immutable cell coordinates.
+const TACTIC_GROUP944=Object.freeze({egypt:'breaker',pirate:'cross',west:'cross',kungfu:'seal',sky:'cross',steam:'breaker',future:'cross',dark:'seal',frost:'frost',beach:'cross',lost:'seal',renaissance:'breaker',heian:'seal',neon:'cross',jurassic:'breaker',modern:'cross',underwater:'frost',twilight:'seal',sandstorm:'breaker',timeruins:'seal',fairy:'frost',palace:'seal',celestial:'cross',bamboogrove:'seal',volcano:'breaker',rainforest:'seal'});
+const TACTIC_NAMES944={breaker:'Công phá hộ giáp',cross:'Hỏa lực đan chéo',seal:'Đoạn mạch tiếp tế',frost:'Hàn vực chủ lực'};
+function tactical944(game,z){
+ const tactic=game.world.orientalLegion?'seal':(TACTIC_GROUP944[game.world.style]||'breaker'),phase=z.phase||1;
+ const targets=game.plants.filter(p=>p.hp>0&&!p.primalRemnant), power=p=>{const d=game.plantDefinition(p);return (d.damage||0)/Math.max(.5,d.rate||1);};
+ const armor=p=>Math.max(0,p.shellHp||0)+Math.max(0,p.foodArmor||0)+Math.max(0,p.murkArmor||0)+Math.max(0,p.spartanShield||0);
+ const score=p=>tactic==='breaker'?game.plantDefinition(p).hp+armor(p):tactic==='seal'?(game.definition(p.id).type==='sun'?1e7:0)+power(p):power(p)+(p.ultimateUntil>game.time?10000:0);
+ const sorted=targets.slice().sort((a,b)=>score(b)-score(a)||a.r-b.r||a.c-b.c),top=sorted[0]||{r:clamp(z.r,0,4),c:4};
+ let cells=[],rows=[];
+ if(tactic==='cross'){
+   const radius=phase===1?1:2;
+   for(let dr=-radius;dr<=radius;dr++){const row=top.r+dr;if(row<0||row>4)continue;for(const col of new Set([top.c+dr,top.c-dr]))if(col>=0&&col<9)cells.push({r:row,c:col});}
+   if(phase===3)for(let dc=-2;dc<=2;dc++){const col=top.c+dc;if(col>=0&&col<9)cells.push({r:top.r,c:col});}
+ }else{
+   const count=phase+(tactic==='breaker'?1:2);
+   cells=[...new Map(sorted.map(p=>[p.r*9+p.c,{r:p.r,c:p.c}])).values()].slice(0,count);
+ }
+ if(!cells.length)cells=[{r:top.r,c:top.c}];cells=[...new Map(cells.map(p=>[p.r*9+p.c,p])).values()];rows=[...new Set(cells.map(p=>p.r))];
+ const total=tactic==='cross'?3.5:3.0;
+ return {kind:tactic==='seal'?'infernalSeal':tactic==='frost'?'infernalFreeze':tactic==='cross'?'infernalCross944':'infernalBreaker944',name:TACTIC_NAMES944[tactic],tactic944:tactic,rows,cells,time:total,total,infernal941:true};
+}
+Object.assign(ATTACK_NAMES,{infernalCross944:TACTIC_NAMES944.cross,infernalBreaker944:TACTIC_NAMES944.breaker});
+function hellTactic941(game,z){if(!hellActive940(game))return sabotage939(game,z);if(z.phase===3&&z.tactics939%8===0)return cataclysm943(game,z);if(z.tactics939%4===0)return signature941(game,z);if(z.tactics939%8===6)return legionPlan942(game,z);return tactical944(game,z);}
+function coreExposed939(game,z){return z.coreOpen939>game.time;}
+function coreDamage939(game,z,damage){
+ const p=game.legendary939;if(game.challenge||game.lab||!p?.active||z.type!=='boss'||damage<=0)return damage;
+ const hell=hellActive940(game),aid=hellBreach940(game),open=coreExposed939(game,z)||aid,phase=z.phase||1;
+ // Token bucket bounds burst damage even with dozens of max-rank plants; it refills in simulation time.
+ const perfect=hell&&aid&&(z.perfectUntil945||0)>game.time;
+ const capacity=z.max*(hell?(perfect?.16:aid?.12:open?.035:.012):(open?.13:.055)),rate=z.max*(hell?(perfect?.12:aid?.085:open?.018:.0045):(open?.10:.032)),elapsed=Math.max(0,game.time-(z.coreTick939??game.time));
+ const budget=Math.min(capacity,(z.coreBudget939??capacity)+elapsed*rate);z.coreTick939=game.time;
+ const floor=phase===1?z.max*2/3:phase===2?z.max/3:0;
+ const applied=Math.max(0,Math.min(damage*(hell?(aid?p.exposed*(perfect?1.25:1):open?.30:p.guard):(open?p.exposed:p.guard)),budget,z.hp-floor));
+ z.coreBudget939=budget-applied;return applied;
+}
+function sabotage939(game,z){
+ const targets=game.plants.filter(p=>p.hp>0&&!p.primalRemnant).map(p=>{const d=game.definition(p.id);return {p,score:(d.damage||0)/Math.max(.5,d.rate||1)+(d.type==='sun'?100:0)+(p.ultimateUntil>game.time?180:0)};}).sort((a,b)=>b.score-a.score||a.p.r-b.p.r||a.p.c-b.p.c);
+ const cells=[],seen=new Set();for(const {p} of targets){const k=p.r*9+p.c;if(seen.has(k))continue;seen.add(k);cells.push({r:p.r,c:p.c});if(cells.length>=z.phase)break;}
+ if(!cells.length)cells.push({r:z.r,c:3});return {kind:'sabotage939',rows:[],cells,time:2.65,total:2.65};
+}
+function resolveSabotage939(game,z,a){
+ const fraction=z.phase===3?.43:.32;for(const p of game.plants){if(p.hp<=0||!a.cells.some(t=>t.r===p.r&&t.c===p.c))continue;const d=game.definition(p.id);game.shellDamage(p,Math.max(100,d.hp*fraction));if(p.hp>0)p.rootedUntil=Math.max(p.rootedUntil||0,game.time+(z.phase===3?4:3));}
+ for(const cell of a.cells)game.effects.push({...cell,t:.55,type:'strike'});z.r=(z.r+2)%5;
+}
+function exposeCore939(game,z){if(!game.challenge&&game.legendary939?.active){z.coreOpen939=game.time+game.legendary939.window;z.coreBudget939=Math.max(z.coreBudget939||0,z.max*(hellActive940(game)?.025:.07));z.coreTick939=game.time;}}
+ATTACK_NAMES.sabotage939='Phong ấn hỏa lực';
+function siegeProfile938(world,level,difficulty='normal'){
+ const boss=level%5===4&&world.boss!==false, day=level%5, arc=Math.min(1,level/85), hard=difficulty!=='normal';
+ const extra=level<2?0:Math.round(2+day*1.3+arc*8+(world.chapter===2?3:0)+(hard?3:0)+(boss?3:0));
+ return {boss,extra,hell:difficulty==='hell',pace:level<2?1:1-.06-.10*arc-(hard?.04:0),hp:1.45+.55*arc+(world.chapter===2?.18:0),damage:1.12+.20*arc,hard,arc};
+}
+function spawnPlan(world,level,total,i,row,profile=null){
+ const plan=baseSpawnPlan938(world,level,total,i,row);if(profile?.hell&&plan.type!=='boss'&&!world.orientalLegion&&i>=6&&['normal','cone','runner','bucket'].includes(plan.type)){const roster=world.style==='underwater'?['diver','urchin','bucket','shield']:world.style==='pirate'?['swash','bucket','shield','drummer']:['shield','drummer','bucket','jumper'];if(i%3!==1)plan.type=roster[Math.floor(i/3)%roster.length];if(world.style==='pirate'&&plan.type!=='swash'&&![1,3].includes(plan.row))plan.row=plan.row<2?1:3;}
+ if(!profile||level<2||plan.type==='boss'||world.orientalLegion)return plan;
+ const final=i>=Math.floor(total*2/3),middle=i>=Math.floor(total/3),slot=i%6;
+ // Keep encounter-specific units; convert only generic fodder into complementary units.
+ if(middle&&['normal','cone','runner','bucket'].includes(plan.type)&&i>=6){
+   if(final&&slot===0)plan.type=level>=14?'shield':'cone';
+   if(final&&slot===1)plan.type=level>=10?'drummer':'runner';
+   if(slot===2&&level>=5)plan.type=final&&level>=12?'bucket':'cone';
+   if(final&&slot===4&&level>=9)plan.type='jumper';
+   if(final&&slot===5&&level>=18&&world.style!=='underwater')plan.type=(SPECIAL_ENEMIES[world.style]||[])[0]||'shield';
+   if(world.style==='pirate'&&plan.type!=='swash'&&![1,3].includes(plan.row))plan.row=plan.row<2?1:3;
+ }
+ return plan;
+}
+function siegeDelay938(game,plan,i,base){
+ if(game.challenge||!game.siege938||game.level<2)return base;
+ if(plan.delay!=null)return base; // authored mission formation timing
+ const p=game.siege938, boundary=[Math.ceil(game.total/3),Math.ceil(game.total*2/3)].includes(i+1);
+ if(boundary)return Math.max(base,4.8); // regroup before the next surge
+ const final=i>=Math.floor(game.total*2/3), burst=i>=Math.floor(game.total/3)&&i%6<2;
+ return Math.max(game.world.style==='underwater'?2.6:1.15,base*p.pace*(p.hell?.78:1)*(burst?.58:final?.86:1));
+}
+const PORTAL_ROSTER=['cone','swash','swordsman','shield','firework','bully'];
+// Seed slots are derived from the campaign frontier, no new save fields required.
+const SEED_SLOT_MILESTONES=Object.freeze({intl:Object.freeze([10,15]),china:Object.freeze([5,15])});
+function seedCapacity(campaign,frontier){const milestones=SEED_SLOT_MILESTONES[campaign]||[];return 6+milestones.filter(level=>Number.isInteger(frontier)&&frontier>=level).length;}
+const deckLimit=(pool,capacity=6)=>Math.min(Number.isInteger(capacity)?Math.max(6,Math.min(8,capacity)):6,pool.length);
+const IMITATER_TARGETS=new Set(['sun','pea','wall','ice','bomb','double','mine','cabbage','spike','squash','twin','pepper','sunshroom','puff','tall','three','primalsun','primal','primalmine','starfruit','pokra','wasabi','headbutter','bamboo','lotus','heater','wax','dew','redstinger','beet','primalwall','bloom','bonk','snap','laser','shootbamboo','kernel','reed','melon','winter','cannon','fume','cherry','jalapeno','electric','spikerock','heath','hat','dusk','coldsnap','firepea','dragonfruit','chomper','toad','homing','apple','bowling','banana','mega','cactus','blueberry','missile','meteor','grape','maggrass','dazey','draftodil','stickybomb','boomflower','bombegranate','teleportato']);
+function copyBase(id){return typeof id==='string'&&id.startsWith('imitater:')?id.slice(9):null;}
+function copyEligible(id){return IMITATER_TARGETS.has(id)&&Object.hasOwn(PLANTS,id);}
+function validDeck(pool,deck,capacity=6){if(!Array.isArray(deck)||deck.length!==deckLimit(pool,capacity)||new Set(deck).size!==deck.length)return false;const copies=deck.filter(id=>copyBase(id)!==null);return copies.length<=1&&deck.every(id=>pool.includes(id)||(capacity>=7&&copyEligible(copyBase(id))&&pool.includes(copyBase(id))&&deck.includes(copyBase(id))));}
+function recommendDeck(pool,style,preferred=[],capacity=6){if(validDeck(pool,preferred,capacity))return [...preferred];const special={egypt:['grave','cabbage'],dark:['sunshroom','puff','grave'],sky:['fly'],frost:['heater'],beach:['lily'],steam:['root'],jurassic:['perfume','primal'],heian:['dew'],underwater:['algae','coral','kelp'],renaissance:['cabbage'],neon:['beet']};let ids=[...(special[style]||[]),...preferred,'sun','pea','wall','ice','bomb',...pool];return [...new Set(ids)].filter(id=>pool.includes(id)).slice(0,deckLimit(pool,capacity));}
+function enemyPreview(game){let types=new Set();for(let i=0;i<game.total;i++)for(let row=0;row<5;row++)types.add(spawnPlan(game.world,game.level,game.total,i,row,game.challenge?null:game.siege938).type);if(types.has('boss')){let b=BOSSES[game.world.style];if(b)types.add(b.minion);if(!game.world.orientalLegion){types.add(game.world.style==='pirate'?'swash':game.world.style==='underwater'?'diver':'shield');types.add(game.world.style==='pirate'?'swash':'runner');}if(game.world.orientalLegion)for(const type of REGENT_REINFORCEMENTS.flat())types.add(type);}if(game.world.style==='kungfu')types.add('swordsman');if(['renaissance','palace'].includes(game.world.style)){for(let t of game.terrain)if(t.contained)types.add(t.contained);if(types.has('boss'))types.add('sculptor');}if(['modern','timeruins'].includes(game.world.style))for(let type of PORTAL_ROSTER)types.add(type);if(types.has('garg'))types.add('imp');if(types.has('wrangler'))types.add('chicken');if(types.has('barrel'))types.add('imp');if(types.has('octo'))types.add('octobind');if(types.has('discotron'))types.add('discojet');if(types.has('weaselkeeper'))types.add('weasel');if(types.has('engineer'))types.add('drone');if(types.has('troglobite'))types.add('imp');if(types.has('arcade'))types.add('pixel');if(types.has('lanterncaptain'))types.add('swordsman');return [...types];}
+// Separate campaign economies. All amounts are local, fictional game currency.
+const UPGRADE_RULES={intl:{max:10,hp:.10,damage:.08,cooldown:.025,coins:100,packets:5},china:{max:5,hp:.25,damage:.20,cooldown:.06,coins:150,packets:5}};
+const MAX_BALANCE=1000000000;
+function safeAmount(n,max=MAX_BALANCE){return Number.isSafeInteger(n)&&n>=0?Math.min(n,max):0;}

@@ -1,0 +1,200 @@
+ pirate:{name:'Plank Walker',hp:2700,attacks:['cannon','charge','summon'],minion:'swash',color:'#8e5639'},
+ west:{name:'War Wagon',hp:3000,attacks:['railstrike','charge','summon'],minion:'runner',color:'#89674f'},
+ kungfu:{name:'Qigong Master',hp:2550,attacks:['pull','qi','summon'],minion:'swordsman',color:'#8b6da1'},
+ sky:{name:'Vulture Fighter',hp:2900,attacks:['tornado','missile','summon'],minion:'runner',color:'#759bb1'},
+ steam:{name:'Steam Zombot',hp:3200,attacks:['steam','missile','summon'],minion:'bucket',color:'#a4774d'}
+};
+const ATTACK_NAMES={missile:'Tên lửa',charge:'Xung phong',summon:'Gọi viện binh',cannon:'Đại bác',railstrike:'Phá đường ray',pull:'Hút cây',qi:'Sóng khí công',tornado:'Lốc xoáy',steam:'Phun hơi nóng'};
+const WORLDS={intl:[{name:'Ai Cập cổ đại',style:'egypt',levels:5},{name:'Biển cướp biển',style:'pirate',levels:5},{name:'Miền Tây',style:'west',levels:5}],china:[{name:'Kung Fu',style:'kungfu',levels:5},{name:'Thành phố trên không',style:'sky',levels:5},{name:'Thời đại hơi nước',style:'steam',levels:5}]};
+const EXPANSION=[{name:'Tương lai xa',style:'future',levels:5},{name:'Thời Trung cổ',style:'dark',levels:5},{name:'Hang động băng giá',style:'frost',levels:5},{name:'Bãi biển sóng lớn',style:'beach',levels:5}];
+for(const campaign of Object.values(WORLDS))campaign.push(...EXPANSION.map(w=>({...w})));
+for(const campaign of Object.values(WORLDS))campaign.push({name:'Thành phố thất lạc',style:'lost',levels:5});
+WORLDS.china.push({name:'Thời Phục Hưng',style:'renaissance',levels:5},{name:'Thời Heian',style:'heian',levels:5,boss:false});
+for(const campaign of Object.values(WORLDS))campaign.push({name:'Vũ điệu Neon',style:'neon',levels:5},{name:'Đầm lầy kỷ Jura',style:'jurassic',levels:5},{name:'Thời hiện đại',style:'modern',levels:5,boss:false});
+WORLDS.china.push(...WORLDS.intl.slice(0,3).map(w=>({...w})),{name:"Thế giới đáy biển",style:"underwater",levels:5,boss:false});
+// Append rather than reorder: old save IDs remain stable. Expedition maps are original variants.
+WORLDS.intl.push({name:'Viễn chinh: Vườn chạng vạng',style:'twilight',levels:5,boss:false},{name:'Viễn chinh: Hẻm núi gió cát',style:'sandstorm',levels:5,boss:false},{name:'Viễn chinh: Phế tích thời gian',style:'timeruins',levels:5,boss:false});
+WORLDS.china.push({name:'Rừng cổ tích',style:'fairy',levels:5,boss:false},{name:'Địa cung',style:'palace',levels:5,boss:false},{name:'Viễn chinh: Thiên cung',style:'celestial',levels:5,boss:false});
+// Chapter II is appended, never inserted: 0.40 save, hard-mode and shop IDs stay stable.
+const CHAPTER_ENCOUNTERS=['Tiền đồn','Quân đoàn thiết giáp','Đội đặc chủng','Tổng tiến công','Trận thủ lĩnh'];
+const CHAPTER_STYLES={intl:['egypt','pirate','west','twilight','sandstorm','timeruins','frost'],china:['kungfu','sky','steam','fairy','palace','celestial','egypt']};
+for(const [c,styles] of Object.entries(CHAPTER_STYLES))for(const style of styles){const original=WORLDS[c].find(w=>w.style===style);WORLDS[c].push({...original,name:original.name+' · Chương II',chapter:2,boss:true});}
+WORLDS.intl.push({...WORLDS.intl[0],name:'Ai Cập cổ đại · Quân đoàn',chapter:2,boss:true,legion:true});
+WORLDS.china.push({...WORLDS.china.find(w=>w.style==='renaissance'),name:'Thời Phục Hưng · Quân đoàn',chapter:2,boss:true,legion:true});
+WORLDS.intl.push({...WORLDS.intl.find(w=>w.style==='frost'),name:'Hang động băng giá · Băng đoàn',chapter:2,boss:true,environmental:true},{...WORLDS.intl.find(w=>w.style==='beach'),name:'Bãi biển sóng lớn · Lướt sóng',chapter:2,boss:true,environmental:true});
+WORLDS.china.push({...WORLDS.china.find(w=>w.style==='neon'),name:'Vũ điệu Neon · Arcade',chapter:2,boss:true,environmental:true});
+Object.assign(ZOMBIES,{basalt:{hp:280,speed:.21,damage:36,armor:360,heavy:true,heatproof:true},vineshaman:{hp:230,speed:.23,damage:29},mudscout:{hp:185,speed:.43,damage:32,mudproof:true}});
+WORLDS.intl.push({name:'Viễn chinh: Miệng núi lửa',style:'volcano',levels:5,chapter:2,boss:true});
+WORLDS.china.push({name:'Viễn chinh: Rừng mưa cổ thụ',style:'rainforest',levels:5,chapter:2,boss:true});
+WORLDS.intl.push({name:'Miệng núi lửa — Quân đoàn hắc thạch',style:'volcano',levels:5,chapter:2,boss:true,ecology:true});
+WORLDS.china.push({name:'Rừng mưa — Quân đoàn dây leo',style:'rainforest',levels:5,chapter:2,boss:true,ecology:true});
+function chapterEncounter(world,level){return world.chapter===2?CHAPTER_ENCOUNTERS[level%5]:'';}
+Object.assign(ZOMBIES,{siegebreaker:{hp:320,speed:.22,damage:38,armor:180,heavy:true},lanterncaptain:{hp:250,speed:.23,damage:30}});
+WORLDS.intl.push({...WORLDS.intl.find(w=>w.style==='future'),name:'Tương lai — Công thành',chapter:2,boss:true,siege:true});
+WORLDS.china.push({...WORLDS.china.find(w=>w.style==='kungfu'),name:'Kung Fu — Đoàn đèn lồng',chapter:2,boss:true,siege:true});
+Object.assign(ZOMBIES,{jadewarder:{hp:260,speed:.22,damage:26},bellkeeper:{hp:210,speed:.24,damage:25}});
+WORLDS.china.push({...WORLDS.china.find(w=>w.style==='palace'),name:'Địa cung — Hộ vệ ngọc',chapter:2,boss:true,jadeLegion:true});
+WORLDS.china.push({name:"Viễn chinh: Rừng trúc Thiên Môn",style:"bamboogrove",levels:5,chapter:2,boss:true});
+const ORIENTAL_LEGION=['bambootrooper','maplesword','ironfist','bambooarcher','lotusguard'];
+Object.assign(ZOMBIES,{bambootrooper:{hp:220,speed:.37,damage:32,armor:95},maplesword:{hp:270,speed:.32,damage:39},ironfist:{hp:335,speed:.26,damage:44,heavy:true},bambooarcher:{hp:165,speed:.26,damage:22},lotusguard:{hp:245,speed:.23,damage:27,armor:180}});
+WORLDS.china.push({...WORLDS.china.at(-1),name:'Rừng trúc Thiên Môn · Đông phương quân đoàn',orientalLegion:true});
+// Chapter 35: optional tactical missions; no change to save schema or stage IDs.
+const ORIENTAL_MISSIONS=Object.freeze([
+ {name:'Thuận phong',hint:'Lợi dụng gió trúc tạo ít nhất 3 lượt đẩy lùi kẻ địch.',goal:3,bonus:90,gust:[[0,5],[1,6],[2,5],[3,6],[4,5]],gold:[[2,1]],squads:[['bambootrooper','maplesword']]},
+ {name:'Thành đồng',hint:'Giữ ít nhất 4 máy cắt cỏ đến khi chiến thắng.',goal:4,bonus:110,gust:[[0,6],[1,5],[2,6],[3,5],[4,6]],gold:[[1,1],[3,1]],squads:[['bambootrooper','lotusguard']]},
+ {name:'Thiền lực',hint:'Kích hoạt Plant Food thành công ít nhất 3 lần.',goal:3,bonus:120,gust:[[0,4],[1,6],[2,5],[3,6],[4,4]],gold:[[2,1]],squads:[['maplesword','bambooarcher'],['ironfist','bambooarcher']]},
+ {name:'Ngũ tuyến',hint:'Khi thắng, cả 5 hàng đều còn thực vật sống.',goal:5,bonus:140,gust:[[0,6],[1,5],[2,4],[3,5],[4,6]],gold:[[0,1],[4,1]],squads:[['bambootrooper','lotusguard','bambooarcher'],['ironfist','maplesword']]},
+ {name:'Phá ngọc',hint:'Ngắt chiêu Jade Spear Regent ít nhất 2 lần (Plant Food hoặc phá giáp).',goal:2,bonus:180,gust:[[0,5],[1,6],[2,4],[3,6],[4,5]],gold:[[2,1]],squads:[['bambootrooper','lotusguard'],['ironfist','bambooarcher']]}
+]);
+function orientalMission(world,level){return world.orientalLegion&&world.chapter===2?ORIENTAL_MISSIONS[level%5]:null;}
+function missionTerrain(terrain,mission){if(!mission)return terrain;return [...terrain.filter(t=>!['bamboogust','gold'].includes(t.kind)),...mission.gust.map(([r,c])=>({kind:'bamboogust',r,c,next:12+r*2,warning:false})),...mission.gold.map(([r,c])=>({kind:'gold',r,c,timer:20,occupied:false}))];}
+function missionSquad(world,level,total,i){let m=orientalMission(world,level);if(!m)return null;let starts=[total-20,total-14,total-8];for(let k=0;k<starts.length;k++){let roster=m.squads[k%m.squads.length],slot=i-starts[k];if(slot>=0&&slot<roster.length)return {type:roster[slot],row:(level%5+2*k)%5,delay:slot<roster.length-1?1.15:3.85+(roster.length-2)*1.35};}return null;}
+function missionProgress(game){let m=!game.challenge&&orientalMission(game.world,game.level);if(!m)return null;let value=[game.missionStats?.gust||0,game.cleaners.filter(Boolean).length,game.missionStats?.food||0,new Set(game.plants.filter(p=>p.hp>0&&!p.hedge).map(p=>p.r)).size,game.missionStats?.interrupt||0][game.level%5];return {...m,value,done:value>=m.goal};}
+const stageMax=campaign=>WORLDS[campaign].reduce((n,w)=>n+w.levels,0)-1;
+// Progress remains backward-compatible with garden-time-v1 (frontier is zero-based).
+function normalizeProgress(raw){const result={intl:0,china:0,completed:{intl:0,china:0}};for(const c of Object.keys(WORLDS)){const max=stageMax(c),frontier=Number.isInteger(raw?.[c])?Math.max(0,Math.min(max,raw[c])):0;const count=raw?.completed?.[c];result.completed[c]=Math.max(frontier,Number.isInteger(count)&&count>=0&&count<=frontier+1?Math.min(max+1,count):0);result[c]=Math.min(max,Math.max(frontier,result.completed[c]));}return result;}
+function completeStage(progress,c,level){if(!Object.hasOwn(WORLDS,c)||!Number.isInteger(level)||level<0||level>stageMax(c)||level>progress[c])return false;progress.completed[c]=Math.max(progress.completed[c]||0,progress[c],level+1);progress[c]=Math.min(stageMax(c),Math.max(progress[c],level+1));return true;}
+function adventureMap(progress,c){let base=0;const completed=Math.max(progress[c],progress.completed?.[c]||0);return WORLDS[c].map((w,i)=>{let start=base;base+=w.levels;const nodes=Array.from({length:w.levels},(_,j)=>{let level=start+j;return {level,label:`${i+1}-${j+1}`,encounter:chapterEncounter(w,level),state:level<completed?'done':level===progress[c]?'next':'locked',kind:j===w.levels-1?(w.boss===false?'survival':'boss'):'battle'};});return {index:i,name:w.name,style:w.style,start,count:w.levels,cleared:nodes.filter(n=>n.state==='done').length,locked:nodes.every(n=>n.state==='locked'),nodes};});}
+Object.assign(BOSSES,{future:{name:'Tomorrow-tron',hp:3300,attacks:['missile','charge','summon'],minion:'bucket',color:'#56a0a9'},dark:{name:'Dark Dragon',hp:3350,attacks:['qi','missile','summon'],minion:'shield',color:'#775d8f'},frost:{name:'Tuskmaster',hp:3500,attacks:['charge','missile','summon'],minion:'bucket',color:'#83b5ce'},beach:{name:'Sharktronic',hp:3600,attacks:['pull','cannon','summon'],minion:'runner',color:'#508aa4'}});
+Object.assign(BOSSES,{lost:{name:'Aerostatic Gondola',hp:3700,attacks:['missile','cannon','summon'],minion:'bucket',color:'#a89e49'},renaissance:{name:'Troupe Manipulator',hp:3900,attacks:['sculpture','qi','summon'],minion:'sculptor',color:'#aa7b9d'}});
+Object.assign(BOSSES,{neon:{name:'Multi-stage Masher',hp:4100,attacks:['soundwave','summon','charge'],minion:'punk',color:'#a65ac8'},jurassic:{name:'Dinotronic Mechasaur',hp:4300,attacks:['charge','missile','summon'],minion:'bully',color:'#629353'}});ATTACK_NAMES.soundwave='Sóng âm';
+ATTACK_NAMES.sculpture='Triệu hồi tượng đá';
+// Original expansion bosses, using the existing three-phase combat contract.
+Object.assign(BOSSES,{twilight:{name:'Lunar Warden',hp:3300,attacks:['missile','qi','summon'],minion:'wizard',color:'#7463ad'},sandstorm:{name:'Dune Colossus',hp:3500,attacks:['charge','cannon','summon'],minion:'explorer',color:'#b99a55'},timeruins:{name:'Chrono Engine',hp:3600,attacks:['missile','soundwave','summon'],minion:'mecha',color:'#619d88'},fairy:{name:'Mist Monarch',hp:3300,attacks:['qi','missile','summon'],minion:'wizard',color:'#9d75c8'},palace:{name:'Jade Sentinel',hp:3600,attacks:['sculpture','pull','summon'],minion:'qigong',color:'#4c9987'},celestial:{name:'Cloud Cruiser',hp:3500,attacks:['cannon','missile','summon'],minion:'engineer',color:'#759dc8'}});
+Object.assign(BOSSES,{volcano:{name:'Obsidian Furnace',hp:3800,attacks:['eruption','charge','summon'],minion:'explorer',color:'#ac5038'},rainforest:{name:'Canopy Behemoth',hp:3750,attacks:['rootbind','qi','summon'],minion:'healer',color:'#56825a'}});
+Object.assign(BOSSES,{bamboogrove:{name:"Jade Spear Regent",hp:3850,attacks:["bambooseal","qi","summon"],minion:"lanterncaptain",color:"#4c8c73"}});
+ATTACK_NAMES.bambooseal="Trận pháp trúc";
+Object.assign(ATTACK_NAMES,{regentSpear:'Thương ngọc',regentCross:'Trận thương giao lộ',regentCall:'Hiệu lệnh quân đoàn'});
+const REGENT_PATTERNS=[['bambooseal','regentSpear','regentCall'],['regentSpear','qi','regentCall','bambooseal'],['regentCross','regentCall','bambooseal','qi']];
+const REGENT_REINFORCEMENTS=[['bambootrooper'],['maplesword','lotusguard'],['ironfist','bambooarcher','lotusguard']];
+const REGENT_PHASE_NAMES=['Khai trận','Ngọc giáp','Phá trận'];
+const REGENT_WARD=[0,300,220];
+Object.assign(ATTACK_NAMES,{eruption:'Phun trào nham thạch',rootbind:'Rễ trói'});
+const WORLD_HINTS={egypt:'Bia mộ chặn đạn thẳng. Dùng cây phá mộ hoặc bắp cải.',pirate:'Zombie đi qua ván nối; zombie đu dây có thể vượt biển. Chỉ trồng trên boong.',west:'Chọn xe goòng rồi chọn hàng để chuyển cây trên đường ray.',kungfu:'Trồng trên ô Thái Cực để nhận Plant Food. Zombie có thể lấy vũ khí.',sky:'Chỉ cây bay được trồng ngoài boong. Bảo vệ độ bền tàu.',steam:'Cống phun hơi độc theo chu kỳ. Củ sen bên cạnh hút hơi.'};
+Object.assign(WORLD_HINTS,{future:'Plant Food lan tới mọi cây trên ô năng lượng cùng ký hiệu.',dark:'Ban đêm không có mặt trời từ trên trời. Dùng nấm mặt trời và phá bia mộ.',frost:'Gió lạnh định kỳ đóng băng cây. Ớt ném giữ ấm các ô xung quanh.',beach:'Thủy triều dâng theo chu kỳ. Đặt lá súng dưới cây để tránh bị cuốn trôi.'});
+Object.assign(WORLD_HINTS,{lost:'Trồng cây trên ô vàng để thu thêm mặt trời mỗi 20 giây.',renaissance:'Phá tượng trước khi trời tối; zombie điêu khắc có thể giải phóng chúng sớm.',heian:'Dùng Plant Food lên hộp Saisen để kích hoạt cây xung quanh. Hoa giọt nước dập lửa pháo hoa.'});
+Object.assign(WORLD_HINTS,{neon:'Nhịp Punk tăng tốc zombie và đẩy cây; nhịp Pop giảm tốc nhưng Glitter nghiền cây. Củ dền đánh quanh mình.',jurassic:'Raptor đá zombie về phía nhà. Nấm mê hoặc đổi hướng đá, đậu nguyên thủy đẩy lùi zombie.',modern:'Cổng thời gian triệu hồi zombie từ nhiều thời đại vào giữa sân. Giữ vững hàng phòng thủ.'});
+WORLD_HINTS.underwater='Bảo vệ tàu ngầm ở giữa sân. Zombie đến từ hai phía; tảo oxy giữ cây thường sống trong vùng 3×3, tảo chắn bảo vệ hai sườn. San hô tự sống dưới nước.';
+Object.assign(WORLD_HINTS,{twilight:'Không có mặt trời rơi tự nhiên; ô vàng hỗ trợ sản xuất, Hoa mặt trăng mạnh hơn khi cạnh cây bóng tối.',sandstorm:'Gió cát định kỳ đẩy zombie nhẹ tiến về nhà. Giữ phòng tuyến ở nhiều lớp.',timeruins:'Cổng thời gian gọi viện binh; bia mộ cản đạn thẳng.',fairy:'Sương phép bảo vệ zombie nhẹ ở ba cột cuối bằng khiên tái tạo. Hoa phi tiêu phá khiên và xua sương tạm thời.',palace:'Tượng đá chứa quân địch; ô năng lượng nối Plant Food. Phá tượng trước khi tiến sâu.',celestial:'Ô gió ở ba cột cuối làm chậm zombie nhẹ; ô vàng tạo thêm mặt trời.'});
+Object.assign(SPECIAL_ENEMIES,{twilight:['wizard','jester'],sandstorm:['explorer','garg'],timeruins:['mecha','discotron'],fairy:['wizard','octo'],palace:['qigong','barrel'],celestial:['engineer','jetpack']});
+Object.assign(WORLD_HINTS,{volcano:'Ô miệng phun sáng lên 3 giây trước khi phun trào. Lửa gây sát thương cả cây và quân mặt đất; cây hệ lửa được miễn sát thương.',rainforest:'Bùn làm chậm zombie mặt đất, quân bay không bị ảnh hưởng. Ô vàng cung cấp thêm mặt trời; boss trói cây bằng rễ.'});
+Object.assign(SPECIAL_ENEMIES,{volcano:['explorer','allstar','troglobite'],rainforest:['healer','romanshield','qigong']});
+WORLD_HINTS.bamboogrove="Ô gió trúc cảnh báo hai giây rồi đẩy lùi zombie nhẹ. Boss đánh dấu ô trước khi khóa thực vật bằng trận pháp.";
+SPECIAL_ENEMIES.bamboogrove=["lanterncaptain","swordsman","jadewarder"];
+const obstacle=t=>['grave','statue','marble','surfboard'].includes(t.kind);
+function terrainFor(style,day){let t=[];const add=(kind,r,c,extra={})=>t.push({kind,r,c,...extra});
+ if(style==='egypt'&&day>0){add('grave',1,5,{hp:160});add('grave',3,6,{hp:160});if(day>=3)add('grave',2,4,{hp:200});}
+ if(style==='pirate')for(let r=0;r<5;r++)for(let c=6;c<9;c++)add([1,3].includes(r)?'plank':'water',r,c);
+ if(style==='west')for(let r=0;r<5;r++)add('rail',r,3);
+ if(style==='kungfu'){add('taiji',1,2,{used:false});add('taiji',3,3,{used:false});add('weapon',2,6,{used:false});if(day>1)add('weapon',4,5,{used:false});}
+ if(style==='sky')for(let r=0;r<5;r++)for(let c=3;c<9;c++)add('air',r,c);
+ if(style==='future'){for(let [r,c,group] of [[0,2,'A'],[2,3,'A'],[4,2,'A'],[1,4,'B'],[3,4,'B']])add('power',r,c,{group});}
+ if(style==='dark'){for(let [r,c] of [[0,5],[2,6],[4,5]])add('grave',r,c,{hp:180,sun:50});}
+ if(style==='beach')for(let r=0;r<5;r++)for(let c=0;c<9;c++)add('tide',r,c,{pad:false});
+ if(style==='lost')for(let [r,c] of [[0,2],[2,3],[4,2],[1,5],[3,5]])add('gold',r,c,{timer:0,occupied:false});
+ if(style==='renaissance'){add('statue',1,5,{hp:320,contained:'cone'});add('statue',3,6,{hp:320,contained:'normal'});if(day>=2)add('marble',2,5,{hp:480,contained:'bucket'});}
+ if(style==='heian'){add('saisen',2,3);if(day>=2)add('saisen',0,5);}
+ if(style==='underwater')for(let r=0;r<5;r++)add('submarine',r,4);
+ if(style==='twilight')for(let r=0;r<5;r++)add('gold',r,1,{timer:0,occupied:false});
+ if(style==='timeruins'){add('portal',1,7,{timer:32,index:0});add('grave',2,5,{hp:180});add('grave',4,6,{hp:160});}
+ if(style==='palace'){add('statue',1,6,{hp:280,contained:'cone'});add('statue',3,6,{hp:280,contained:'normal'});add('power',0,2,{group:'A'});add('power',4,2,{group:'A'});}
+ if(style==='celestial'){for(let r=0;r<5;r++)add('windtile',r,7);add('gold',1,2,{timer:0,occupied:false});add('gold',3,2,{timer:0,occupied:false});}
+ if(style==='fairy')for(let r=0;r<5;r++)for(let c=6;c<9;c++)add('fog',r,c);
+ if(style==='bamboogrove'){for(let r=0;r<5;r++)add('bamboogust',r,5+r%2,{next:12+r*2,warning:false});add('gold',2,1,{timer:0,occupied:false});}
+ if(style==='volcano')for(let [r,c] of [[0,5],[1,7],[2,4],[3,6],[4,5]])add('vent',r,c,{next:18+r*3,warning:false,hotUntil:0});
+ if(style==='rainforest'){for(let [r,c] of [[0,6],[1,5],[2,7],[3,5],[4,6]])add('mud',r,c);add('gold',1,1,{timer:0,occupied:false});add('gold',3,1,{timer:0,occupied:false});}
+ if(style==='modern'){add('portal',1,6,{timer:20,index:0});add('portal',3,5,{timer:30,index:1});}if(style==='steam'){add('sewer',1,5,{cycle:0});add('sewer',3,6,{cycle:6});if(day>=3)add('sewer',2,3,{cycle:3});}return t;}
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+// Shared spawn plan: preview uses the same rules as the battle.
+function baseSpawnPlan938(world,level,total,i,row){let type=(i===total-1&&level%5===4&&world.boss!==false)?'boss':level>=6&&i%11===8?'drummer':level>=3&&i%9===6?'jumper':level>=2&&i%8===5?'shield':i>5&&i%7===0?'bucket':i>2&&i%4===0?'cone':i>5&&i%5===0?'runner':'normal';if(type!=='boss'){if(world.style==='underwater'&&i%6===3)type='diver';if(world.style==='underwater'&&i%8===5)type='urchin';if(world.style==='neon'&&i%5===2)type='punk';if(world.style==='neon'&&i%7===4)type='glitter';if(world.style==='jurassic'&&i%5===3)type='bully';if(world.style==='renaissance'&&i%6===3)type='sculptor';if(world.style==='heian'&&i%6===3)type='firework';else if(world.style==='heian'&&i%7===5)type='ninjimp';}if(type!=='boss'&&level%5>=2){const special=SPECIAL_ENEMIES[world.style];if(special&&i===total-7)type=special[0];if(special?.length>1&&i===total-4)type=special[1];if(special?.length>2&&i===total-5&&level%5>=3)type=special[2];if(i===total-3&&['egypt','pirate','future','dark','west'].includes(world.style)&&level%5>=3)type='garg';}if(world.chapter===2&&type!=='boss'){let day=level%5,special=SPECIAL_ENEMIES[world.style]||[];if(day===1&&i>=8&&i%8===3)type='bucket';if(day===2&&i>=8&&i%10===3&&special.length)type=special[Math.floor(i/10)%special.length];if(day===3&&i>=8&&i%7===3)type='runner';}if(type!=='boss'&&level%5>=2&&i===total-6){if(world.style==='modern')type='newspaper';if(world.chapter===2&&world.style==='frost')type='hunter';if(world.chapter===2&&world.style==='egypt')type='tombraiser';}if(world.legion&&type!=='boss'){let roster=world.style==='egypt'?['pharaoh','allstar','healer','romanshield']:['romanshield','healer','allstar','pharaoh'];if(i>=8&&i%6===2&&!(level%5===3&&i===10))type=roster[Math.floor(i/6)%4];if(i===total-2)type=roster[0];}if(world.environmental&&type!=='boss'){let roster=world.style==='frost'?['troglobite','dodo']:world.style==='beach'?['surfer']:['arcade'];if(i===total-8||i===total-4)type=roster[i===total-8?0:roster.length-1];}if(world.ecology&&type!=='boss'){if(world.style==='volcano'&&[total-9,total-4].includes(i))type='basalt';if(world.style==='rainforest'){if(i===total-9||i===total-4)type='vineshaman';if(i===total-7||i===total-2)type='mudscout';}}if(world.siege&&type!=='boss'&&[total-10,total-3].includes(i))type=world.style==='future'?'siegebreaker':'lanterncaptain';if(world.style==='bamboogrove'&&type!=='boss'){if(i===total-8)type='lanterncaptain';if(i===total-4)type='jadewarder';}if(world.jadeLegion&&type!=='boss'){if([total-10,total-4].includes(i))type='jadewarder';if([total-7,total-2].includes(i))type='bellkeeper';}if(world.orientalLegion&&type!=='boss'){let day=level%5,rosters=[[0,1],[0,4],[1,3,2],[0,1,2,3,4],[4,3,2,1,0]],roster=rosters[day],positions=[total-18,total-15,total-12,total-9,total-6,total-3],slot=positions.indexOf(i);if(slot>=0)type=ORIENTAL_LEGION[roster[slot%roster.length]];}const squad=type!=='boss'&&missionSquad(world,level,total,i);if(squad)return squad;if(world.style==='pirate'&&![1,3].includes(row)){if(i%3===1&&type!=='boss')type='swash';else row=row<2?1:3;}return {type,row};}
+// 0.93.8: campaign-only escalation; stable stage IDs and authored special encounters.
+// 0.93.9: fixed endgame difficulty; no dynamic nerf to player upgrades.
+function legendary939(level,difficulty){
+ const hard=difficulty!=='normal',arc=clamp((level-9)/100,0,1),pressure=hard?Math.max(.30,arc):arc;
+ if(difficulty==='hell')return {active:true,pressure:Math.max(.65,arc),enemyHp:3.1+arc*1.6,enemyDamage:1.85+arc*.30,enemySpeed:1.12+arc*.07,bossHp:3.2+arc*1.0,guard:.10,exposed:1.65,window:2.0,extra:24+Math.round(arc*16),bossDamage:1.45+arc*.32};
+ return {active:hard||level>=14,pressure,enemyHp:1+pressure*(hard?1.35:1.05),enemyDamage:1+pressure*(hard?.55:.40),enemySpeed:1+pressure*(hard?.13:.10),bossHp:1+(hard?.45:0)+pressure*.80,guard:hard?.30:.45,exposed:1.30,window:hard?2.3:3.0,extra:Math.round(pressure*(hard?15:10)),bossDamage:1+(hard?.25:0)+pressure*.38};
+}
+function hellActive940(game){return !!game&&game.difficulty==='hell'&&!game.challenge&&!game.lab;}
+function hellBreach940(game){return hellActive940(game)&&(game.hellBreachUntil||0)>game.time;}
+function openHell940(game,seconds){if(hellActive940(game))game.hellBreachUntil=Math.max(game.hellBreachUntil||0,game.time+seconds);}
+// 0.94.7: bounded defensive support, separate from continuous pointer powers.
+const WARD947=Object.freeze({cost:1500,duration:6,breach:8,cooldown:20,uses:4,heal:.20,reduction:.65});
+function wardActive947(game){return hellActive940(game)&&(game.wardUntil947||0)>game.time;}
+function wardTargets947(game){return game.plants.filter(p=>p.hp>0&&!p.primalRemnant&&!p.hedge&&p.infiReturnAt===undefined&&!game.definition(p.id).lifetime);}
+function wardReady947(game){return hellActive940(game)&&game.status==='playing'&&!game.setup&&(game.wardUses947||0)<WARD947.uses&&game.time>=(game.wardReady947||0)&&wardTargets947(game).length>0;}
+// 0.94.9: earn battle-local ward credits from precise counters, never wallet currency.
+function wardCost949(game){return (game.wardCredits949||0)>0?0:WARD947.cost;}
+function activateWard947(game,pay){
+ if(!wardReady947(game))return false;const cost=wardCost949(game);if(cost&&(typeof pay!=='function'||!pay(cost)))return false;if(!cost)game.wardCredits949--;
+ game.wardUses947=(game.wardUses947||0)+1;game.wardReady947=game.time+WARD947.cooldown;game.wardUntil947=game.time+WARD947.duration;
+ openHell940(game,WARD947.breach);markCounter945(game);vanguard953(game);
+ for(const p of wardTargets947(game)){const max=game.plantDefinition(p).hp;if(Number.isFinite(max)&&p.hp<max)p.hp=Math.min(max,p.hp+max*WARD947.heal);game.defenseFX876(p,'botanicalcounter',.8);}
+ return true;
+}
+// A precision finisher rewards timing, not unlimited paid attacks.
+const STRIKE947=Object.freeze({cost:1800,uses:6,fraction:.12,cooldown:12});
+// 0.94.8: reward the first successful counter in each phase, without farming coins.
+function counterSupply948(game,z){
+ if(!hellActive940(game)||z.type!=='boss'||z.hp<=0)return false;
+ const phase=z.phase||1;if(!Number.isInteger(phase)||phase<1||phase>3)return false;
+ const bit=1<<(phase-1);if((z.supplyMask948||0)&bit)return false;
+ z.supplyMask948=(z.supplyMask948||0)|bit;z.strikeCredits948=Math.min(3,(z.strikeCredits948||0)+1);
+ game.sun+=150;
+ if((phase===1||phase===3)&&(game.wardEarned949||0)<2){game.wardEarned949=(game.wardEarned949||0)+1;game.wardCredits949=(game.wardCredits949||0)+1;}
+ for(const p of wardTargets947(game)){const hp=game.plantDefinition(p).hp;if(Number.isFinite(hp)&&p.hp<hp)p.hp=Math.min(hp,p.hp+hp*.08);}
+ return true;
+}
+function strikeCost948(z){return z&&(z.strikeCredits948||0)>0?0:STRIKE947.cost;}
+
+function strikeTarget947(game){if(!hellActive940(game)||game.status!=='playing'||game.setup||(game.strikeUses947||0)>=STRIKE947.uses||game.time<(game.strikeReady947||0)||!hellBreach940(game))return null;
+ return game.zombies.find(z=>z.type==='boss'&&z.hp>0&&(z.perfectUntil945||0)>game.time&&Number.isFinite(z.lastPerfect945)&&z.strikeMark947!==z.lastPerfect945&&z.hp>(z.phase===1?z.max*2/3:z.phase===2?z.max/3:0))||null;}
+function activateStrike947(game,pay){const z=strikeTarget947(game);if(!z)return false;const cost=strikeCost948(z);if(cost&&(typeof pay!=='function'||!pay(cost)))return false;if(!cost)z.strikeCredits948--;
+ const floor=z.phase===1?z.max*2/3:z.phase===2?z.max/3:0;const damage=Math.min(z.max*STRIKE947.fraction,z.hp-floor);
+ z.hp=Math.max(floor,z.hp-damage);z.strikeMark947=z.lastPerfect945;game.strikeUses947=(game.strikeUses947||0)+1;game.strikeReady947=game.time+STRIKE947.cooldown;z.flash=.14;
+ game.effects.push({r:z.r,c:clamp(Math.floor(z.x),0,8),t:.85,type:'botanicalcounter'});return true;
+}
+// 0.94.5: a fresh, successful support action during the final warning rewards timing.
+const PERFECT945=1.2;
+const COUNTER950=Object.freeze({uses:6,finalUses:4,targets:5,fraction:.55,slow:3});
+function counterRelief950(game,z){
+ if(!hellActive940(game)||game.status!=='playing'||z.type!=='boss'||z.hp<=0)return 0;
+ const late=(z.reliefUses950||0)>=COUNTER950.uses;if(late&&(z.phase<2||(z.finalRelief971||0)>=(z.phase===2?2:COUNTER950.finalUses)))return 0;
+ const danger=o=>game.world.style==='underwater'&&o.dir===1?9-o.x:o.x;
+ const targets=game.zombies.filter(o=>o.hp>0&&o.type!=='boss'&&o.type!=='octobind').sort((a,b)=>danger(a)-danger(b)||a.r-b.r).slice(0,COUNTER950.targets);
+ if(!targets.length)return 0;
+ if(late)z.finalRelief971=(z.finalRelief971||0)+1;else z.reliefUses950=(z.reliefUses950||0)+1;
+ for(const o of targets){game.hit(o,o.max*COUNTER950.fraction,COUNTER950.slow,'ice');game.effects.push({r:o.r,c:clamp(Math.floor(o.x),0,8),t:.65,type:'botanicalcounter'});}
+ return targets.length;
+}
+// 0.95.1: bounded recovery earned only by a resolved precision counter.
+const RECOVERY951=Object.freeze({uses:6,finalUses:4,heal:.12,duration:3,reduction:.35});
+function recovery951(game,z){
+ if(!hellActive940(game)||game.status!=='playing'||z.type!=='boss'||z.hp<=0)return false;
+ const late=(z.recoveryUses951||0)>=RECOVERY951.uses;if(late&&(z.phase<2||(z.finalRecovery971||0)>=(z.phase===2?2:RECOVERY951.finalUses)))return false;
+ if(late)z.finalRecovery971=(z.finalRecovery971||0)+1;else z.recoveryUses951=(z.recoveryUses951||0)+1;game.recoveryUntil951=Math.max(game.recoveryUntil951||0,game.time+RECOVERY951.duration);
+ for(const p of wardTargets947(game)){const max=game.plantDefinition(p).hp;if(Number.isFinite(max)&&p.hp<max){p.hp=Math.min(max,p.hp+max*RECOVERY951.heal);game.defenseFX876(p,'heal',.6);}}
+ return true;
+}
+// Final phase fallback: reward skill after the limited paid finisher is exhausted.
+// 0.97.0: an earned fallback is available even if the remaining paid strikes are unaffordable.
+// Early finishers share the existing eight-counter cap, never bypass phases or grant wallet currency.
+function lastStandReady970(game,z){
+ if(!hellActive940(game)||game.status!=='playing'||z.type!=='boss'||z.phase!==3||z.hp<=0)return false;
+ const used=game.strikeUses947||0;
+ return used>=STRIKE947.uses||(used>=4&&(z.finalCounters955||0)>=6&&(z.strikeCredits948||0)===0&&(game.campaign==='intl'||(z.finalReserve955||0)>=2));
+}
+function lastStand951(game,z){
+ if(!lastStandReady970(game,z)||(z.lastStandUses951||0)>=8)return false;
+ z.lastStandUses951=(z.lastStandUses951||0)+1;z.hp=Math.max(0,z.hp-z.max*.04);z.flash=.14;
+ game.effects.push({r:z.r,c:clamp(Math.floor(z.x),0,8),t:.7,type:'botanicalcounter'});return true;
+}
+// 0.95.2: one earned cleanup window after the scheduled campaign boss dies.
+const CLEANUP952=Object.freeze({counters:3,breach:12,damage:.35,slow:8,heal:.25,sun:300});
+function cleanup952(game){
+ if(!hellActive940(game)||game.status!=='playing'||game.cleanupDone952||!game.siege938?.boss)return false;
+ const boss=game.zombies.find(z=>z.type==='boss'&&z.campaignBoss952&&z.hp<=0&&z.phase===3&&(z.counterCount946||0)>=CLEANUP952.counters);
+ if(!boss||game.zombies.some(z=>z.type==='boss'&&z.hp>0))return false;
+ game.cleanupDone952=true;game.cleanupUntil952=game.time+CLEANUP952.breach;
+ openHell940(game,CLEANUP952.breach);game.sun+=CLEANUP952.sun;game.food=Math.min(3,game.food+1);
+ for(const p of wardTargets947(game)){const max=game.plantDefinition(p).hp;if(Number.isFinite(max)&&p.hp<max)p.hp=Math.min(max,p.hp+max*CLEANUP952.heal);game.defenseFX876(p,'heal',.6);}
+ for(const z of game.zombies){if(z.hp<=0||z.type==='boss'||z.type==='octobind')continue;cancelElite946(game,z);delete z.medicCast943;z.medicReady943=game.time+CLEANUP952.breach;game.hit(z,z.max*CLEANUP952.damage,CLEANUP952.slow,'ice');game.effects.push({r:z.r,c:clamp(Math.floor(z.x),0,8),t:.85,type:'botanicalcounter'});}
