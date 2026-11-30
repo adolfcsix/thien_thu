@@ -49,6 +49,14 @@ h=once(h,anchor,validators+anchor)
 h=h.replace('111 bản đồ','418 bản đồ')
 p.write_text(h,encoding='utf-8')
 subprocess.run(['node','--check',str(p)],check=True)
+# Ship the verified, locally stored Kakumei artwork. No remote fetch during build or gameplay.
+cover=src/'kakumei-cover.webp'
+assert sha(cover)=='6609ab1dd733897903b12a488d193d53efd706586a6d7b489627e3c641c8ef5a'
+assert json.loads((src/'kakumei-cover-source.json').read_text(encoding='utf-8'))['webp_sha256']==sha(cover)
+(site/'assets/huyen-anh-cover.webp').write_bytes(cover.read_bytes())
+# Frame the lower part of the portrait so chained Goku stays visible on wide cards.
+css=site/'hub.css'
+css.write_text(css.read_text(encoding='utf-8')+'\n.featured[data-game-id="huyen-anh"] .cover-art{object-position:50% 72%}\n',encoding='utf-8')
 subprocess.run(['node','tools/catalog.mjs','--write'],cwd=root,check=True)
 subprocess.run([sys.executable,str(src.parent/'shell-stability'/'guard.py'),str(site)],check=True)
 # Keep current offline ZIP and all other games, regenerate only its contents and catalog hashes.
