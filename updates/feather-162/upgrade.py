@@ -44,9 +44,9 @@ with tempfile.TemporaryDirectory() as tmp:
    names=page.evaluate("async()=> (await caches.keys()).filter(k=>k.includes(':game:')).sort()")
    shutil.rmtree(target);shutil.copytree(args.site,target);page.evaluate('async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update()}');page.wait_for_function('async()=>!!(await navigator.serviceWorker.getRegistration()).waiting',timeout=90000)
    probe=ctx.new_page();probe.goto(f'http://127.0.0.1:{server.server_port}/probe.html');assert probe.evaluate('navigator.serviceWorker.controller===null');page.close()
-   probe.wait_for_function("""async url=>{const r=await navigator.serviceWorker.getRegistration(url),k=await caches.keys();return r?.active?.state==='activated'&&!r.waiting&&!r.installing&&k.includes('xi:'+url+':shell:1.34.0')&&!k.includes('xi:'+url+':shell:1.25.0')}""",arg=url,timeout=90000)
-   page=ctx.new_page();page.bring_to_front();page.goto(url,wait_until='domcontentloaded');probe.close();acquire(page,'1.34.0');page.locator('#discover h2').wait_for();old['feather-fury']['availableVersion']='16.2';old['feather-fury']['updateAvailable']=True
-   old['huyen-anh']['availableVersion']='0.264.0';old['huyen-anh']['updateAvailable']=True
+   probe.wait_for_function("""async url=>{const r=await navigator.serviceWorker.getRegistration(url),k=await caches.keys();return r?.active?.state==='activated'&&!r.waiting&&!r.installing&&k.includes('xi:'+url+':shell:1.34.1')&&!k.includes('xi:'+url+':shell:1.25.0')}""",arg=url,timeout=90000)
+   page=ctx.new_page();page.bring_to_front();page.goto(url,wait_until='domcontentloaded');probe.close();acquire(page,'1.34.1');page.locator('#discover h2').wait_for();old['feather-fury']['availableVersion']='16.2';old['feather-fury']['updateAvailable']=True
+   old['huyen-anh']['availableVersion']='0.265.2';old['huyen-anh']['updateAvailable']=True
    old['garden-through-time']['availableVersion']='1.0.1';old['garden-through-time']['updateAvailable']=True
    old['traffic-loop']={'ready':False,'installedVersion':None,'availableVersion':'1.0.1','updateAvailable':False,'needsRepair':False,'bytes':0,'activeBytes':0,'backupBytes':0}
    assert rpc(page,'DETAILS')['value']==old;assert page.evaluate("async()=> (await caches.keys()).filter(k=>k.includes(':game:')).sort()")==names
@@ -96,18 +96,39 @@ with tempfile.TemporaryDirectory() as tmp:
    assert not rpc(page,'UPDATE','huyen-anh')['ok']
    assert page.evaluate('(k)=>localStorage.getItem(k)',ha_key)==old_ha_save
    ctx.set_offline(False);assert rpc(page,'UPDATE','huyen-anh')['ok']
-   ha_updated=rpc(page,'DETAILS')['value'];assert ha_updated['huyen-anh']['installedVersion']=='0.264.0' and ha_updated['huyen-anh']['backupBytes']>0
+   ha_updated=rpc(page,'DETAILS')['value'];assert ha_updated['huyen-anh']['installedVersion']=='0.265.2' and ha_updated['huyen-anh']['backupBytes']>0
    assert all(ha_updated[g]==updated[g] for g in updated if g!='huyen-anh')
    ctx.set_offline(True);page.set_viewport_size({'width':926,'height':428});page.goto(ha_url)
-   page.wait_for_function("window.HuyenAnhGame?.version==='264'")
+   page.wait_for_function("window.HuyenAnhGame?.version==='265'")
    assert page.evaluate('atlasMaps.length')==418 and page.evaluate('progress29.arsenal.gold')==4321
    if page.locator('#launchStart83').is_visible():page.locator('#launchStart83').click()
    assert page.evaluate("()=>{progress29.arsenal.gold=4322;return HuyenAnhGame.save().ok}")
    page.locator('#fieldMenu83').click();page.locator('#xi-return').click();page.locator('#discover h2').wait_for()
-   page.goto(ha_url);page.wait_for_function("window.HuyenAnhGame?.version==='264'")
+   page.goto(ha_url);page.wait_for_function("window.HuyenAnhGame?.version==='265'")
    assert page.evaluate('progress29.arsenal.gold')==4322
    if page.locator('#launchStart83').is_visible():page.locator('#launchStart83').click()
    page.locator('#fieldMenu83').click();page.locator('#xi-return').click();page.locator('#discover h2').wait_for()
-   print('PASS independent v82 -> v264 upgrade, actual legacy save, offline return/reopen and seven unaffected modules',flush=True)
+   # The RC2 build must keep an independently visited locked map across
+   # disabling Developer Mode, going back to Xi, and reopening offline.
+   page.goto(ha_url);page.wait_for_function("HuyenAnhGame.status().scene!==null")
+   page.evaluate("Interface66.open('settings')")
+   page.get_by_role('button',name='Mở Developer Mode').click()
+   page.get_by_placeholder('Mật khẩu',exact=True).fill('040804')
+   page.get_by_role('button',name='Mở khóa',exact=True).click()
+   page.get_by_role('button',name='Hack: Tắt',exact=True).click()
+   page.locator('#closeDesk66').click()
+   assert page.evaluate("""() => {
+     progress29.supplies100.stock.capsule=0;
+     return Travel54.direct(Atlas.routes.at(-1).maps.at(-1),'capsule')
+       && progress29.supplies100.stock.capsule===0;
+   }""")
+   locked_id=page.evaluate('expedition30.m.id')
+   page.evaluate("Interface66.open('settings')")
+   page.get_by_role('button',name='Hack: Bật',exact=True).click()
+   assert page.evaluate('!activeDev265() && !mapOpen29(route29,map29)')
+   page.locator('#xi-return').click();page.locator('#discover h2').wait_for()
+   page.goto(ha_url);page.wait_for_function('(id)=>window.HuyenAnhGame?.status().scene===id',arg=locked_id)
+   assert page.evaluate('!activeDev265() && progress29.supplies100.stock.capsule===0')
+   print('PASS independent v82 -> v265 RC2 upgrade, actual legacy save, offline return/reopen and seven unaffected modules',flush=True)
    b.close()
  finally:server.shutdown();server.server_close()

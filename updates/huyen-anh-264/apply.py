@@ -1,6 +1,6 @@
-"""F1.34: replace only Shadow Blade / Huyen Anh using the exact v264 source."""
+"""F1.34: replace only Shadow Blade / Huyen Anh using the verified v265 RC2 source."""
 from pathlib import Path
-import hashlib,json,re,subprocess,sys,tempfile,zipfile
+import base64,gzip,hashlib,json,re,subprocess,sys,tempfile,zipfile
 root=Path(sys.argv[1]).resolve();site=root/'site';src=Path(__file__).resolve().parent
 target=site/'games/huyen-anh/index.html'
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
@@ -11,6 +11,10 @@ def once(s,a,b):
 protected={p:sha(p) for p in (site/'games').rglob('*') if p.is_file() and p!=target}
 raw=(src/'original.html').read_bytes()
 assert len(raw)==1573393 and hashlib.sha256(raw).hexdigest()=='79b283e85ea84e388d0a8a012ca2df1dd219b907850e8c6db99fd4cbfd6324d0'
+# Reconstruct the exact audited HTML against the pinned v264 game.
+patch=gzip.decompress(base64.b64decode((src/'v265-rc2.diff.gz.b64').read_bytes()))
+raw=subprocess.run(['patch','--batch','--fuzz=0','--output=-',str(src/'original.html')],input=patch,check=True,stdout=subprocess.PIPE).stdout
+assert len(raw)==1584416 and hashlib.sha256(raw).hexdigest()=='1abff034e9058b481c1841cf711930eac64259135deaf196facd01c0f8ba3de2'
 s=raw.decode('utf-8');ns='xi:game:huyen-anh:'
 oldkeys=['ha-world-v'+str(i) for i in range(29,36)]+['ha-world-v35-backup','ha-control62','ha-soft66','ha-sound67']
 extra=['ha-quality157','ha-quick-dock241','ha-pin247']
@@ -30,10 +34,10 @@ target.write_text(s,encoding='utf-8')
 with tempfile.TemporaryDirectory() as tmp:
     for i,code in enumerate(re.findall(r'<script[^>]*>(.*?)</script>',s,re.S)):
         p=Path(tmp)/f'script-{i}.js';p.write_text(code,encoding='utf-8');subprocess.run(['node','--check',str(p)],check=True)
-p=root/'integration/games.json';d=json.loads(p.read_text(encoding='utf-8'));assert d['hubVersion']=='1.32.0';d['hubVersion']='1.34.0'
+p=root/'integration/games.json';d=json.loads(p.read_text(encoding='utf-8'));assert d['hubVersion']=='1.32.0';d['hubVersion']='1.34.1'
 g=next(x for x in d['games'] if x['id']=='huyen-anh')
 assert g['version']=='0.82.3' and g['title']=='SHADOW BLADE' and g['save']['keys']==[ns+k for k in oldkeys]
-g.update(version='0.264.0',subtitle='Huyền Ảnh · Dragon World v264',description='418 bản đồ, 125 tuyến hành trình, 6 chủng tộc, 60 kỹ năng cơ bản, Boss, đệ tử và phó bản. Chơi offline.')
+g.update(version='0.265.2',subtitle='Huyền Ảnh · Dragon World v265 RC2',description='418 bản đồ, 125 tuyến hành trình, 6 chủng tộc, 60 kỹ năng cơ bản, Boss, đệ tử và phó bản. Chơi offline.')
 g['save']['keys'] += [ns+k for k in extra]
 write_json(p,d)
 # The only save-contract migration is additive: retain all previous keys, namespace and entry.
@@ -75,9 +79,9 @@ with zipfile.ZipFile(kit,'w',zipfile.ZIP_DEFLATED) as z:
     z.writestr('README.txt',readme)
 assert all(sha(p)==v for p,v in protected.items())
 # Update only affected expectations in the already-frozen release tests.
-p=root/'tests/foundation.test.js';p.write_text(once(p.read_text(encoding='utf-8'),"assert.equal(g.version,'0.82.3')","assert.equal(g.version,'0.264.0')"),encoding='utf-8')
-p=root/'tests/browser.py';t=p.read_text(encoding='utf-8').replace('F1.32','F1.34').replace('1.32.0','1.34.0').replace('0.82.3','0.264.0')
-t=once(t,"assert page.evaluate('atlasMaps.length')==111","assert page.evaluate('atlasMaps.length')==418\n   assert page.evaluate('HuyenAnhGame.version')=='264'")
+p=root/'tests/foundation.test.js';p.write_text(once(p.read_text(encoding='utf-8'),"assert.equal(g.version,'0.82.3')","assert.equal(g.version,'0.265.2')"),encoding='utf-8')
+p=root/'tests/browser.py';t=p.read_text(encoding='utf-8').replace('F1.32','F1.34').replace('1.32.0','1.34.1').replace('0.82.3','0.265.2')
+t=once(t,"assert page.evaluate('atlasMaps.length')==111","assert page.evaluate('atlasMaps.length')==418\n   assert page.evaluate('HuyenAnhGame.version')=='265'")
 t=once(t,"page.locator('#mode29').click()","page.locator('#launchStart83').click()")
 t=t.replace("page.locator('#xi-return').click();page.locator('#discover h2').wait_for()", "page.locator('#fieldMenu83').click();page.locator('#xi-return').click();page.locator('#discover h2').wait_for()") if False else t
 # Replace Huyen Anh block only; other games also use #xi-return.
@@ -91,6 +95,9 @@ needle="   assert page.evaluate('(k)=>localStorage.getItem(k)',normal_key)==norm
 replacement="""   assert page.evaluate('(k)=>localStorage.getItem(k)',normal_key)==normal_save
    latest=page.evaluate('(k)=>localStorage.getItem(k)',ha+'ha-world-v35')
    prior,current=json.loads(saved),json.loads(latest)
+   # A fresh v265 save can omit these defaults until it is decoded once.
+   prior.setdefault('developer265',False)
+   prior.setdefault('profiles265',{})
    assert {k:v for k,v in prior.items() if k!='world56'}=={k:v for k,v in current.items() if k!='world56'},'durable player progress changed on reopen'
    assert prior['world56']['id']==current['world56']['id']
    assert current['world56']['time']>=prior['world56']['time']
@@ -100,13 +107,13 @@ replacement="""   assert page.evaluate('(k)=>localStorage.getItem(k)',normal_key
    before_ha=rpc(page,'DETAILS')['value']"""
 q=once(q,needle,replacement)
 t=t[:a]+q+t[b:];p.write_text(t,encoding='utf-8')
-p=root/'tools/verify-source.py';p.write_text(p.read_text(encoding='utf-8').replace('1.32.0','1.34.0').replace('0.82.3','0.264.0'),encoding='utf-8')
-p=root/'README.md';p.write_text(p.read_text(encoding='utf-8').replace('F1.32','F1.34')+'\nShadow Blade: exact Huyen Anh v264 with a same-origin namespaced save adapter and menu return. Custom portrait packs remain device-local.\n',encoding='utf-8')
+p=root/'tools/verify-source.py';p.write_text(p.read_text(encoding='utf-8').replace('1.32.0','1.34.1').replace('0.82.3','0.265.2'),encoding='utf-8')
+p=root/'README.md';p.write_text(p.read_text(encoding='utf-8').replace('F1.32','F1.34')+'\nShadow Blade: exact Huyen Anh v265 RC2 with a same-origin namespaced save adapter and menu return. Custom portrait packs remain device-local.\n',encoding='utf-8')
 # Freeze the verified catalog as the new baseline, then verify all source bytes.
 baseline=json.loads(subprocess.check_output(['node','--input-type=module','-e',"import('./site/catalog.js').then(({released})=>console.log(JSON.stringify(released.map(({id,version,entry,save,integrity})=>({id,version,entry,save,integrity})),null,2)))"],cwd=root,text=True))
 write_json(root/'integration/release-baseline.json',baseline)
 subprocess.run(['npm','test'],cwd=root,check=True)
-lock={'format':'xi-source-lock-v1','hubVersion':'1.34.0','games':{x['id']:x['version'] for x in baseline},'files':{p.relative_to(root).as_posix():sha(p) for p in sorted(root.rglob('*')) if p.is_file() and p.name!='source-lock.json'}}
+lock={'format':'xi-source-lock-v1','hubVersion':'1.34.1','games':{x['id']:x['version'] for x in baseline},'files':{p.relative_to(root).as_posix():sha(p) for p in sorted(root.rglob('*')) if p.is_file() and p.name!='source-lock.json'}}
 write_json(root/'source-lock.json',lock)
 subprocess.run([sys.executable,'tools/verify-source.py','.'],cwd=root,check=True)
 with zipfile.ZipFile(root.parent/'release.zip','w',compression=zipfile.ZIP_DEFLATED,compresslevel=6) as z:
@@ -114,4 +121,4 @@ with zipfile.ZipFile(root.parent/'release.zip','w',compression=zipfile.ZIP_DEFLA
         if p.is_file():
             info=zipfile.ZipInfo(p.relative_to(root).as_posix(),date_time=(2020,1,1,0,0,0));info.compress_type=zipfile.ZIP_DEFLATED;info.external_attr=0o100644<<16
             z.writestr(info,p.read_bytes(),compress_type=zipfile.ZIP_DEFLATED,compresslevel=6)
-print('PASS F1.34 exact v264, additive scoped saves, menu return, regenerated offline kit, seven protected game modules')
+print('PASS F1.34 exact v265 RC2, additive scoped saves, menu return, regenerated offline kit, seven protected game modules')
