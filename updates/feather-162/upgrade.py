@@ -1,4 +1,4 @@
-"""F1.25 -> F1.32: real independent update, offline fallback and 14.1 save migration."""
+"""F1.25 -> F1.33: real independent update, offline fallback and 14.1 save migration."""
 import argparse,functools,http.server,threading,tempfile,shutil,zipfile,json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -34,12 +34,19 @@ with tempfile.TemporaryDirectory() as tmp:
    gameurl=url+'games/feather-fury/index.html';oldkey='xi:game:feather-fury:ff14.1-progress';newkey='xi:game:feather-fury:ff16.2-progress'
    page.goto(gameurl);page.locator('#canvas').wait_for();page.locator('#menu').click();page.get_by_role('button',name='Về sảnh Xi',exact=True).click();page.get_by_role('button',name='Xác nhận về sảnh',exact=True).click();page.locator('#discover h2').wait_for()
    fixture=json.loads(page.evaluate('(k)=>localStorage.getItem(k)',oldkey));fixture.update(coins=12345,feathers=567);fixture['stars'][0]=3;fixture['best'][0]=777;fixture['birds'][0]['lv']=5;fixture['flock']=[0,1,2,3,4,5,6,7];oldsave=json.dumps(fixture);page.evaluate('([k,v])=>localStorage.setItem(k,v)',[oldkey,oldsave])
+   # Establish a real legacy Shadow Blade save before updating the shell.
+   ha_key='xi:game:huyen-anh:ha-world-v35';ha_url=url+'games/huyen-anh/index.html'
+   page.goto(ha_url);page.locator('#xi-return').wait_for();page.locator('#mode29').click()
+   assert page.evaluate("()=>{progress29.arsenal.gold=4321;return save29()}")
+   page.locator('#xi-return').click();page.locator('#discover h2').wait_for()
+   old_ha_save=page.evaluate('(k)=>localStorage.getItem(k)',ha_key);assert json.loads(old_ha_save)['arsenal']['gold']==4321
    old=rpc(page,'DETAILS')['value'];assert all(x['ready'] for x in old.values()) and old['feather-fury']['installedVersion']=='14.1'
    names=page.evaluate("async()=> (await caches.keys()).filter(k=>k.includes(':game:')).sort()")
    shutil.rmtree(target);shutil.copytree(args.site,target);page.evaluate('async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update()}');page.wait_for_function('async()=>!!(await navigator.serviceWorker.getRegistration()).waiting',timeout=90000)
    probe=ctx.new_page();probe.goto(f'http://127.0.0.1:{server.server_port}/probe.html');assert probe.evaluate('navigator.serviceWorker.controller===null');page.close()
-   probe.wait_for_function("""async url=>{const r=await navigator.serviceWorker.getRegistration(url),k=await caches.keys();return r?.active?.state==='activated'&&!r.waiting&&!r.installing&&k.includes('xi:'+url+':shell:1.32.0')&&!k.includes('xi:'+url+':shell:1.25.0')}""",arg=url,timeout=90000)
-   page=ctx.new_page();page.bring_to_front();page.goto(url,wait_until='domcontentloaded');probe.close();acquire(page,'1.32.0');page.locator('#discover h2').wait_for();old['feather-fury']['availableVersion']='16.2';old['feather-fury']['updateAvailable']=True
+   probe.wait_for_function("""async url=>{const r=await navigator.serviceWorker.getRegistration(url),k=await caches.keys();return r?.active?.state==='activated'&&!r.waiting&&!r.installing&&k.includes('xi:'+url+':shell:1.33.0')&&!k.includes('xi:'+url+':shell:1.25.0')}""",arg=url,timeout=90000)
+   page=ctx.new_page();page.bring_to_front();page.goto(url,wait_until='domcontentloaded');probe.close();acquire(page,'1.33.0');page.locator('#discover h2').wait_for();old['feather-fury']['availableVersion']='16.2';old['feather-fury']['updateAvailable']=True
+   old['huyen-anh']['availableVersion']='0.264.0';old['huyen-anh']['updateAvailable']=True
    old['garden-through-time']['availableVersion']='1.0.1';old['garden-through-time']['updateAvailable']=True
    old['traffic-loop']={'ready':False,'installedVersion':None,'availableVersion':'1.0.1','updateAvailable':False,'needsRepair':False,'bytes':0,'activeBytes':0,'backupBytes':0}
    assert rpc(page,'DETAILS')['value']==old;assert page.evaluate("async()=> (await caches.keys()).filter(k=>k.includes(':game:')).sort()")==names
@@ -85,5 +92,22 @@ with tempfile.TemporaryDirectory() as tmp:
    page.reload();page.locator('#continueAdventure').wait_for();assert page.evaluate('economy.intl.coins===766')
    page.locator('#xi-return').click();page.locator('#discover h2').wait_for()
    print('PASS independent Garden 0.79.3 -> 1.0.1 update, offline fallback, save and seven unaffected modules',flush=True)
+   # Shadow Blade: verify independent offline update, legacy save, menu return and reopen.
+   assert not rpc(page,'UPDATE','huyen-anh')['ok']
+   assert page.evaluate('(k)=>localStorage.getItem(k)',ha_key)==old_ha_save
+   ctx.set_offline(False);assert rpc(page,'UPDATE','huyen-anh')['ok']
+   ha_updated=rpc(page,'DETAILS')['value'];assert ha_updated['huyen-anh']['installedVersion']=='0.264.0' and ha_updated['huyen-anh']['backupBytes']>0
+   assert all(ha_updated[g]==updated[g] for g in updated if g!='huyen-anh')
+   ctx.set_offline(True);page.set_viewport_size({'width':926,'height':428});page.goto(ha_url)
+   page.wait_for_function("window.HuyenAnhGame?.version==='264'")
+   assert page.evaluate('atlasMaps.length')==418 and page.evaluate('progress29.arsenal.gold')==4321
+   if page.locator('#launchStart83').is_visible():page.locator('#launchStart83').click()
+   assert page.evaluate("()=>{progress29.arsenal.gold=4322;return HuyenAnhGame.save().ok}")
+   page.locator('#fieldMenu83').click();page.locator('#xi-return').click();page.locator('#discover h2').wait_for()
+   page.goto(ha_url);page.wait_for_function("window.HuyenAnhGame?.version==='264'")
+   assert page.evaluate('progress29.arsenal.gold')==4322
+   if page.locator('#launchStart83').is_visible():page.locator('#launchStart83').click()
+   page.locator('#fieldMenu83').click();page.locator('#xi-return').click();page.locator('#discover h2').wait_for()
+   print('PASS independent v82 -> v264 upgrade, actual legacy save, offline return/reopen and seven unaffected modules',flush=True)
    b.close()
  finally:server.shutdown();server.server_close()

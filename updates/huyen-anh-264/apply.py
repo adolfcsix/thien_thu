@@ -1,0 +1,90 @@
+"""F1.33: replace only Shadow Blade / Huyen Anh using the exact v264 source."""
+from pathlib import Path
+import hashlib,json,re,subprocess,sys,tempfile,zipfile
+root=Path(sys.argv[1]).resolve();site=root/'site';src=Path(__file__).resolve().parent
+target=site/'games/huyen-anh/index.html'
+def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+def write_json(p,d):p.write_text(json.dumps(d,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+def once(s,a,b):
+    assert s.count(a)==1,(a[:100],s.count(a))
+    return s.replace(a,b)
+protected={p:sha(p) for p in (site/'games').rglob('*') if p.is_file() and p!=target}
+raw=(src/'original.html').read_bytes()
+assert len(raw)==1573393 and hashlib.sha256(raw).hexdigest()=='79b283e85ea84e388d0a8a012ca2df1dd219b907850e8c6db99fd4cbfd6324d0'
+s=raw.decode('utf-8');ns='xi:game:huyen-anh:'
+oldkeys=['ha-world-v'+str(i) for i in range(29,36)]+['ha-world-v35-backup','ha-control62','ha-soft66','ha-sound67']
+extra=['ha-quality157','ha-quick-dock241','ha-pin247']
+keys=oldkeys+extra
+for k in sorted(keys,key=len,reverse=True):
+    s,n=re.subn(r"(['\"])" + re.escape(k) + r"\1",lambda m:m[1]+ns+k+m[1],s)
+    if k!='ha-world-v35-backup':assert n>0,k
+assert "key29='xi:game:huyen-anh:ha-world-v35'" in s and "backupKey29=key29+'-backup'" in s
+s=once(s,"'ha-boss-original-v109:'","'xi:game:huyen-anh:ha-boss-original-v109:'")
+s=once(s,"'huyen-anh-original208'","'xi:game:huyen-anh:original208'")
+# Never overwrite Xi progress with standalone progress. Migrate only absent keys.
+migration='<script>(()=>{try{const ns='+json.dumps(ns)+',keys='+json.dumps(keys)+',flag=ns+"migration-v2";if(localStorage.getItem(flag)===null){const hasXi=keys.filter(k=>k.startsWith("ha-world-")).some(k=>localStorage.getItem(ns+k)!==null);for(const k of keys){if(k.startsWith("ha-world-")&&hasXi)continue;if(localStorage.getItem(ns+k)===null){const v=localStorage.getItem(k);if(v!==null)localStorage.setItem(ns+k,v)}}localStorage.setItem(ns+"migration-v1","1");localStorage.setItem(flag,"1")}}catch{}for(const event of ["gesturestart","gesturechange","gestureend"])document.addEventListener(event,e=>e.preventDefault(),{passive:false});document.addEventListener("touchmove",e=>{if(e.touches.length>1)e.preventDefault()},{passive:false})})();</script>'
+s=once(s,'width=device-width, initial-scale=1, viewport-fit=cover','width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover')
+s=once(s,'</head>',migration+'<style id="xi-ha-layout">#xi-return{min-height:44px;white-space:nowrap;flex:none}#xi-return-note{font-size:12px;color:#ffcc9e;flex-basis:100%}#record66 footer{flex-wrap:wrap}#launch83 #xi-return{width:100%}html{overscroll-behavior:none}</style></head>')
+s=once(s,'</body>','<script>'+(src/'return.js').read_text(encoding='utf-8')+'</script></body>')
+target.write_text(s,encoding='utf-8')
+with tempfile.TemporaryDirectory() as tmp:
+    for i,code in enumerate(re.findall(r'<script[^>]*>(.*?)</script>',s,re.S)):
+        p=Path(tmp)/f'script-{i}.js';p.write_text(code,encoding='utf-8');subprocess.run(['node','--check',str(p)],check=True)
+p=root/'integration/games.json';d=json.loads(p.read_text(encoding='utf-8'));assert d['hubVersion']=='1.32.0';d['hubVersion']='1.33.0'
+g=next(x for x in d['games'] if x['id']=='huyen-anh')
+assert g['version']=='0.82.3' and g['title']=='SHADOW BLADE' and g['save']['keys']==[ns+k for k in oldkeys]
+g.update(version='0.264.0',subtitle='Huyền Ảnh · Dragon World v264',description='418 bản đồ, 125 tuyến hành trình, 6 chủng tộc, 60 kỹ năng cơ bản, Boss, đệ tử và phó bản. Chơi offline.')
+g['save']['keys'] += [ns+k for k in extra]
+write_json(p,d)
+# The only save-contract migration is additive: retain all previous keys, namespace and entry.
+p=root/'integration/release-baseline.json';baseline=json.loads(p.read_text(encoding='utf-8'))
+old=next(x for x in baseline if x['id']=='huyen-anh')
+assert old['save']['keys']==[ns+k for k in oldkeys] and old['entry']==g['entry']
+old['save']['keys'] += [ns+k for k in extra]
+write_json(p,baseline)
+p=site/'hub.js';h=p.read_text(encoding='utf-8')
+anchor="if(k==='xi:game:huyen-anh:ha-soft66')"
+validators="""if(k==='xi:game:huyen-anh:ha-pin247'){if(!['true','false'].includes(v))throw Error('Tùy chọn Chiêu không hợp lệ');continue}if(k==='xi:game:huyen-anh:ha-quality157'){if(!['low','medium','high'].includes(v))throw Error('Chất lượng hình ảnh không hợp lệ');continue}if(k==='xi:game:huyen-anh:ha-quick-dock241'){let x;try{x=JSON.parse(v)}catch{}if(!x||typeof x!=='object'||Array.isArray(x)||Object.entries(x).some(([k,a])=>!/^[0-5]:[01]$/.test(k)||!Array.isArray(a)||a.length!==2||a.some(i=>i!==null&&(!Number.isInteger(i)||i<0||i>9))))throw Error('Kỹ năng nhanh không hợp lệ');continue}"""
+h=once(h,anchor,validators+anchor)
+h=h.replace('111 bản đồ','418 bản đồ')
+p.write_text(h,encoding='utf-8')
+subprocess.run(['node','--check',str(p)],check=True)
+subprocess.run(['node','tools/catalog.mjs','--write'],cwd=root,check=True)
+subprocess.run([sys.executable,str(src.parent/'shell-stability'/'guard.py'),str(site)],check=True)
+# Keep current offline ZIP and all other games, regenerate only its contents and catalog hashes.
+kit=site/'xi-offline-kit.zip'
+with zipfile.ZipFile(kit) as z:readme=z.read('README.txt')
+with zipfile.ZipFile(kit,'w',zipfile.ZIP_DEFLATED) as z:
+    for f in sorted(site.rglob('*')):
+        if not f.is_file() or f==kit:continue
+        name='site/'+f.relative_to(site).as_posix()
+        if f.name=='sw.js':z.writestr(name,f.read_text().replace(",'xi-offline-kit.zip'",""))
+        else:z.write(f,name)
+    z.writestr('README.txt',readme)
+assert all(sha(p)==v for p,v in protected.items())
+# Update only affected expectations in the already-frozen release tests.
+p=root/'tests/foundation.test.js';p.write_text(once(p.read_text(encoding='utf-8'),"assert.equal(g.version,'0.82.3')","assert.equal(g.version,'0.264.0')"),encoding='utf-8')
+p=root/'tests/browser.py';t=p.read_text(encoding='utf-8').replace('F1.32','F1.33').replace('1.32.0','1.33.0').replace('0.82.3','0.264.0')
+t=once(t,"assert page.evaluate('atlasMaps.length')==111","assert page.evaluate('atlasMaps.length')==418\n   assert page.evaluate('HuyenAnhGame.version')=='264'")
+t=once(t,"page.locator('#mode29').click()","page.locator('#launchStart83').click()")
+t=t.replace("page.locator('#xi-return').click();page.locator('#discover h2').wait_for()", "page.locator('#fieldMenu83').click();page.locator('#xi-return').click();page.locator('#discover h2').wait_for()") if False else t
+# Replace Huyen Anh block only; other games also use #xi-return.
+a=t.index('   # Huyen Anh:');b=t.index('   # Traffic Loop:',a)
+q=t[a:b].replace("page.locator('#xi-return').wait_for()","page.locator('#xi-return').wait_for(state='attached')")
+q=q.replace("page.locator('#xi-return').click();page.locator('#discover h2').wait_for()","page.locator('#fieldMenu83').click();page.locator('#xi-return').click();page.locator('#discover h2').wait_for()")
+t=t[:a]+q+t[b:];p.write_text(t,encoding='utf-8')
+p=root/'tools/verify-source.py';p.write_text(p.read_text(encoding='utf-8').replace('1.32.0','1.33.0').replace('0.82.3','0.264.0'),encoding='utf-8')
+p=root/'README.md';p.write_text(p.read_text(encoding='utf-8').replace('F1.32','F1.33')+'\nShadow Blade: exact Huyen Anh v264 with a same-origin namespaced save adapter and menu return. Custom portrait packs remain device-local.\n',encoding='utf-8')
+# Freeze the verified catalog as the new baseline, then verify all source bytes.
+baseline=json.loads(subprocess.check_output(['node','--input-type=module','-e',"import('./site/catalog.js').then(({released})=>console.log(JSON.stringify(released.map(({id,version,entry,save,integrity})=>({id,version,entry,save,integrity})),null,2)))"],cwd=root,text=True))
+write_json(root/'integration/release-baseline.json',baseline)
+subprocess.run(['npm','test'],cwd=root,check=True)
+lock={'format':'xi-source-lock-v1','hubVersion':'1.33.0','games':{x['id']:x['version'] for x in baseline},'files':{p.relative_to(root).as_posix():sha(p) for p in sorted(root.rglob('*')) if p.is_file() and p.name!='source-lock.json'}}
+write_json(root/'source-lock.json',lock)
+subprocess.run([sys.executable,'tools/verify-source.py','.'],cwd=root,check=True)
+with zipfile.ZipFile(root.parent/'release.zip','w',compression=zipfile.ZIP_DEFLATED,compresslevel=6) as z:
+    for p in sorted(root.rglob('*')):
+        if p.is_file():
+            info=zipfile.ZipInfo(p.relative_to(root).as_posix(),date_time=(2020,1,1,0,0,0));info.compress_type=zipfile.ZIP_DEFLATED;info.external_attr=0o100644<<16
+            z.writestr(info,p.read_bytes(),compress_type=zipfile.ZIP_DEFLATED,compresslevel=6)
+print('PASS F1.33 exact v264, additive scoped saves, menu return, regenerated offline kit, seven protected game modules')
