@@ -72,6 +72,21 @@ t=t.replace("page.locator('#xi-return').click();page.locator('#discover h2').wai
 a=t.index('   # Huyen Anh:');b=t.index('   # Traffic Loop:',a)
 q=t[a:b].replace("page.locator('#xi-return').wait_for()","page.locator('#xi-return').wait_for(state='attached')")
 q=q.replace("page.locator('#xi-return').click();page.locator('#discover h2').wait_for()","page.locator('#fieldMenu83').click();page.locator('#xi-return').click();page.locator('#discover h2').wait_for()")
+# A second genuine gameplay session can advance the world clock and mob positions.
+# Preserve the full durable player record on reopen/return, and compare the exact
+# most recent committed checkpoint across cache removal/reinstallation.
+needle="   assert page.evaluate('(k)=>localStorage.getItem(k)',normal_key)==normal_save\n   before_ha=rpc(page,'DETAILS')['value']"
+replacement="""   assert page.evaluate('(k)=>localStorage.getItem(k)',normal_key)==normal_save
+   latest=page.evaluate('(k)=>localStorage.getItem(k)',ha+'ha-world-v35')
+   prior,current=json.loads(saved),json.loads(latest)
+   assert {k:v for k,v in prior.items() if k!='world56'}=={k:v for k,v in current.items() if k!='world56'},'durable player progress changed on reopen'
+   assert prior['world56']['id']==current['world56']['id']
+   assert current['world56']['time']>=prior['world56']['time']
+   assert prior['arsenal']['gold']==current['arsenal']['gold']==567
+   assert prior['world56']['x']==current['world56']['x']
+   saved=latest
+   before_ha=rpc(page,'DETAILS')['value']"""
+q=once(q,needle,replacement)
 t=t[:a]+q+t[b:];p.write_text(t,encoding='utf-8')
 p=root/'tools/verify-source.py';p.write_text(p.read_text(encoding='utf-8').replace('1.32.0','1.33.0').replace('0.82.3','0.264.0'),encoding='utf-8')
 p=root/'README.md';p.write_text(p.read_text(encoding='utf-8').replace('F1.32','F1.33')+'\nShadow Blade: exact Huyen Anh v264 with a same-origin namespaced save adapter and menu return. Custom portrait packs remain device-local.\n',encoding='utf-8')
