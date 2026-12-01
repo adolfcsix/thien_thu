@@ -208,3 +208,7 @@ Nine independent switches: all 173 seeds available in the deck pool from stage o
 
 ### Garden Through Time — Offline Edition
 The latest release build integrates Garden Through Time 1.0.1 using the original source checksum and the existing Xi game adapter. Normal and Sandbox saves retain their existing namespaces. The catalog, offline kit and worker integrity are regenerated; Chromium and WebKit acceptance remain mandatory before deployment.
+
+### SHADOW BLADE 0.265.6
+
+The Xi F1.34.6 release candidate adds Golden and Black Frieza, new form and fusion techniques, and the updated home mentors. The release retains the existing entry, save namespace and offline update flow.
