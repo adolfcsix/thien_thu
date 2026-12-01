@@ -22,7 +22,7 @@ with tempfile.TemporaryDirectory() as tmp:
  try:
   with sync_playwright() as pw:
    browser=getattr(pw,args.engine).launch();ctx=browser.new_context(viewport={'width':390,'height':844},is_mobile=True,has_touch=True,reduced_motion='reduce');ctx.set_default_timeout(30000);page=ctx.new_page();page.goto(url)
-   acquire_first_worker(page,url)
+   page=acquire_first_worker(page,url)
    page.wait_for_function('navigator.serviceWorker.controller?.state==="activated"');page.locator('#discover h2').wait_for()
    for g in ['legacy','cubiq','block-nova','feather-fury']:assert rpc(page,'INSTALL',g)['ok']
    old=rpc(page,'DETAILS')['value'];assert all(d['ready'] for d in old.values())

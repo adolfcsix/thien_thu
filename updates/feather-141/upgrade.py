@@ -23,7 +23,7 @@ with tempfile.TemporaryDirectory() as tmp:
   with sync_playwright() as pw:
    b=getattr(pw,args.engine).launch();ctx=b.new_context(viewport={'width':390,'height':844},is_mobile=True,has_touch=True,reduced_motion='reduce');ctx.set_default_timeout(90000)
    page=ctx.new_page();page.goto(url)
-   acquire_first_worker(page,url)
+   page=acquire_first_worker(page,url)
    page.wait_for_function('navigator.serviceWorker.controller?.state==="activated"');page.locator('#discover h2').wait_for()
    for gid in ['legacy','cubiq','block-nova','feather-fury']:assert rpc(page,'INSTALL',gid)['ok']
    gameurl=url+'games/feather-fury/index.html';oldkey='xi:game:feather-fury:ff12.2-progress';newkey='xi:game:feather-fury:ff14.1-progress'
