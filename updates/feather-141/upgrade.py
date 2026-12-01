@@ -2,6 +2,9 @@
 import argparse,functools,http.server,threading,tempfile,shutil,zipfile,json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+import sys
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from worker_acceptance import acquire_first_worker, wait_for_worker
 p=argparse.ArgumentParser();p.add_argument('--engine',choices=['chromium','webkit'],required=True);p.add_argument('--site',type=Path,required=True);p.add_argument('--baseline',type=Path,required=True);args=p.parse_args()
 class Handler(http.server.SimpleHTTPRequestHandler):
  def log_message(self,*a):pass
@@ -20,7 +23,7 @@ with tempfile.TemporaryDirectory() as tmp:
   with sync_playwright() as pw:
    b=getattr(pw,args.engine).launch();ctx=b.new_context(viewport={'width':390,'height':844},is_mobile=True,has_touch=True,reduced_motion='reduce');ctx.set_default_timeout(90000)
    page=ctx.new_page();page.goto(url)
-   probe=ctx.new_page();probe.goto(f'http://127.0.0.1:{server.server_port}/probe.html');probe.wait_for_function("async url=>{const r=await navigator.serviceWorker.getRegistration(url);return r?.active?.state==='activated'&&!r.installing&&!r.waiting}",arg=url,timeout=90000);page.close();page=ctx.new_page();page.goto(url);probe.close()
+   page=acquire_first_worker(page,url)
    page.wait_for_function('navigator.serviceWorker.controller?.state==="activated"');page.locator('#discover h2').wait_for()
    for gid in ['legacy','cubiq','block-nova','feather-fury']:assert rpc(page,'INSTALL',gid)['ok']
    gameurl=url+'games/feather-fury/index.html';oldkey='xi:game:feather-fury:ff12.2-progress';newkey='xi:game:feather-fury:ff14.1-progress'
@@ -28,9 +31,9 @@ with tempfile.TemporaryDirectory() as tmp:
    fixture=json.loads(page.evaluate('(k)=>localStorage.getItem(k)',oldkey));fixture.update(coins=12345,feathers=567);fixture['stars'][0]=3;fixture['best'][0]=777;fixture['birds'][0]['lv']=5;fixture['flock']=[0,1,2,3,4,5,6,7];oldsave=json.dumps(fixture);page.evaluate('([k,v])=>localStorage.setItem(k,v)',[oldkey,oldsave])
    old=rpc(page,'DETAILS')['value'];assert all(x['ready'] for x in old.values()) and old['feather-fury']['installedVersion']=='12.2'
    names=page.evaluate("async()=> (await caches.keys()).filter(k=>k.includes(':game:')).sort()")
-   shutil.rmtree(target);shutil.copytree(args.site,target);page.evaluate('async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update()}');page.wait_for_function('async()=>!!(await navigator.serviceWorker.getRegistration()).waiting',timeout=90000)
+   shutil.rmtree(target);shutil.copytree(args.site,target);page.evaluate('async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update()}');wait_for_worker(page,'async()=>!!(await navigator.serviceWorker.getRegistration()).waiting',timeout=90000)
    probe=ctx.new_page();probe.goto(f'http://127.0.0.1:{server.server_port}/probe.html');assert probe.evaluate('navigator.serviceWorker.controller===null');page.close()
-   probe.wait_for_function("""async url=>{const r=await navigator.serviceWorker.getRegistration(url),k=await caches.keys();return r?.active?.state==='activated'&&!r.waiting&&!r.installing&&k.includes('xi:'+url+':shell:1.20.0')&&!k.includes('xi:'+url+':shell:1.19.0')}""",arg=url,timeout=90000)
+   wait_for_worker(probe,"""async url=>{const r=await navigator.serviceWorker.getRegistration(url),k=await caches.keys();return r?.active?.state==='activated'&&!r.waiting&&!r.installing&&k.includes('xi:'+url+':shell:1.20.0')&&!k.includes('xi:'+url+':shell:1.19.0')}""",arg=url,timeout=90000)
    page=ctx.new_page();page.goto(url);probe.close();page.locator('#discover h2').wait_for();old['feather-fury']['availableVersion']='14.1';old['feather-fury']['updateAvailable']=True
    assert rpc(page,'DETAILS')['value']==old;assert page.evaluate("async()=> (await caches.keys()).filter(k=>k.includes(':game:')).sort()")==names
    ctx.set_offline(True);assert not rpc(page,'UPDATE','feather-fury')['ok'];assert rpc(page,'DETAILS')['value']==old
