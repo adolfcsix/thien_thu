@@ -44,9 +44,9 @@ with tempfile.TemporaryDirectory() as tmp:
    names=page.evaluate("async()=> (await caches.keys()).filter(k=>k.includes(':game:')).sort()")
    shutil.rmtree(target);shutil.copytree(args.site,target);page.evaluate('async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update()}');page.wait_for_function('async()=>!!(await navigator.serviceWorker.getRegistration()).waiting',timeout=90000)
    probe=ctx.new_page();probe.goto(f'http://127.0.0.1:{server.server_port}/probe.html');assert probe.evaluate('navigator.serviceWorker.controller===null');page.close()
-   probe.wait_for_function("""async url=>{const r=await navigator.serviceWorker.getRegistration(url),k=await caches.keys();return r?.active?.state==='activated'&&!r.waiting&&!r.installing&&k.includes('xi:'+url+':shell:1.34.2')&&!k.includes('xi:'+url+':shell:1.25.0')}""",arg=url,timeout=90000)
-   page=ctx.new_page();page.bring_to_front();page.goto(url,wait_until='domcontentloaded');probe.close();acquire(page,'1.34.2');page.locator('#discover h2').wait_for();old['feather-fury']['availableVersion']='16.2';old['feather-fury']['updateAvailable']=True
-   old['huyen-anh']['availableVersion']='0.265.2';old['huyen-anh']['updateAvailable']=True
+   probe.wait_for_function("""async url=>{const r=await navigator.serviceWorker.getRegistration(url),k=await caches.keys();return r?.active?.state==='activated'&&!r.waiting&&!r.installing&&k.includes('xi:'+url+':shell:1.34.3')&&!k.includes('xi:'+url+':shell:1.25.0')}""",arg=url,timeout=90000)
+   page=ctx.new_page();page.bring_to_front();page.goto(url,wait_until='domcontentloaded');probe.close();acquire(page,'1.34.3');page.locator('#discover h2').wait_for();old['feather-fury']['availableVersion']='16.2';old['feather-fury']['updateAvailable']=True
+   old['huyen-anh']['availableVersion']='0.265.3';old['huyen-anh']['updateAvailable']=True
    old['garden-through-time']['availableVersion']='1.0.1';old['garden-through-time']['updateAvailable']=True
    old['traffic-loop']={'ready':False,'installedVersion':None,'availableVersion':'1.0.1','updateAvailable':False,'needsRepair':False,'bytes':0,'activeBytes':0,'backupBytes':0}
    assert rpc(page,'DETAILS')['value']==old;assert page.evaluate("async()=> (await caches.keys()).filter(k=>k.includes(':game:')).sort()")==names
@@ -96,12 +96,23 @@ with tempfile.TemporaryDirectory() as tmp:
    assert not rpc(page,'UPDATE','huyen-anh')['ok']
    assert page.evaluate('(k)=>localStorage.getItem(k)',ha_key)==old_ha_save
    ctx.set_offline(False);assert rpc(page,'UPDATE','huyen-anh')['ok']
-   ha_updated=rpc(page,'DETAILS')['value'];assert ha_updated['huyen-anh']['installedVersion']=='0.265.2' and ha_updated['huyen-anh']['backupBytes']>0
+   ha_updated=rpc(page,'DETAILS')['value'];assert ha_updated['huyen-anh']['installedVersion']=='0.265.3' and ha_updated['huyen-anh']['backupBytes']>0
    assert all(ha_updated[g]==updated[g] for g in updated if g!='huyen-anh')
    ctx.set_offline(True);page.set_viewport_size({'width':926,'height':428});page.goto(ha_url)
    page.wait_for_function("window.HuyenAnhGame?.version==='265'")
    assert page.evaluate('atlasMaps.length')==418 and page.evaluate('progress29.arsenal.gold')==4321
    if page.locator('#launchStart83').is_visible():page.locator('#launchStart83').click()
+   assert page.evaluate("Touch61.mode==='touch'")
+   page.locator('#fieldMenu83').click()
+   page.locator('.starter270').get_by_role('button',name='Đi tới cây đậu thần').wait_for()
+   page.locator('#closeDesk66').click()
+   page.locator('#quickSettings265').click()
+   panel=page.locator('#raceSettings269')
+   panel.get_by_label('Chủng tộc mới').select_option('2')
+   panel.get_by_role('button',name='Xem xác nhận đổi tộc').click()
+   panel.get_by_role('button',name='Xác nhận đổi chủng tộc').click()
+   page.wait_for_function("window.HuyenAnhGame?.status().scene==='1-0'&&race===2")
+   assert page.evaluate("progress29.arsenal.gold===4321")
    assert page.evaluate("()=>{progress29.arsenal.gold=4322;return HuyenAnhGame.save().ok}")
    page.locator('#fieldMenu83').click();page.locator('#xi-return').click();page.locator('#discover h2').wait_for()
    page.goto(ha_url);page.wait_for_function("window.HuyenAnhGame?.version==='265'")
