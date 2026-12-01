@@ -1,4 +1,4 @@
-"""F1.34.4: integrate the accepted standalone Shadow Blade build."""
+"""F1.34.5: integrate the accepted standalone Shadow Blade build."""
 from pathlib import Path
 import gzip,hashlib,json,re,shutil,subprocess,sys,tempfile,zipfile
 root=Path(sys.argv[1]).resolve();site=root/'site';src=Path(__file__).resolve().parent
@@ -10,8 +10,8 @@ def once(s,a,b):
     return s.replace(a,b)
 protected={p:sha(p) for p in (site/'games').rglob('*') if p.is_file() and p!=target}
 # Exact accepted standalone build, before adding the Xi save namespace and sảnh return.
-raw=gzip.decompress((src/'shadow-blade-265.4.html.gz').read_bytes())
-assert len(raw)==2900310 and hashlib.sha256(raw).hexdigest()=='f3072b4f36e633c044e9533e0983efb1eedc53e10cb6d97986bc4d9a80c131ee'
+raw=gzip.decompress((src/'shadow-blade-265.5.html.gz').read_bytes())
+assert len(raw)==2904280 and hashlib.sha256(raw).hexdigest()=='1902d357b2fbdbc430d15db5767079a8358508f425320db3884bd30125ef0046'
 s=raw.decode('utf-8');ns='xi:game:huyen-anh:'
 oldkeys=['ha-world-v'+str(i) for i in range(29,36)]+['ha-world-v35-backup','ha-control62','ha-soft66','ha-sound67']
 extra=['ha-quality157','ha-quick-dock241','ha-pin247']
@@ -31,10 +31,10 @@ target.write_text(s,encoding='utf-8')
 with tempfile.TemporaryDirectory() as tmp:
     for i,code in enumerate(re.findall(r'<script[^>]*>(.*?)</script>',s,re.S)):
         p=Path(tmp)/f'script-{i}.js';p.write_text(code,encoding='utf-8');subprocess.run(['node','--check',str(p)],check=True)
-p=root/'integration/games.json';d=json.loads(p.read_text(encoding='utf-8'));assert d['hubVersion']=='1.32.0';d['hubVersion']='1.34.4'
+p=root/'integration/games.json';d=json.loads(p.read_text(encoding='utf-8'));assert d['hubVersion']=='1.32.0';d['hubVersion']='1.34.5'
 g=next(x for x in d['games'] if x['id']=='huyen-anh')
 assert g['version']=='0.82.3' and g['title']=='SHADOW BLADE' and g['save']['keys']==[ns+k for k in oldkeys]
-g.update(version='0.265.4',subtitle='Huyền Ảnh · Dragon World v265 RC2',description='418 bản đồ, 125 tuyến hành trình, 6 chủng tộc, 42 hình thái, chiêu riêng khi biến thân và hai cách hợp thể. Chơi offline.')
+g.update(version='0.265.5',subtitle='Huyền Ảnh · Dragon World v265 RC2',description='418 bản đồ, 125 tuyến hành trình, 6 chủng tộc, 42 hình thái, giữ chiêu đã học và mở thêm chiêu khi biến thân hoặc hợp thể. Chơi offline.')
 g['save']['keys'] += [ns+k for k in extra]
 write_json(p,d)
 # The only save-contract migration is additive: retain all previous keys, namespace and entry.
@@ -92,8 +92,8 @@ with zipfile.ZipFile(kit,'w',zipfile.ZIP_DEFLATED) as z:
     z.writestr('README.txt',readme)
 assert all(sha(p)==v for p,v in protected.items())
 # Update only affected expectations in the already-frozen release tests.
-p=root/'tests/foundation.test.js';p.write_text(once(p.read_text(encoding='utf-8'),"assert.equal(g.version,'0.82.3')","assert.equal(g.version,'0.265.4')"),encoding='utf-8')
-p=root/'tests/browser.py';t=p.read_text(encoding='utf-8').replace('F1.32','F1.34').replace('1.32.0','1.34.4').replace('0.82.3','0.265.4')
+p=root/'tests/foundation.test.js';p.write_text(once(p.read_text(encoding='utf-8'),"assert.equal(g.version,'0.82.3')","assert.equal(g.version,'0.265.5')"),encoding='utf-8')
+p=root/'tests/browser.py';t=p.read_text(encoding='utf-8').replace('F1.32','F1.34').replace('1.32.0','1.34.5').replace('0.82.3','0.265.5')
 t=once(t,"assert page.evaluate('atlasMaps.length')==111","assert page.evaluate('atlasMaps.length')==418\n   assert page.evaluate('HuyenAnhGame.version')=='265'")
 t=once(t,"page.locator('#mode29').click()","page.locator('#launchStart83').click()")
 t=once(t,"for gid in ('feather-fury','ky-vien','garden-through-time','huyen-anh','traffic-loop'):", "for gid in ids:")
@@ -126,13 +126,13 @@ replacement="""   assert page.evaluate('(k)=>localStorage.getItem(k)',normal_key
    before_ha=rpc(page,'DETAILS')['value']"""
 q=once(q,needle,replacement)
 t=t[:a]+q+t[b:];p.write_text(t,encoding='utf-8')
-p=root/'tools/verify-source.py';p.write_text(p.read_text(encoding='utf-8').replace('1.32.0','1.34.4').replace('0.82.3','0.265.4'),encoding='utf-8')
-p=root/'README.md';p.write_text(p.read_text(encoding='utf-8').replace('F1.32','F1.34')+'\nSHADOW BLADE 0.265.4 preserves Xi saves and includes 42 forms across six races, alternate moves and fusion variants.\n',encoding='utf-8')
+p=root/'tools/verify-source.py';p.write_text(p.read_text(encoding='utf-8').replace('1.32.0','1.34.5').replace('0.82.3','0.265.5'),encoding='utf-8')
+p=root/'README.md';p.write_text(p.read_text(encoding='utf-8').replace('F1.32','F1.34')+'\nSHADOW BLADE 0.265.5 preserves Xi saves and includes 42 forms across six races, additive form techniques and functional fused transformations.\n',encoding='utf-8')
 # Freeze the verified catalog as the new baseline, then verify all source bytes.
 baseline=json.loads(subprocess.check_output(['node','--input-type=module','-e',"import('./site/catalog.js').then(({released})=>console.log(JSON.stringify(released.map(({id,version,entry,save,integrity})=>({id,version,entry,save,integrity})),null,2)))"],cwd=root,text=True))
 write_json(root/'integration/release-baseline.json',baseline)
 subprocess.run(['npm','test'],cwd=root,check=True)
-lock={'format':'xi-source-lock-v1','hubVersion':'1.34.4','games':{x['id']:x['version'] for x in baseline},'files':{p.relative_to(root).as_posix():sha(p) for p in sorted(root.rglob('*')) if p.is_file() and p.name!='source-lock.json'}}
+lock={'format':'xi-source-lock-v1','hubVersion':'1.34.5','games':{x['id']:x['version'] for x in baseline},'files':{p.relative_to(root).as_posix():sha(p) for p in sorted(root.rglob('*')) if p.is_file() and p.name!='source-lock.json'}}
 write_json(root/'source-lock.json',lock)
 subprocess.run([sys.executable,'tools/verify-source.py','.'],cwd=root,check=True)
 with zipfile.ZipFile(root.parent/'release.zip','w',compression=zipfile.ZIP_DEFLATED,compresslevel=6) as z:
