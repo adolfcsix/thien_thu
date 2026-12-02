@@ -30,13 +30,19 @@ app.write_bytes(''.join(parts).encode('utf-8'))
 assert sha(app)=='4c95d04c3757a85e01facdd90d8102794098fb7b92c9a901d11c2ed78e6b63b7'
 
 landing=target/'index.html'
-landing.write_text(landing.read_text(encoding='utf-8').replace('0.151.1','0.161').replace(
-    'Học sáu ngôn ngữ với 1.160 bài chính và 154 bài Stories.',
-    'Học sáu ngôn ngữ qua bài luyện, hội thoại và truyện ngắn.'
-),encoding='utf-8')
+# Keep the original offline registration/status logic; remove release copy from the visible entry.
+old=landing.read_text(encoding='utf-8')
+scripts=re.findall(r'<script[^>]*>(.*?)</script>',old,re.S)
+assert len(scripts)==1
+script=scripts[0].replace('0.151.1','0.161-ui2')
+assert 'xi-learn-public-0.161-ui2:' in script
+landing.write_text("""<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#eff8dc"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><title>XI LEARN</title><style>
+*{box-sizing:border-box}body{margin:0;font:16px system-ui,sans-serif;color:#203d24;background:#eff8dc;background:radial-gradient(ellipse at 100% 0%,#d4ef9d 0,transparent 55%),#eff8dc;min-height:100vh;min-height:100dvh}main{max-width:460px;margin:auto;padding:max(22px,env(safe-area-inset-top)) 20px max(28px,env(safe-area-inset-bottom));display:grid;gap:24px}.back{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;width:max-content;max-width:100%;padding:0 17px;color:#315b32;background:#fff;border:1px solid #d8e7c8;border-radius:15px;box-shadow:0 3px 0 #d8e7c8;font-size:14px;font-weight:750;text-decoration:none}.back svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.panel{position:relative;overflow:hidden;border:1px solid #dce8c8;border-radius:30px;padding:34px 24px 28px;background:#fff;box-shadow:0 10px 30px #45632b13;text-align:center}.mascot{position:relative;isolation:isolate;display:grid;place-items:center;width:176px;height:176px;margin:0 auto 16px;border-radius:50%;background:#eaf7cb}.mascot:before,.mascot:after{content:'';position:absolute;z-index:-1;border-radius:50%;background:#d2ee91}.mascot:before{width:24px;height:24px;top:8px;right:2px}.mascot:after{width:15px;height:15px;bottom:14px;left:0}.mascot img{width:126px;height:126px;border-radius:32px;display:block;box-shadow:0 6px 0 #b4d85f}h1{font-size:clamp(28px,9vw,38px);letter-spacing:-1px;margin:0 0 26px;font-weight:850;color:#23462a}.action{display:flex;justify-content:center;align-items:center;gap:12px;min-height:58px;padding:12px;border-radius:17px;background:#397b29;color:#fff;text-decoration:none;font-weight:800;font-size:18px;box-shadow:0 5px 0 #265b1c}.action:active,.back:active{transform:translateY(2px);box-shadow:none}.action:focus-visible,.back:focus-visible,summary:focus-visible{outline:3px solid #2365a1;outline-offset:4px}.offline-help{margin-top:22px;text-align:left;color:#53674a;font-size:13px;line-height:1.55}.offline-help summary{min-height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#42613a;font-weight:650}.offline-help summary::after{content:'+';margin-left:8px}.offline-help[open] summary::after{content:'−'}.offline-help p{margin:8px 0}.offline-help small{font-size:12px}@media(max-width:340px){main{padding-inline:14px}.panel{padding-inline:18px}.mascot{width:148px;height:148px}.mascot img{width:110px;height:110px}}
+</style></head><body><main><a class="back" href="../../"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>Về sảnh Xi Universe</a><section class="panel" aria-labelledby="learn-title"><div class="mascot"><img src="icon-192.png" alt="Linh vật XI LEARN" width="126" height="126"></div><h1 id="learn-title">XI LEARN</h1><a class="action" href="app.html">Bắt đầu học <span aria-hidden="true">→</span></a><details class="offline-help"><summary>Hỗ trợ ngoại tuyến</summary><p id="status" role="status">Đang kiểm tra khả năng học ngoại tuyến…</p><small>Chỉ tắt mạng khi tài nguyên đã sẵn sàng. Xuất bản sao lưu trong XI LEARN trước khi đổi thiết bị.</small></details></section></main><script>"""+script+"</script></body></html>",encoding='utf-8')
 worker=target/'sw.js'
 hashes={name:sha(target/name) for name in sorted(names-{'sw.js'})}
-worker_text=worker.read_text(encoding='utf-8').replace('0.151.1','0.161')
+worker_text=worker.read_text(encoding='utf-8').replace('0.151.1','0.161-ui2')
 worker_text,count=re.subn(r'const HASHES=\{[^}]*\}',lambda _: 'const HASHES='+json.dumps(hashes),worker_text,count=1)
 assert count==1
 worker.write_text(worker_text,encoding='utf-8')
@@ -52,35 +58,42 @@ def once(s,a,b):
     return s.replace(a,b)
 card=(
     '<section class="xi-learning" aria-labelledby="xiLearningTitle">'
-    '<div class="section-rule"><h4 id="xiLearningTitle">Học tập</h4></div>'
     '<article class="panel xi-learn-card" aria-label="XI LEARN">'
-    '<img src="assets/xi-learn-cover.png" width="56" height="56" alt="">'
-    '<div><h5>XI LEARN</h5><p>Học 6 ngôn ngữ · v0.161</p></div>'
-    '<a href="learn/xi-learn/">Mở XI LEARN</a></article></section>'
+    '<div class="xi-learn-copy"><span class="xi-learn-kicker">HỌC TẬP</span>'
+    '<h4 id="xiLearningTitle">XI LEARN</h4><p>Khám phá 6 ngôn ngữ</p></div>'
+    '<div class="xi-learn-art"><img src="assets/xi-learn-cover.png" width="88" height="88" alt=""></div>'
+    '<a href="learn/xi-learn/">Mở XI LEARN <span aria-hidden="true">→</span></a></article></section>'
 )
-s=once(s,'<div id="featured"></div>',card+'<div id="featured"></div>')
+s=once(s,'<div class="browse-tools">',card+'<div class="browse-tools">')
 p.write_text(s,encoding='utf-8')
 css=site/'hub.css'
 with css.open('a',encoding='utf-8') as styles:
     styles.write("""
-.xi-learning{margin:16px 0}
-.xi-learning .section-rule h4{margin:0}
-.xi-learn-card{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
-.xi-learn-card img{border-radius:14px;flex:none}
-.xi-learn-card h5{font-size:1rem;margin:0}
-.xi-learn-card p{margin:.25em 0 0}
-.xi-learn-card a{display:inline-flex;align-items:center;min-height:44px;margin-inline-start:auto;padding:0 12px;border:1px solid currentColor;border-radius:12px;color:inherit;text-decoration:none;font-weight:700}
+.xi-learning{margin:14px 0 20px;min-width:0}
+.xi-learning .xi-learn-card{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:16px 12px;padding:18px;border:1px solid #d2ef8b;border-radius:22px;overflow:hidden;background:radial-gradient(circle at 100% 0%,#efffc2 0,transparent 55%),linear-gradient(125deg,#c4e97c,#a6d85a);color:#243a19;box-shadow:0 5px 0 #57762c,0 9px 18px #0002;text-align:left}
+.xi-learn-copy{min-width:0;z-index:1}
+.xi-learn-kicker{font:750 10px system-ui,sans-serif;letter-spacing:1.6px;color:#3c5726}
+.xi-learning .xi-learn-card h4{font:850 clamp(24px,6vw,32px)/1.1 system-ui,sans-serif;letter-spacing:-.6px;margin:6px 0;color:#233b1a}
+.xi-learning .xi-learn-card p{font:600 13px/1.4 system-ui,sans-serif;margin:0;color:#3b5425}
+.xi-learn-art{display:grid;place-items:center;width:108px;height:108px;border-radius:50%;background:#e7f7b8;position:relative}
+.xi-learn-art:before{content:'';position:absolute;width:15px;height:15px;right:-3px;top:3px;background:#fff7d4;border-radius:50%}
+.xi-learning .xi-learn-card img{display:block;width:80px;height:80px;object-fit:contain;border-radius:21px;box-shadow:0 4px 0 #9fc84d}
+.xi-learning .xi-learn-card a{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:12px;min-height:48px;padding:10px 14px;border:1px solid #315c24;border-radius:14px;background:#315c24;color:#fff;text-decoration:none;font:750 15px system-ui,sans-serif;box-shadow:0 3px 0 #23471b}
+.xi-learning .xi-learn-card a:focus-visible{outline:3px solid #183c86;outline-offset:3px}
+.xi-learning .xi-learn-card a:active{transform:translateY(2px);box-shadow:none}
+@media(min-width:700px){.xi-learning .xi-learn-card{grid-template-columns:minmax(0,1fr) auto auto;padding:20px 24px}.xi-learning .xi-learn-card a{grid-column:auto;min-width:160px}}
+@media(max-width:360px){.xi-learning .xi-learn-card{padding:14px;gap:12px}.xi-learn-art{width:88px;height:88px}.xi-learning .xi-learn-card img{width:66px;height:66px}}
 """)
 # Isolate the new shell cache from an active old worker. Do not change game cache names.
 p=site/'sw.js';s=p.read_text(encoding='utf-8')
-s=once(s,'shell=shellName(scope);',"shell=shellName(scope)+':learn-0161';")
+s=once(s,'shell=shellName(scope);',"shell=shellName(scope)+':learn-0161-ui2';")
 s=once(s,"'assets/legacy-cover.webp','xi-offline-kit.zip'","'assets/legacy-cover.webp','assets/xi-learn-cover.png','xi-offline-kit.zip'")
 p.write_text(s,encoding='utf-8')
 subprocess.run([sys.executable,str(src.parent/'shell-stability'/'guard.py'),str(site)],check=True)
 # Keep the existing offline game kit unchanged: XI LEARN downloads in its own scope.
 # Adjust only the exact shell-cache expectation in the existing acceptance test.
 p=root/'tests/browser.py';s=p.read_text(encoding='utf-8')
-s,n=re.subn(r"('shell':'xi:'\+url\+':shell:[^']+)(')",r'\1:learn-0161\2',s,count=1)
+s,n=re.subn(r"('shell':'xi:'\+url\+':shell:[^']+)(')",r'\1:learn-0161-ui2\2',s,count=1)
 assert n==1,'Unknown shell test contract'
 p.write_text(s,encoding='utf-8')
 assert all(sha(p)==v for p,v in protected.items()),'Game bytes changed'
