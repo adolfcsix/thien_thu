@@ -212,3 +212,7 @@ The latest release build integrates Garden Through Time 1.0.1 using the original
 ### SHADOW BLADE 0.265.6
 
 The Xi F1.34.6 release candidate adds Golden and Black Frieza, new form and fusion techniques, and the updated home mentors. The release retains the existing entry, save namespace and offline update flow.
+
+### SHADOW BLADE 0.265.7
+
+Adds 45 signature abilities across 44 forms, including two game-specific Zeno release levels. Potara and Metamoran gain a separate signature while the base moves remain available. The update preserves the existing save namespace and offline update flow.
