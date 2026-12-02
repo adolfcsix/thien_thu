@@ -2,6 +2,7 @@
 from pathlib import Path
 from wardrobe_controls import install as install_wardrobe_controls
 from combat_polish import install as install_combat_polish
+from reference_forms import install as install_reference_forms
 
 
 def install(source: str) -> str:
@@ -28,7 +29,6 @@ function rect(c,x,y,w,h,k){c.fillStyle=k;c.fillRect(Math.round(x),Math.round(y),
     swap("const formCost=(index,max)=>Math.max", "const formCost=(index,max)=>RosterForms.profiles[index]?Math.max(20,Math.ceil(max*RosterForms.profiles[index].cost)):Math.max")
     swap("if(!p)return [];\n  const [family,overrides]=p;", "if(!p)return FormTechniques.personal(id);\n  const [family,overrides]=p;")
     swap("id>=32?' · Dị bản SHADOW BLADE':''", "RosterForms.profiles[id]?' · '+RosterForms.profiles[id].source:id>=32?' · Dị bản SHADOW BLADE':''")
-    swap("return !!atlas[r]&&wear===0&&!(r===1&&f===0);", "return !!atlas[r]&&wear===0&&!(r===1&&f===0)&&!RosterForms.profiles[f];")
     swap("const imported=method||AttachedAvatars.supports(race,form,wear29)?null:",
          "const imported=method||RosterForms.profiles[form]||AttachedAvatars.supports(race,form,wear29)?null:")
     swap("const [skin0,hair0,coat0,trim0,accent0,cut0]=base[r]", "const variant=RosterForms.profiles[f];\n  const [skin0,hair0,coat0,trim0,accent0,cut0]=base[r]")
@@ -86,7 +86,7 @@ function rect(c,x,y,w,h,k){c.fillStyle=k;c.fillRect(Math.round(x),Math.round(y),
     swap("for(const move of FormSkill271.preview(id))list.append(el('li',move.name));",
          "if(id===41)list.append(el('li',FormTechniques.zenoNote));\n  for(const move of FormSkill271.preview(id))list.append(el('li',move.name+(move.source?' · '+move.source:'')));")
     swap("+f.cool+'s hồi'+(f.hits>1?' · '+f.hits+' đòn':'');if(b.title", "+f.cool+'s hồi'+(f.hits>1?' · '+f.hits+' đòn':'')+(f.source?' · '+f.source:'');if(b.title")
-    return install_combat_polish(install_wardrobe_controls(source))
+    return install_reference_forms(install_combat_polish(install_wardrobe_controls(source)))
 
 
 if __name__ == "__main__":

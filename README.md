@@ -232,3 +232,7 @@ Pull the thumbstick upward to jump and hold the direction to take flight. Steer 
 ### SHADOW BLADE 0.265.11
 
 Fixes collision handling for untargeted melee and ranged skills, aligns attack direction and emission point, and adds a separate Spirit Bomb animation and an articulated Great Ape character.
+
+### SHADOW BLADE 0.265.12
+
+Nine roster forms now use the reference-based character atlases in their standard outfit, with distinct silhouettes for Frieza's early stages. Skill effects use the same sprite size and pivot as the rendered pose.
