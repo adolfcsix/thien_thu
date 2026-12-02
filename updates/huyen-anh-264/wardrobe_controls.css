@@ -1,0 +1,37 @@
+.play37 .move62[hidden], .play37 .move62 #left30, .play37 .move62 #right30 { display: none !important; }
+body[data-control62=buttons] .play37.field83 .move62:not([hidden]) {
+  display: flex !important; flex-direction: column; align-items: center; justify-content: end;
+  gap: 7px; height: auto !important; pointer-events: none;
+}
+body[data-control62=buttons] .play37.field83 .move62 #jump30 {
+  background: #252e33f2 !important; border: 1px solid #afc5c3 !important;
+  border-radius: 50% !important; width: 48px !important; height: 48px !important;
+  min-width: 48px !important; min-height: 48px !important; padding: 0 !important;
+  pointer-events: auto; color: #fff9de !important; box-shadow: 0 2px 6px #1118;
+}
+body[data-control62=buttons] .play37.field83 .move62 #jump30 small { font-size: 8px; }
+#thumbstick276 {
+  position: relative; display: grid; place-items: center; touch-action: none;
+  width: clamp(68px, 17dvh, 90px); aspect-ratio: 1; border-radius: 50%; pointer-events: auto;
+  background: radial-gradient(circle, #34464aeb 0%, #202e34ec 67%, #182329f5 70%);
+  border: 1px solid #bbd2c9; box-shadow: 0 2px 10px #1119;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.stickTrack276 { position: absolute; inset: 12%; border: 1px solid #a4c7b977; border-radius: inherit; pointer-events: none; }
+.stickThumb276 {
+  width: 43%; aspect-ratio: 1; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle at 35% 25%, #e0f5d8, #91c0a9 66%, #4a7d72);
+  border: 1px solid #e4f8e3; box-shadow: 0 3px 7px #111b;
+}
+#thumbstick276[data-active] { border-color: #f6edb5; }
+body[data-control62=buttons] .play37.fieldMenuOpen83 .move62 { visibility: hidden; }
+body[data-control62=buttons] .play37.field83 #travelDock266 {
+  left: calc(103px + env(safe-area-inset-left, 0px));
+  bottom: calc(66px + env(safe-area-inset-bottom, 0px));
+}
+#record66 #deskBody66 #wardrobe29 .fitting275 strong { color: #fff0cf !important; }
+#record66 #wardrobe29 .fitting275 > canvas { align-self: start; }
+@media (max-height: 460px) {
+  #record66 #wardrobe29 .fitting275 { grid-template-columns: minmax(76px, 102px) 1fr; }
+  #record66 #wardrobe29 .fitting275 > canvas { max-height: 112px; }
+}

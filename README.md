@@ -220,3 +220,7 @@ Adds 45 signature abilities across 44 forms, including two game-specific Zeno re
 ### SHADOW BLADE 0.265.8
 
 Adds two Piccolo fusions, two original Android 18 operating modes, and five Frieza forms inspired by the Namek arc. Adds 29 state techniques and preserves the existing hub entry, save namespace and offline update path.
+
+### SHADOW BLADE 0.265.9
+
+The optional thumbstick replaces separate movement arrows. Touch-to-move remains the default. Four original chibi disguises use the existing wardrobe preview, unlock and save flow.

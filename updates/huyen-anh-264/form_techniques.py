@@ -1,5 +1,6 @@
 """Install the form-specific techniques in the pinned Shadow Blade game."""
 from pathlib import Path
+from wardrobe_controls import install as install_wardrobe_controls
 
 
 def install(source: str) -> str:
@@ -84,7 +85,7 @@ function rect(c,x,y,w,h,k){c.fillStyle=k;c.fillRect(Math.round(x),Math.round(y),
     swap("for(const move of FormSkill271.preview(id))list.append(el('li',move.name));",
          "if(id===41)list.append(el('li',FormTechniques.zenoNote));\n  for(const move of FormSkill271.preview(id))list.append(el('li',move.name+(move.source?' · '+move.source:'')));")
     swap("+f.cool+'s hồi'+(f.hits>1?' · '+f.hits+' đòn':'');if(b.title", "+f.cool+'s hồi'+(f.hits>1?' · '+f.hits+' đòn':'')+(f.source?' · '+f.source:'');if(b.title")
-    return source
+    return install_wardrobe_controls(source)
 
 
 if __name__ == "__main__":
