@@ -16,3 +16,16 @@ The WebP sheets contain newly generated chibi interpretations of anime and manga
 | bosses-movies-and-gt | Bojack, Turles, Pikkon, Lord Slug, Omega Shenron | Dragon Ball Z films Bojack Unbound, The Tree of Might and Lord Slug, Dragon Ball Z Other World Tournament anime, Dragon Ball GT Shadow Dragon arc |
 | bosses-movies-and-gt | Toppo, Kefla, Gas | Dragon Ball Super Tournament of Power anime, [Dragon Ball Super Volume 19](https://en.dragon-ball-official.com/news/01_1289.html) |
 | vegeta-ss4-gt | Super Saiyan 4 Vegeta | Dragon Ball GT, Shadow Dragon arc, episode 59 |
+
+## SS3 and SS4 user references
+
+Each sheet is a new 16-cel chibi adaptation of the image provided in this conversation. The original attached images are referenced below. Gogeta and Vegito retain outfits and accessories from their respective supplied images.
+
+| Form | User reference | Sheet |
+| --- | --- | --- |
+| Vegeta SS3 | IMG_6164.png | vegeta-ss3.webp |
+| Vegeta SS4 | IMG_6165.jpeg | vegeta-ss4.webp |
+| Gogeta SS3 | IMG_6168.jpeg | gogeta-ss3.webp |
+| Gogeta SS4 | IMG_6167.webp | gogeta-ss4.webp |
+| Vegito SS3 | IMG_6169.jpeg | vegito-ss3.webp |
+| Vegito SS4 | IMG_6166.webp | vegito-ss4.webp |

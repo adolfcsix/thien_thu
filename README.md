@@ -240,3 +240,7 @@ Nine roster forms now use the reference-based character atlases in their standar
 ### SHADOW BLADE 0.265.13
 
 Adds offline anime and manga reference-based chibi artwork for 32 bosses and dedicated 16-frame sheets for GT Super Saiyan 4 Vegeta, Orange Piccolo and third-form Frieza. Giant Orange Piccolo uses the same anatomy at its existing larger combat scale. Broly, Frieza and Cooler keep their previous early-phase visuals until their matching forms appear. [Art reference sources](updates/huyen-anh-264/reference-art/SOURCES.md)
+
+### SHADOW BLADE 0.265.14
+
+Adds dedicated 16-frame chibi sheets for Vegeta, Gogeta and Vegito in SS3 and SS4, including fused techniques. Use **Chức năng → Hình thái** to select and activate a form in free exploration. Both fusion forms unlock at rank 2. Metamoran selects Gogeta and Saiyan Potara selects Vegito. The six portraits are also visible in the character gallery.
