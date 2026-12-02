@@ -47,9 +47,9 @@ with tempfile.TemporaryDirectory() as tmp:
    names=page.evaluate("async()=> (await caches.keys()).filter(k=>k.includes(':game:')).sort()")
    shutil.rmtree(target);shutil.copytree(args.site,target);page.evaluate('async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update()}');wait_for_worker(page,'async()=>!!(await navigator.serviceWorker.getRegistration()).waiting',timeout=90000)
    probe=ctx.new_page();probe.goto(f'http://127.0.0.1:{server.server_port}/probe.html');assert probe.evaluate('navigator.serviceWorker.controller===null');page.close()
-   wait_for_worker(probe,"""async url=>{const r=await navigator.serviceWorker.getRegistration(url),k=await caches.keys();return r?.active?.state==='activated'&&!r.waiting&&!r.installing&&k.includes('xi:'+url+':shell:1.34.12')&&!k.includes('xi:'+url+':shell:1.25.0')}""",arg=url,timeout=90000)
-   page=ctx.new_page();page.bring_to_front();page.goto(url,wait_until='domcontentloaded');probe.close();acquire(page,'1.34.12');page.locator('#discover h2').wait_for();old['feather-fury']['availableVersion']='16.2';old['feather-fury']['updateAvailable']=True
-   old['huyen-anh']['availableVersion']='0.265.12';old['huyen-anh']['updateAvailable']=True
+   wait_for_worker(probe,"""async url=>{const r=await navigator.serviceWorker.getRegistration(url),k=await caches.keys();return r?.active?.state==='activated'&&!r.waiting&&!r.installing&&k.includes('xi:'+url+':shell:1.34.13')&&!k.includes('xi:'+url+':shell:1.25.0')}""",arg=url,timeout=90000)
+   page=ctx.new_page();page.bring_to_front();page.goto(url,wait_until='domcontentloaded');probe.close();acquire(page,'1.34.13');page.locator('#discover h2').wait_for();old['feather-fury']['availableVersion']='16.2';old['feather-fury']['updateAvailable']=True
+   old['huyen-anh']['availableVersion']='0.265.13';old['huyen-anh']['updateAvailable']=True
    old['garden-through-time']['availableVersion']='1.0.1';old['garden-through-time']['updateAvailable']=True
    old['traffic-loop']={'ready':False,'installedVersion':None,'availableVersion':'1.0.1','updateAvailable':False,'needsRepair':False,'bytes':0,'activeBytes':0,'backupBytes':0}
    assert rpc(page,'DETAILS')['value']==old;assert page.evaluate("async()=> (await caches.keys()).filter(k=>k.includes(':game:')).sort()")==names
@@ -99,7 +99,7 @@ with tempfile.TemporaryDirectory() as tmp:
    assert not rpc(page,'UPDATE','huyen-anh')['ok']
    assert page.evaluate('(k)=>localStorage.getItem(k)',ha_key)==old_ha_save
    ctx.set_offline(False);assert rpc(page,'UPDATE','huyen-anh')['ok']
-   ha_updated=rpc(page,'DETAILS')['value'];assert ha_updated['huyen-anh']['installedVersion']=='0.265.12' and ha_updated['huyen-anh']['backupBytes']>0
+   ha_updated=rpc(page,'DETAILS')['value'];assert ha_updated['huyen-anh']['installedVersion']=='0.265.13' and ha_updated['huyen-anh']['backupBytes']>0
    assert all(ha_updated[g]==updated[g] for g in updated if g!='huyen-anh')
    ctx.set_offline(True);page.set_viewport_size({'width':926,'height':428});page.goto(ha_url)
    page.wait_for_function("window.HuyenAnhGame?.version==='265'")

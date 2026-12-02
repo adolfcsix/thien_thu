@@ -3,6 +3,7 @@ from pathlib import Path
 from wardrobe_controls import install as install_wardrobe_controls
 from combat_polish import install as install_combat_polish
 from reference_forms import install as install_reference_forms
+from install_reference_art import install as install_reference_art
 
 
 def install(source: str) -> str:
@@ -86,7 +87,7 @@ function rect(c,x,y,w,h,k){c.fillStyle=k;c.fillRect(Math.round(x),Math.round(y),
     swap("for(const move of FormSkill271.preview(id))list.append(el('li',move.name));",
          "if(id===41)list.append(el('li',FormTechniques.zenoNote));\n  for(const move of FormSkill271.preview(id))list.append(el('li',move.name+(move.source?' · '+move.source:'')));")
     swap("+f.cool+'s hồi'+(f.hits>1?' · '+f.hits+' đòn':'');if(b.title", "+f.cool+'s hồi'+(f.hits>1?' · '+f.hits+' đòn':'')+(f.source?' · '+f.source:'');if(b.title")
-    return install_reference_forms(install_combat_polish(install_wardrobe_controls(source)))
+    return install_reference_art(install_reference_forms(install_combat_polish(install_wardrobe_controls(source))))
 
 
 if __name__ == "__main__":

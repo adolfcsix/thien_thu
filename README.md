@@ -236,3 +236,7 @@ Fixes collision handling for untargeted melee and ranged skills, aligns attack d
 ### SHADOW BLADE 0.265.12
 
 Nine roster forms now use the reference-based character atlases in their standard outfit, with distinct silhouettes for Frieza's early stages. Skill effects use the same sprite size and pivot as the rendered pose.
+
+### SHADOW BLADE 0.265.13
+
+Adds offline anime and manga reference-based chibi artwork for 32 bosses and dedicated 16-frame sheets for GT Super Saiyan 4 Vegeta, Orange Piccolo and third-form Frieza. Giant Orange Piccolo uses the same anatomy at its existing larger combat scale. Broly, Frieza and Cooler keep their previous early-phase visuals until their matching forms appear. [Art reference sources](updates/huyen-anh-264/reference-art/SOURCES.md)
