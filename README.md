@@ -15,6 +15,10 @@ Nền tảng trò chơi web cài đặt được (PWA). Không cần tài khoả
 | BLOCK NOVA | Xếp khối, giải đố |
 | FEATHER FURY — Sky Islands 10.1 | Kéo ná, vật lý 2D (F1.7) |
 
+## XI LEARN
+
+Bản học thử v0.151.1 nằm trong mục **Khám phá** của sảnh. Mở XI LEARN khi có mạng để tải dữ liệu học ngoại tuyến. Tiến độ lưu trên thiết bị.
+
 ## Cài đặt và chơi
 
 Dùng kết nối Internet trong lần mở đầu tiên. Mỗi thiết bị và hồ sơ trình duyệt lưu tiến trình riêng; chưa có đồng bộ đám mây.
