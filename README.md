@@ -224,3 +224,7 @@ Adds two Piccolo fusions, two original Android 18 operating modes, and five Frie
 ### SHADOW BLADE 0.265.9
 
 The optional thumbstick replaces separate movement arrows. Touch-to-move remains the default. Four original chibi disguises use the existing wardrobe preview, unlock and save flow.
+
+### SHADOW BLADE 0.265.10
+
+Pull the thumbstick upward to jump and hold the direction to take flight. Steer sideways while airborne. Release or pull down to fall. The wardrobe adds three original chibi designs based on ninja, elf and swordsman archetypes.

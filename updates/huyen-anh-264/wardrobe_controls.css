@@ -3,13 +3,7 @@ body[data-control62=buttons] .play37.field83 .move62:not([hidden]) {
   display: flex !important; flex-direction: column; align-items: center; justify-content: end;
   gap: 7px; height: auto !important; pointer-events: none;
 }
-body[data-control62=buttons] .play37.field83 .move62 #jump30 {
-  background: #252e33f2 !important; border: 1px solid #afc5c3 !important;
-  border-radius: 50% !important; width: 48px !important; height: 48px !important;
-  min-width: 48px !important; min-height: 48px !important; padding: 0 !important;
-  pointer-events: auto; color: #fff9de !important; box-shadow: 0 2px 6px #1118;
-}
-body[data-control62=buttons] .play37.field83 .move62 #jump30 small { font-size: 8px; }
+body[data-control62=buttons]:has(.play37.field83) .play37.field83:not(.fieldMenuOpen83) .move62 #jump30 { display: none !important; }
 #thumbstick276 {
   position: relative; display: grid; place-items: center; touch-action: none;
   width: clamp(68px, 17dvh, 90px); aspect-ratio: 1; border-radius: 50%; pointer-events: auto;
