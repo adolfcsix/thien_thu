@@ -1,4 +1,4 @@
-"""F1.34.14: integrate the accepted standalone Shadow Blade build."""
+"""F1.34.15: integrate the accepted standalone Shadow Blade build."""
 from pathlib import Path
 from form_techniques import install
 import gzip,hashlib,json,re,shutil,subprocess,sys,tempfile,zipfile
@@ -32,10 +32,10 @@ target.write_text(s,encoding='utf-8')
 with tempfile.TemporaryDirectory() as tmp:
     for i,code in enumerate(re.findall(r'<script[^>]*>(.*?)</script>',s,re.S)):
         p=Path(tmp)/f'script-{i}.js';p.write_text(code,encoding='utf-8');subprocess.run(['node','--check',str(p)],check=True)
-p=root/'integration/games.json';d=json.loads(p.read_text(encoding='utf-8'));assert d['hubVersion']=='1.32.0';d['hubVersion']='1.34.14'
+p=root/'integration/games.json';d=json.loads(p.read_text(encoding='utf-8'));assert d['hubVersion']=='1.32.0';d['hubVersion']='1.34.15'
 g=next(x for x in d['games'] if x['id']=='huyen-anh')
 assert g['version']=='0.82.3' and g['title']=='SHADOW BLADE' and g['save']['keys']==[ns+k for k in oldkeys]
-g.update(version='0.265.14',subtitle='Saiyan SS3 và SS4',description='53 hình thái cho 6 chủng tộc, có tạo hình SS3 và SS4 riêng cho Vegeta, Gogeta và Vegito. Dung hợp Nail/Kami, hai chế độ lõi của Số 18, các dạng Frieza thời Namek, Golden và Black. Có chiêu riêng cho từng hình thái và hợp thể, Quả Cầu Khinh Khí mới hoạt ảnh và Đại Viên có tạo hình mới. Cập nhật tạo hình chibi cho Boss và hình thái dựa trên mẫu nguyên tác. Chơi offline.')
+g.update(version='0.265.15',subtitle='Ghi nhớ hình thái',description='53 hình thái cho 6 chủng tộc, có tạo hình SS3 và SS4 riêng cho Vegeta, Gogeta và Vegito. Dung hợp Nail/Kami, hai chế độ lõi của Số 18, các dạng Frieza thời Namek, Golden và Black. Có chiêu riêng cho từng hình thái và hợp thể, Quả Cầu Khinh Khí mới hoạt ảnh và Đại Viên có tạo hình mới. Cập nhật tạo hình chibi cho Boss và hình thái dựa trên mẫu nguyên tác. Chơi offline.')
 g['save']['keys'] += [ns+k for k in extra]
 write_json(p,d)
 # The only save-contract migration is additive: retain all previous keys, namespace and entry.
@@ -93,8 +93,8 @@ with zipfile.ZipFile(kit,'w',zipfile.ZIP_DEFLATED) as z:
     z.writestr('README.txt',readme)
 assert all(sha(p)==v for p,v in protected.items())
 # Update only affected expectations in the already-frozen release tests.
-p=root/'tests/foundation.test.js';p.write_text(once(p.read_text(encoding='utf-8'),"assert.equal(g.version,'0.82.3')","assert.equal(g.version,'0.265.14')"),encoding='utf-8')
-p=root/'tests/browser.py';t=p.read_text(encoding='utf-8').replace('F1.32','F1.34').replace('1.32.0','1.34.14').replace('0.82.3','0.265.14')
+p=root/'tests/foundation.test.js';p.write_text(once(p.read_text(encoding='utf-8'),"assert.equal(g.version,'0.82.3')","assert.equal(g.version,'0.265.15')"),encoding='utf-8')
+p=root/'tests/browser.py';t=p.read_text(encoding='utf-8').replace('F1.32','F1.34').replace('1.32.0','1.34.15').replace('0.82.3','0.265.15')
 t=once(t,"assert page.evaluate('atlasMaps.length')==111","assert page.evaluate('atlasMaps.length')==418\n   assert page.evaluate('HuyenAnhGame.version')=='265'")
 t=once(t,"page.locator('#mode29').click()","page.locator('#launchStart83').click()")
 t=once(t,"for gid in ('feather-fury','ky-vien','garden-through-time','huyen-anh','traffic-loop'):", "for gid in ids:")
@@ -127,13 +127,13 @@ replacement="""   assert page.evaluate('(k)=>localStorage.getItem(k)',normal_key
    before_ha=rpc(page,'DETAILS')['value']"""
 q=once(q,needle,replacement)
 t=t[:a]+q+t[b:];p.write_text(t,encoding='utf-8')
-p=root/'tools/verify-source.py';p.write_text(p.read_text(encoding='utf-8').replace('1.32.0','1.34.14').replace('0.82.3','0.265.14'),encoding='utf-8')
-p=root/'README.md';p.write_text(p.read_text(encoding='utf-8').replace('F1.32','F1.34')+'\nSHADOW BLADE 0.265.14 preserves Xi saves and includes 53 forms across six races, Golden and Black Frieza, new combat techniques and updated home mentors.\n',encoding='utf-8')
+p=root/'tools/verify-source.py';p.write_text(p.read_text(encoding='utf-8').replace('1.32.0','1.34.15').replace('0.82.3','0.265.15'),encoding='utf-8')
+p=root/'README.md';p.write_text(p.read_text(encoding='utf-8').replace('F1.32','F1.34')+'\nSHADOW BLADE 0.265.15 preserves Xi saves and includes 53 forms across six races, Golden and Black Frieza, new combat techniques and updated home mentors.\n',encoding='utf-8')
 # Freeze the verified catalog as the new baseline, then verify all source bytes.
 baseline=json.loads(subprocess.check_output(['node','--input-type=module','-e',"import('./site/catalog.js').then(({released})=>console.log(JSON.stringify(released.map(({id,version,entry,save,integrity})=>({id,version,entry,save,integrity})),null,2)))"],cwd=root,text=True))
 write_json(root/'integration/release-baseline.json',baseline)
 subprocess.run(['npm','test'],cwd=root,check=True)
-lock={'format':'xi-source-lock-v1','hubVersion':'1.34.14','games':{x['id']:x['version'] for x in baseline},'files':{p.relative_to(root).as_posix():sha(p) for p in sorted(root.rglob('*')) if p.is_file() and p.name!='source-lock.json'}}
+lock={'format':'xi-source-lock-v1','hubVersion':'1.34.15','games':{x['id']:x['version'] for x in baseline},'files':{p.relative_to(root).as_posix():sha(p) for p in sorted(root.rglob('*')) if p.is_file() and p.name!='source-lock.json'}}
 write_json(root/'source-lock.json',lock)
 subprocess.run([sys.executable,'tools/verify-source.py','.'],cwd=root,check=True)
 with zipfile.ZipFile(root.parent/'release.zip','w',compression=zipfile.ZIP_DEFLATED,compresslevel=6) as z:
@@ -141,4 +141,4 @@ with zipfile.ZipFile(root.parent/'release.zip','w',compression=zipfile.ZIP_DEFLA
         if p.is_file():
             info=zipfile.ZipInfo(p.relative_to(root).as_posix(),date_time=(2020,1,1,0,0,0));info.compress_type=zipfile.ZIP_DEFLATED;info.external_attr=0o100644<<16
             z.writestr(info,p.read_bytes(),compress_type=zipfile.ZIP_DEFLATED,compresslevel=6)
-print('PASS F1.34 exact SHADOW BLADE 0.265.14, additive scoped saves, menu return, regenerated offline kit, seven protected game modules')
+print('PASS F1.34 exact SHADOW BLADE 0.265.15, additive scoped saves, menu return, regenerated offline kit, seven protected game modules')

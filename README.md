@@ -244,3 +244,7 @@ Adds offline anime and manga reference-based chibi artwork for 32 bosses and ded
 ### SHADOW BLADE 0.265.14
 
 Adds dedicated 16-frame chibi sheets for Vegeta, Gogeta and Vegito in SS3 and SS4, including fused techniques. Use **Chức năng → Hình thái** to select and activate a form in free exploration. Both fusion forms unlock at rank 2. Metamoran selects Gogeta and Saiyan Potara selects Vegito. The six portraits are also visible in the character gallery.
+
+### SHADOW BLADE 0.265.15
+
+Saves transformation choices independently for solo play, Metamoran, and Potara. A valid active form can resume with its saved session. Expired or invalid forms are discarded during checkpoint validation. Reopening the character menu quickly preserves the active panel.
