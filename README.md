@@ -248,3 +248,7 @@ Adds dedicated 16-frame chibi sheets for Vegeta, Gogeta and Vegito in SS3 and SS
 ### SHADOW BLADE 0.265.15
 
 Saves transformation choices independently for solo play, Metamoran, and Potara. A valid active form can resume with its saved session. Expired or invalid forms are discarded during checkpoint validation. Reopening the character menu quickly preserves the active panel.
+
+### SHADOW BLADE 0.265.16
+
+Adds reference-based chibi artwork for 32 more bosses and 16-frame artwork for Blue Evolution, DAIMA SS4, and Frieza's first, second, Golden, and Black forms. The atlas now has reference-based chibi versions for 64 of its 124 boss names.

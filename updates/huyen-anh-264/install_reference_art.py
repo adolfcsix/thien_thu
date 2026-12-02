@@ -22,11 +22,29 @@ BOSS_SHEETS = {
         'Bojack', 'Turles', 'Pikkon', 'Lord Slug',
         'Omega Shenron', ['Toppo', [0, 1]], 'Kefla', ['Gas', [0, 1]],
     ],
+    'bosses-android-and-gt.webp': [
+        'Android 13', 'Fusion Android 13', 'Android 14', 'Android 15',
+        'Hatchiyack', ['Hirudegan', 2], 'Super Android 17', 'Merus',
+    ],
+    'bosses-gods.webp': [
+        'Belmod', 'Iwan', 'Heles', 'Quitela',
+        'Sidra', 'Liquiir', 'Rumsshi', 'Grand Priest',
+    ],
+    'bosses-daima-and-super.webp': [
+        'Tamagami I', 'Tamagami II', 'Tamagami III', 'Gomah mắt thứ ba',
+        ['Frost', 2], 'Magetta', 'Ribrianne', 'Cus',
+    ],
+    'bosses-shadow-dragons.webp': [
+        'Jiren toàn lực', 'Kaio', 'Rồng Tứ Tinh', 'Rồng Tam Tinh',
+        'Bergamo', 'Anilaza', 'Super Hearts', 'Cumber',
+    ],
 }
 FORMS = {
     6: 'vegeta-ss4-gt.webp',
+    11: 'vegeta-blue-evolution.webp', 13: 'ss4-daima.webp',
     17: 'orange-piccolo.webp', 18: 'orange-piccolo.webp',
-    50: 'frieza-third-form.webp',
+    42: 'frieza-golden.webp', 43: 'frieza-black.webp',
+    48: 'frieza-first-form.webp', 49: 'frieza-second-form.webp', 50: 'frieza-third-form.webp',
 }
 
 
@@ -66,6 +84,8 @@ let f=Math.floor(Math.max(0,t)*10)%8,modern=""")
     swap('  const src=merged||atlas[r];',
          '''  const reference=!merged&&ReferenceForms.hasSeparateAtlas(f)?dedicated:null;
   const src=merged||reference||atlas[r];''')
+    swap('   else if(r===3&&(f===42||f===43))paintFrieza',
+         '   else if(!reference&&r===3&&(f===42||f===43))paintFrieza')
     swap('   if(tintHair)paintHair', '   if(!reference&&tintHair)paintHair')
     swap('   const rosterForm=RosterForms.profiles[f]?.race===r;',
          '   const rosterForm=!reference&&RosterForms.profiles[f]?.race===r;')
