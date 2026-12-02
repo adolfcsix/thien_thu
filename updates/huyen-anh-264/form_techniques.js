@@ -56,12 +56,13 @@ const FormTechniques = (() => {
   function personal(form) {
     if (form === 41) return zeno;
     const entry = signatures[form];
-    if (!entry) return [];
+    const extras = RosterForms.moves(form);
+    if (!entry) return extras;
     const [base, name, source, damage] = entry;
     const stats = {damage, cost:32, cool:6};
     if (base === 'bomb') Object.assign(stats, {radius:150, hpCost:[2,11].includes(form)?.20:0});
     if ([19,31,33,42].includes(form)) stats.hits = 3;
-    return [{id:'signature'+form, base, name, source, stats}];
+    return [{id:'signature'+form, base, name, source, stats},...extras];
   }
 
   const pairTechniques = {

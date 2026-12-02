@@ -216,3 +216,7 @@ The Xi F1.34.6 release candidate adds Golden and Black Frieza, new form and fusi
 ### SHADOW BLADE 0.265.7
 
 Adds 45 signature abilities across 44 forms, including two game-specific Zeno release levels. Potara and Metamoran gain a separate signature while the base moves remain available. The update preserves the existing save namespace and offline update flow.
+
+### SHADOW BLADE 0.265.8
+
+Adds two Piccolo fusions, two original Android 18 operating modes, and five Frieza forms inspired by the Namek arc. Adds 29 state techniques and preserves the existing hub entry, save namespace and offline update path.

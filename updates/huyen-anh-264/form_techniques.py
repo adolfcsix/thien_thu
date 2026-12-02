@@ -8,7 +8,56 @@ def install(source: str) -> str:
         assert source.count(before) == 1, before[:150]
         source = source.replace(before, after)
 
-    swap("<title>SHADOW BLADE · Tuyệt kỹ hình thái</title>", "<title>SHADOW BLADE 0.265.7 · Tuyệt kỹ thức tỉnh</title>")
+    swap("<title>SHADOW BLADE · Tuyệt kỹ hình thái</title>", "<title>SHADOW BLADE 0.265.8 · Tuyệt kỹ Piccolo, Số 18 và Frieza</title>")
+    roster = Path(__file__).with_name("roster_forms.js").read_text(encoding="utf-8")
+    swap("const ArsenalSprite=(()=>{", roster + "\nconst ArsenalSprite=(()=>{")
+    swap(");\nfunction rect(c,x,y,w,h,k){c.fillStyle=k;c.fillRect(Math.round(x),Math.round(y),w,h)}", """);
+forms.push(...Object.values(RosterForms.profiles).map(form=>({
+ n:form.name,hair:form.race===4?'#e6c878':form.garment,hi:form.colors[1],eye:form.race===3?'#e74966':'#a3d9d7',
+ pal:form.race===3?'violet':form.race===4?'cyan':'green',race:form.race
+})));
+function rect(c,x,y,w,h,k){c.fillStyle=k;c.fillRect(Math.round(x),Math.round(y),w,h)}""")
+    swap(" const duration=(i,l)=>data[i]?", """ for(const [id,form] of Object.entries(RosterForms.profiles)){
+  const {name,race,level,route,attack,speed,guard,source}=form;
+  data[id]={name,race,level,route,attack,speed,guard,base:race===4?34:29,step:4,desc:source};
+ }
+ const duration=(i,l)=>data[i]?""")
+    swap("active?(formFactors[index]||1.18):1", "active?(RosterForms.profiles[index]?.attack??formFactors[index]??1.18):1")
+    swap("const formCost=(index,max)=>Math.max", "const formCost=(index,max)=>RosterForms.profiles[index]?Math.max(20,Math.ceil(max*RosterForms.profiles[index].cost)):Math.max")
+    swap("if(!p)return [];\n  const [family,overrides]=p;", "if(!p)return FormTechniques.personal(id);\n  const [family,overrides]=p;")
+    swap("id>=32?' · Dị bản SHADOW BLADE':''", "RosterForms.profiles[id]?' · '+RosterForms.profiles[id].source:id>=32?' · Dị bản SHADOW BLADE':''")
+    swap("return !!atlas[r]&&wear===0&&!(r===1&&f===0);", "return !!atlas[r]&&wear===0&&!(r===1&&f===0)&&!RosterForms.profiles[f];")
+    swap("const imported=method||AttachedAvatars.supports(race,form,wear29)?null:",
+         "const imported=method||RosterForms.profiles[form]||AttachedAvatars.supports(race,form,wear29)?null:")
+    swap("const [skin0,hair0,coat0,trim0,accent0,cut0]=base[r]", "const variant=RosterForms.profiles[f];\n  const [skin0,hair0,coat0,trim0,accent0,cut0]=base[r]")
+    swap("let skin=ape?", "let skin=variant?.skin??(ape?")
+    swap("?'#56516a':skin0;", "?'#56516a':skin0);")
+    swap("method==='potara'?'#36477d':coat0", "method==='potara'?'#36477d':variant?.garment??coat0")
+    swap("accent=a?.d||accent0;", "accent=a?.d||variant?.colors[1]||accent0;")
+    swap("c.save();c.lineJoin='round';c.lineCap='round';transform(c,q.body);\n  fabric",
+         """c.save();c.lineJoin='round';c.lineCap='round';
+  const variant=RosterForms.profiles[f];
+  if(variant)c.scale(...variant.shape);
+  transform(c,q.body);
+  fabric""")
+    swap("  head(c,q,p,r,f,method,t);\n  c.restore();", """  head(c,q,p,r,f,method,t);
+  if(variant?.crest&&!wear){
+   const crests={
+    short:'M-14 -68 L-23 -78 -19 -62Z M11 -69 L20 -80 18 -65Z',
+    tall:'M-14 -67 Q-26 -76 -27 -88 L-18 -81 -11 -70Z M12 -69 Q22 -79 22 -89 L15 -82 8 -72Z',
+    long:'M-14 -68 Q-24 -69 -26 -75 Q-20 -82 -1 -79 L13 -73 13 -69 2 -74 -12 -72Z'
+   };
+   shape(c,crests[variant.crest],ramp(c,[-22,-87],[19,-62],p.hair,40,-38),ink,1.15);
+  }
+  c.restore();""")
+    swap("['#252137','#8f67c9','#f4dbff','dark',1.21,1.20,1.15,5,2]\n ];",
+         """['#252137','#8f67c9','#f4dbff','dark',1.21,1.20,1.15,5,2],
+ ...Object.values(RosterForms.profiles).map(f=>[...f.colors,f.race===4?'god':f.race===3?'primal':'flow',...f.shape,1,1,2])
+ ];""")
+    swap("Power73.healHP(playerMax29)*(Forms89.active(h,16)?1.25:1)", "Power73.healHP(playerMax29)*(f.healScale??1)*(Forms89.active(h,16)?1.25:1)")
+    swap("else if(kind==='shield')w.shield=h.time+3;", "else if(kind==='shield')w.shield=Math.max(w.shield,h.time+(f.guardSeconds??3));")
+    swap("f.id==='makanko'&&Classic85.level(f.i)>=5?'pierce97':kind,loot",
+         "(f.pierce||f.id==='makanko'&&Classic85.level(f.i)>=5)?'pierce97':kind,loot")
     techniques = Path(__file__).with_suffix(".js").read_text(encoding="utf-8")
     swap("const FormSkill271=(()=>{", techniques + "\nconst FormSkill271=(()=>{")
     swap("return rows.map(([id,name])=>({id,name}));",
