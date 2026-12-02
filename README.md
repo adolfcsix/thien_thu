@@ -248,3 +248,7 @@ Adds dedicated 16-frame chibi sheets for Vegeta, Gogeta and Vegito in SS3 and SS
 ### SHADOW BLADE 0.265.15
 
 Saves transformation choices independently for solo play, Metamoran, and Potara. A valid active form can resume with its saved session. Expired or invalid forms are discarded during checkpoint validation. Reopening the character menu quickly preserves the active panel.
+
+### XIVORA World 0.146 — Public Playtest (Xi 1.35)
+
+The release candidate adds XIVORA World as the ninth game, with the original selected cover artwork, one billion starting stars for new local profiles, and existing save migration. The player build opens directly into the game. The public site is updated only after the existing validation, Chromium and WebKit release acceptance, and GitHub Pages deployment jobs succeed. Existing game data and entries are preserved. Check the deployment status in [GitHub Actions](https://github.com/adolfcsix/thien_thu/actions/workflows/pages.yml).
