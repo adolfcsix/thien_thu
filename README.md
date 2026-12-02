@@ -228,3 +228,7 @@ The optional thumbstick replaces separate movement arrows. Touch-to-move remains
 ### SHADOW BLADE 0.265.10
 
 Pull the thumbstick upward to jump and hold the direction to take flight. Steer sideways while airborne. Release or pull down to fall. The wardrobe adds three original chibi designs based on ninja, elf and swordsman archetypes.
+
+### SHADOW BLADE 0.265.11
+
+Fixes collision handling for untargeted melee and ranged skills, aligns attack direction and emission point, and adds a separate Spirit Bomb animation and an articulated Great Ape character.
