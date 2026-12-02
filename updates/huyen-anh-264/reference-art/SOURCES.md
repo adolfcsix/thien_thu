@@ -29,3 +29,17 @@ Each sheet is a new 16-cel chibi adaptation of the image provided in this conver
 | Gogeta SS4 | IMG_6167.webp | gogeta-ss4.webp |
 | Vegito SS3 | IMG_6169.jpeg | vegito-ss3.webp |
 | Vegito SS4 | IMG_6166.webp | vegito-ss4.webp |
+
+## 0.265.16 artwork
+
+| Sheets | Reference |
+| --- | --- |
+| bosses-android-and-gt | [Android 13](https://en.dragon-ball-official.com/news/01_1000.html), [Fusion Android 13](https://en.dragon-ball-official.com/news/01_1001.html), [Android 14 and 15 character artwork](https://en.dragon-ball-official.com/news/01_1036.html), Dragon Ball Z films and Dragon Ball GT Super 17 arc, Dragon Ball Super Galactic Patrol Prisoner arc |
+| bosses-gods | [Iwan and the Gods of Destruction exhibition](https://en.dragon-ball-official.com/news/01_3578.html), [Heles](https://en.dragon-ball-official.com/news/01_3290.html), Dragon Ball Super Universe Survival arc |
+| bosses-daima-and-super | [DAIMA finale and Third Eye Gomah](https://en.dragon-ball-official.com/news/01_3238.html), [Tamagami One](https://www.zerochan.net/4361461), [Tamagami Two](https://www.zerochan.net/4367083), [Tamagami Three](https://www.zerochan.net/4350297), Dragon Ball Super's Tournament of Power |
+| frieza-first-form, frieza-second-form | [First Form Frieza](https://en.dragon-ball-official.com/news/01_576.html), [Second Form Frieza](https://en.dragon-ball-official.com/news/01_1819.html) |
+| frieza-golden, frieza-black | [Golden Frieza](https://en.dragon-ball-official.com/news/01_4215.html), [Black Frieza](https://en.dragon-ball-official.com/news/01_1574.html) |
+| vegeta-blue-evolution, ss4-daima | Dragon Ball Super Tournament of Power, [Super Saiyan 4 Goku · DAIMA](https://en.dragon-ball-official.com/news/01_3980.html) |
+| bosses-shadow-dragons | Dragon Ball Z Other World, Dragon Ball GT Shadow Dragon arc, Dragon Ball Super Tournament of Power, Super Dragon Ball Heroes promotional anime |
+
+The new form sheets each contain 16 distinct cels. Hirudegan and Frost use the new model in their final phase.

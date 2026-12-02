@@ -81,5 +81,5 @@ const fresh29=()=>({v:35,formChoices277:{},''')
          "  syncFormPicker(expedition30);")
     swap("dialog.addEventListener('close',()=>{restore();button.setAttribute('aria-expanded','false');",
          "dialog.addEventListener('close',()=>{if(dialog.open)return;restore();button.setAttribute('aria-expanded','false');")
-    swap('0.265.14 · Saiyan SS3 và SS4', '0.265.15 · Ghi nhớ hình thái')
+    swap('0.265.14 · Saiyan SS3 và SS4', '0.265.16 · Boss và hình thái chuyển thể')
     return source

@@ -256,3 +256,7 @@ Saves transformation choices independently for solo play, Metamoran, and Potara.
 ### XIVORA World 0.146 — Public Playtest (Xi 1.35)
 
 The release candidate adds XIVORA World as the ninth game, with the original selected cover artwork, one billion starting stars for new local profiles, and existing save migration. The player build opens directly into the game. The public site is updated only after the existing validation, Chromium and WebKit release acceptance, and GitHub Pages deployment jobs succeed. Existing game data and entries are preserved. Check the deployment status in [GitHub Actions](https://github.com/adolfcsix/thien_thu/actions/workflows/pages.yml).
+
+### SHADOW BLADE 0.265.16
+
+Adds reference-based chibi artwork for 32 more bosses and 16-frame artwork for Blue Evolution, DAIMA SS4, and Frieza's first, second, Golden, and Black forms. The atlas now has reference-based chibi versions for 64 of its 124 boss names.
