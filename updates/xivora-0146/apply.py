@@ -42,6 +42,8 @@ t=t.replace('([gid,cover])=>','([gid,cover,dims])=>').replace('el.naturalWidth==
 t=t.replace('eight released titles','nine released titles').replace('eight versioned offline cover artworks','nine versioned offline cover artworks').replace('eight public manuals','nine public manuals').replace('eight-game discovery','nine-game discovery')
 anchor='   # Exercise real import UI and verify rejected data cannot replace saved values.'
 smoke='''   # XIVORA: first launch, save, offline reload, return and no duplicate grant.
+   hub_viewport=page.viewport_size
+   page.set_viewport_size({'width':844,'height':390})
    ctx.set_offline(True)
    page.goto(url+'games/xivora-world/index.html',wait_until='domcontentloaded')
    page.wait_for_function('typeof st!=="undefined" && st.coins===1000000000')
@@ -51,6 +53,7 @@ smoke='''   # XIVORA: first launch, save, offline reload, return and no duplicat
    assert page.evaluate('st.coins')==999999880
    page.evaluate('menu("settings")');page.locator('#xi-return').click();page.locator('#discover h2').wait_for()
    ctx.set_offline(False)
+   page.set_viewport_size(hub_viewport)
    print('PASS XIVORA one-time balance, offline reload and return',flush=True)
 '''
 t=once(t,anchor,smoke+anchor);p.write_text(t)
