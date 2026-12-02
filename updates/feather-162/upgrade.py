@@ -24,7 +24,7 @@ with tempfile.TemporaryDirectory() as tmp:
    b=getattr(pw,args.engine).launch();ctx=b.new_context(viewport={'width':390,'height':844},is_mobile=True,has_touch=True,reduced_motion='reduce');ctx.set_default_timeout(90000)
    def acquire(page,version):
     import time
-    expected={'version':version,'scope':url,'shell':'xi:'+url+':shell:'+version+(':'+ 'learn-1511' if version=='1.35.1' else '')};deadline=time.monotonic()+120;next_nav=time.monotonic()+5
+    expected={'version':version,'scope':url,'shell':'xi:'+url+':shell:'+version+(':'+ 'learn-0161' if version=='1.35.1' else '')};deadline=time.monotonic()+120;next_nav=time.monotonic()+5
     while time.monotonic()<deadline:
      result=page.evaluate('''()=>{const w=navigator.serviceWorker.controller;if(!w)return null;return new Promise(resolve=>{const c=new MessageChannel(),t=setTimeout(()=>{c.port1.close();resolve(null)},5000);c.port1.onmessage=e=>{clearTimeout(t);c.port1.close();resolve(e.data?.ok?e.data.value:null)};w.postMessage({type:'VERSION'},[c.port2])})}''')
      if result==expected:return
@@ -47,7 +47,7 @@ with tempfile.TemporaryDirectory() as tmp:
    names=page.evaluate("async()=> (await caches.keys()).filter(k=>k.includes(':game:')).sort()")
    shutil.rmtree(target);shutil.copytree(args.site,target);page.evaluate('async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update()}');wait_for_worker(page,'async()=>!!(await navigator.serviceWorker.getRegistration()).waiting',timeout=90000)
    probe=ctx.new_page();probe.goto(f'http://127.0.0.1:{server.server_port}/probe.html');assert probe.evaluate('navigator.serviceWorker.controller===null');page.close()
-   wait_for_worker(probe,"""async url=>{const r=await navigator.serviceWorker.getRegistration(url),k=await caches.keys();return r?.active?.state==='activated'&&!r.waiting&&!r.installing&&k.includes('xi:'+url+':shell:1.35.1:learn-1511')&&!k.includes('xi:'+url+':shell:1.25.0')}""",arg=url,timeout=90000)
+   wait_for_worker(probe,"""async url=>{const r=await navigator.serviceWorker.getRegistration(url),k=await caches.keys();return r?.active?.state==='activated'&&!r.waiting&&!r.installing&&k.includes('xi:'+url+':shell:1.35.1:learn-0161')&&!k.includes('xi:'+url+':shell:1.25.0')}""",arg=url,timeout=90000)
    page=ctx.new_page();page.bring_to_front();page.goto(url,wait_until='domcontentloaded');probe.close();acquire(page,'1.35.1');page.locator('#discover h2').wait_for();old['feather-fury']['availableVersion']='16.2';old['feather-fury']['updateAvailable']=True
    old['huyen-anh']['availableVersion']='0.265.16';old['huyen-anh']['updateAvailable']=True
    old['garden-through-time']['availableVersion']='1.0.1';old['garden-through-time']['updateAvailable']=True

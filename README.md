@@ -20,7 +20,7 @@ https://adolfcsix.github.io/thien_thu/learn/xi-learn/
 
 ## XI LEARN
 
-Bản học thử v0.151.1 nằm trong mục **Khám phá** của sảnh. Mở XI LEARN khi có mạng để tải dữ liệu học ngoại tuyến. Tiến độ lưu trên thiết bị.
+Mở **Khám phá → Tất cả trò chơi → Học tập** để học với XI LEARN v0.161. Mở XI LEARN khi có mạng để tải dữ liệu học ngoại tuyến. Tiến độ lưu trên thiết bị.
 
 ## Cài đặt và chơi
 
