@@ -24,10 +24,12 @@ try:
         assert page.evaluate("""()=>{let r=extra48,n=0;while(r.mode==='quiz'){if(n>20)throw Error('loop');let q=r.qs[r.queue[0]],k=actualKind48(r,q);if(k==='listen'||k==='speak'){skipMedia48(k);continue}update48(expected48(q,k));check48();if(!r.ok)throw Error('answer');next48();n++}return n}""")==9
         assert page.evaluate("record48('en').completed[offset151.en*2]===true && !!validateBackup47(JSON.parse(localStorage.getItem('xi-learn-v1')))")
         page.reload(wait_until='domcontentloaded')
+        page.wait_for_function("typeof record48==='function' && typeof offset151!=='undefined'",timeout=60000)
         assert page.evaluate("record48('en').completed[offset151.en*2]===true")
         ctx.set_offline(True)
         page.goto(url+'learn/xi-learn/')
         page.get_by_text('Bắt đầu học',exact=True).click()
+        page.wait_for_function("typeof record48==='function' && typeof offset151!=='undefined'",timeout=60000)
         assert page.evaluate("record48('en').completed[offset151.en*2]===true")
         for width in [320,390]:
             page.set_viewport_size({'width':width,'height':844})
