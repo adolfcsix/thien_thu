@@ -10,15 +10,16 @@ const trialLevels41=[
  {name:'Thử thách liên hoàn',gaps:[[245,335],[615,725]],collapse:[{x:385,w:75,trigger:355}],spikes:[{x:770,w:45,trigger:730,period:1.85,on:1.1}],checkpoint:520,exit:930},
  {name:'Thợ săn ký ức',gaps:[[275,365],[620,720]],moving:[{x:440,range:44,w:32,trigger:390,period:2.4}],exit:930},
  {name:'Không có đường tắt',gaps:[[275,375],[640,745]],spikes:[{x:470,w:38,trigger:410}],key:550,exit:930,doorRoute:[930,135,930]},
- {name:'Đường hầm không có lối tắt',width:4400,gaps:[[290,390],[815,930],[1340,1455],[2050,2165],[2690,2805],[3450,3570],[3990,4095]],checkpoints:[1560,2900],falling:[{x:650,trigger:510},{x:1190,trigger:1030},{x:1790,trigger:1640},{x:2440,trigger:2280},{x:3200,trigger:3040},{x:3830,trigger:3660}],pursuit:{start:1850,end:2900,speed:178},reactive:[{x:1060,w:40,trigger:1000},{x:3740,w:38,trigger:3680}],exit:4325,long:true}
+ {name:'Đường hầm không có lối tắt',width:4400,gaps:[[290,390],[815,930],[1340,1455],[2050,2165],[2690,2805],[3450,3570],[3990,4095]],checkpoints:[1560,2900],falling:[{x:650,trigger:510},{x:1190,trigger:1030},{x:1790,trigger:1640},{x:2440,trigger:2280},{x:3200,trigger:3040},{x:3830,trigger:3660}],pursuit:{start:1850,end:2900,speed:178},reactive:[{x:1060,w:40,trigger:1000},{x:3740,w:38,trigger:3680}],exit:4325,long:true},
+ {name:'Phản xạ phản bội',width:5600,gaps:[[285,395],[900,1025],[1570,1695],[2260,2380],[3000,3120],[3860,3980],[4630,4750],[5240,5360]],checkpoints:[1860,3680],landing:[{start:210,end:290,min:395,max:550},{start:820,end:910,min:1025,max:1195},{start:1490,end:1580,min:1695,max:1830},{start:2180,end:2270,min:2380,max:2550},{start:2920,end:3010,min:3120,max:3280},{start:3780,end:3870,min:3980,max:4120},{start:4550,end:4640,min:4750,max:4910},{start:5160,end:5250,min:5360,max:5490}],counter:[{start:1250,end:1480,x:1360},{start:3350,end:3610,x:3475}],pursuit:{start:2600,end:3680,speed:170},exit:5525,long:true}
 ];
-const trial41={active:false,level:0,unlocked:0,deaths:0,totalDeaths:0,clock:0,elapsed:0,checkpoint:0,best:{},keyFound:false,doorStep:0,reverseOn:false,frameCount:0,lastDraw:0,variant:0,fallTimers:{},reactiveTimers:{},chaseX:null,jumps:0,camX:0,x:85,y:310,vx:0,vy:0,ground:false,coyote:0,jumpBuffer:0,dir:'E',walk:0,trapClock:[],collapsed:[],doorMoved:false,finished:false,acc:0,last:0,raf:0,keys:{},touch:new Map()};
+const trial41={active:false,level:0,unlocked:0,deaths:0,totalDeaths:0,clock:0,elapsed:0,checkpoint:0,best:{},keyFound:false,doorStep:0,reverseOn:false,frameCount:0,lastDraw:0,variant:0,fallTimers:{},reactiveTimers:{},landingTimers:{},counterTimers:{},lastMove:0,chaseX:null,jumps:0,camX:0,x:85,y:310,vx:0,vy:0,ground:false,coyote:0,jumpBuffer:0,dir:'E',walk:0,trapClock:[],collapsed:[],doorMoved:false,finished:false,acc:0,last:0,raf:0,keys:{},touch:new Map()};
 const trialW41=1000,trialH41=400,floor41=310;
 let trialLayer41,trialCanvas41,trialCtx41,trialStatus41,trialTitle41;
 try{const z=JSON.parse(localStorage.getItem('paradox-trials41')||'{}');trial41.unlocked=Math.min(trialLevels41.length,Math.max(0,Number(z.unlocked)||0));trial41.totalDeaths=Math.max(0,Number(z.deaths)||0);if(z.best&&typeof z.best==='object')trial41.best=z.best}catch{}
 function saveTrial41(){try{localStorage.setItem('paradox-trials41',JSON.stringify({unlocked:trial41.unlocked,deaths:trial41.totalDeaths,best:trial41.best}))}catch{}}
 function resetTrial41(i=trial41.level,keepCheckpoint=false){
- const t=trial41;t.level=Math.max(0,Math.min(trialLevels41.length-1,i));if(!keepCheckpoint){t.checkpoint=0;t.elapsed=0;t.deaths=0}t.x=t.checkpoint||85;t.y=floor41;t.vx=0;t.vy=0;t.ground=true;t.coyote=.09;t.jumpBuffer=0;t.clock=0;t.dir='E';t.walk=0;t.trapClock=[];t.collapsed=[];t.doorMoved=false;t.doorStep=0;t.keyFound=false;t.variant=trialLevels41[t.level].long?t.deaths%3:0;t.fallTimers={};t.reactiveTimers={};t.chaseX=null;t.jumps=0;t.camX=Math.max(0,t.x-280);t.reverseOn=false;t.finished=false;t.acc=0;t.last=0;t.lastDraw=0;t.keys={};t.touch.clear();trialLayer41.querySelector('[data-trial=next]').hidden=true;trialTitle41.textContent=String(t.level+1).padStart(2,'0')+' · '+trialLevels41[t.level].name;syncTrial41();
+ const t=trial41;t.level=Math.max(0,Math.min(trialLevels41.length-1,i));if(!keepCheckpoint){t.checkpoint=0;t.elapsed=0;t.deaths=0}t.x=t.checkpoint||85;t.y=floor41;t.vx=0;t.vy=0;t.ground=true;t.coyote=.09;t.jumpBuffer=0;t.clock=0;t.dir='E';t.walk=0;t.trapClock=[];t.collapsed=[];t.doorMoved=false;t.doorStep=0;t.keyFound=false;t.variant=trialLevels41[t.level].long?t.deaths%3:0;t.fallTimers={};t.reactiveTimers={};t.landingTimers={};t.counterTimers={};t.lastMove=0;t.chaseX=null;t.jumps=0;t.camX=Math.max(0,t.x-280);t.reverseOn=false;t.finished=false;t.acc=0;t.last=0;t.lastDraw=0;t.keys={};t.touch.clear();trialLayer41.querySelector('[data-trial=next]').hidden=true;trialTitle41.textContent=String(t.level+1).padStart(2,'0')+' · '+trialLevels41[t.level].name;syncTrial41();
 }
 function syncTrial41(){trialStatus41.textContent='Thất bại '+trial41.deaths+' · Hoàn thành '+trial41.unlocked+'/'+trialLevels41.length+(trial41.checkpoint?' · Đã lưu điểm hồi sinh':'')}
 function dieTrial41(){trial41.deaths++;trial41.totalDeaths++;saveTrial41();resetTrial41(trial41.level,true)}
@@ -32,12 +33,15 @@ function worldWidth41(l){return l.width||trialW41}
 function fallX41(a,t){return a.x+[-28,0,28][t.variant]}
 function fallAge41(a,t,i){return t.fallTimers[i]===undefined?-1:t.clock-t.fallTimers[i]}
 function reactiveOn41(a,t,i){const at=t.reactiveTimers[i];return at!==undefined&&t.clock-at>.20&&t.clock-at<.95}
+function landingState41(a,t,i){const z=t.landingTimers[i];if(!z)return null;const age=t.clock-z.at;return age>1.12?null:{x:z.x,age,live:age>=.64&&age<1.12}}
+function counterState41(a,t,i){const z=t.counterTimers[i];if(!z)return null;const age=t.clock-z.at;return age>1.05?null:{x:z.x,age,live:age>.27&&age<1.05}}
 function tickTrial41(dt=1/60){
  const t=trial41;if(t.finished)return;const l=trialLevels41[t.level];t.clock+=dt;t.elapsed+=dt;
  let d=Number(!!t.keys.right)-Number(!!t.keys.left);if(l.reverse){if(!t.reverseOn&&t.x>=l.reverse[0]&&t.x<l.reverse[1])t.reverseOn=true;if(t.reverseOn&&t.x>l.reverse[1]+14)t.reverseOn=false;if(t.reverseOn)d=-d;}
+ if(d&&t.lastMove&&d!==t.lastMove){for(const [i,a] of (l.counter||[]).entries())if(t.x>=a.start&&t.x<=a.end&&!t.counterTimers[i])t.counterTimers[i]={at:t.clock,x:Math.max(a.start+18,Math.min(a.end-18,t.x+d*54))}}if(d)t.lastMove=d;
  t.vx=d*245;if(d){t.dir=d>0?'E':'W';t.walk+=Math.abs(t.vx)*dt}
  if(t.ground)t.coyote=.09;else t.coyote=Math.max(0,t.coyote-dt);
- if(t.jumpBuffer>0&&t.coyote>0){t.vy=-580;t.ground=false;t.coyote=0;t.jumpBuffer=0;t.jumps++;for(const [i,a] of (l.reactive||[]).entries())if(t.x>a.trigger-150&&t.x<a.x+60&&t.reactiveTimers[i]===undefined)t.reactiveTimers[i]=t.clock}
+ if(t.jumpBuffer>0&&t.coyote>0){t.vy=-580;t.ground=false;t.coyote=0;t.jumpBuffer=0;t.jumps++;for(const [i,a] of (l.reactive||[]).entries())if(t.x>a.trigger-150&&t.x<a.x+60&&t.reactiveTimers[i]===undefined)t.reactiveTimers[i]=t.clock;for(const [i,a] of (l.landing||[]).entries())if(t.x>=a.start&&t.x<=a.end&&!t.landingTimers[i])t.landingTimers[i]={at:t.clock,x:Math.max(a.min,Math.min(a.max,t.x+(d||1)*190+(t.variant-1)*25))}}
  t.jumpBuffer=Math.max(0,t.jumpBuffer-dt);
  let nx=Math.max(20,Math.min(worldWidth41(l)-20,t.x+t.vx*dt)),ny=t.y+t.vy*dt;t.vy+=1480*dt;
  if(t.vy>=0&&t.y<=floor41&&ny>=floor41&&solidTrial41(nx,l)){ny=floor41;t.vy=0;t.ground=true}else t.ground=false;
@@ -51,6 +55,8 @@ function tickTrial41(dt=1/60){
   const age=fallAge41(a,t,i),x=fallX41(a,t);if(age>.72&&age<1.36&&Math.abs(t.x-x)<30&&t.y>floor41-110&&t.y<floor41+12){dieTrial41();return}
  }
  for(const [i,a] of (l.reactive||[]).entries())if(reactiveOn41(a,t,i)&&t.x>a.x-10&&t.x<a.x+a.w+10&&t.y>floor41-26&&t.y<floor41+10){dieTrial41();return}
+ for(const [i,a] of (l.landing||[]).entries()){const z=landingState41(a,t,i);if(z?.live&&Math.abs(t.x-z.x)<23&&t.y>floor41-24&&t.y<floor41+10){dieTrial41();return}}
+ for(const [i,a] of (l.counter||[]).entries()){const z=counterState41(a,t,i);if(z?.live&&Math.abs(t.x-z.x)<20&&t.y>floor41-36&&t.y<floor41+10){dieTrial41();return}}
  if(l.pursuit){const a=l.pursuit;if(t.x>a.start&&t.x<a.end&&t.chaseX===null)t.chaseX=t.x-230;if(t.chaseX!==null){t.chaseX+=a.speed*dt;if(t.x>=a.end)t.chaseX=null;else if(t.x<t.chaseX+18){dieTrial41();return}}}
  if(t.y>trialH41+80){dieTrial41();return}
  for(const point of l.checkpoints||[l.checkpoint])if(point&&t.ground&&Math.abs(t.x-point)<18&&point>t.checkpoint){t.checkpoint=point;syncTrial41()}
@@ -76,6 +82,8 @@ function drawTrial41(){
  for(const a of l.ceiling||[]){if(t.x>a.trigger){g.fillStyle='#8e594d';g.fillRect(a.x,floor41-145,a.w,73);g.fillStyle='#e2a18b';g.fillRect(a.x,floor41-77,a.w,5)}}
  for(const [i,a] of (l.falling||[]).entries()){const age=fallAge41(a,t,i),x=fallX41(a,t);if(age<0||age>=1.36)continue;g.fillStyle=age<.72?'#e5b86d':'#be7760';if(age<.72){g.fillRect(x-28,floor41-3,56,3);g.fillRect(x-3,90,6,22);const by=90+Math.max(0,(age-.38)/.34)*128;g.fillStyle='#bb9476';g.fillRect(x-22,by,44,38)}else{g.fillRect(x-22,floor41-92,44,92);g.fillStyle='#ddae86';g.fillRect(x-18,floor41-92,36,5)}}
  for(const [i,a] of (l.reactive||[]).entries()){if(t.reactiveTimers[i]!==undefined&&t.clock-t.reactiveTimers[i]<.95){g.fillStyle=reactiveOn41(a,t,i)?'#db8871':'#e5b86d';g.fillRect(a.x,floor41-(reactiveOn41(a,t,i)?24:4),a.w,reactiveOn41(a,t,i)?24:4)}}
+ for(const [i,a] of (l.landing||[]).entries()){const z=landingState41(a,t,i);if(z){g.fillStyle=z.live?'#c97862':'#d8b27c';g.fillRect(z.x-18,floor41-(z.live?25:3),36,z.live?25:3)}}
+ for(const [i,a] of (l.counter||[]).entries()){const z=counterState41(a,t,i);if(z){g.fillStyle=z.live?'#b77b68':'#c4a678';g.fillRect(z.x-14,floor41-(z.live?34:3),28,z.live?34:3)}}
  if(t.chaseX!==null){g.fillStyle='#7e4846';g.fillRect(t.chaseX-12,0,18,floor41);g.fillStyle='#e1a184';g.fillRect(t.chaseX+6,0,4,floor41)}
  for(const point of l.checkpoints||[l.checkpoint])if(point){g.fillStyle=t.checkpoint>=point?'#9be1a1':'#8f9b92';g.fillRect(point-2,floor41-45,4,45);g.fillRect(point,floor41-45,20,14)}if(l.key&&!t.keyFound){g.fillStyle='#e7c67e';g.fillRect(l.key-7,floor41-20,14,10);g.fillRect(l.key+3,floor41-16,16,4)}
  const exit=exitTrial41(l,t);g.fillStyle='#6f9d83';g.fillRect(exit-15,floor41-52,30,52);g.strokeStyle='#c9c39b';g.strokeRect(exit-15,floor41-52,30,52);
