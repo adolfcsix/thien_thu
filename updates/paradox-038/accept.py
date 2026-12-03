@@ -44,6 +44,35 @@ try:
         card.click()
         page.wait_for_function("typeof TOTAL!=='undefined' && TOTAL===28 && typeof pages!=='undefined' && pages.every(i=>i.complete&&i.naturalWidth)",timeout=90000)
         page.wait_for_function("navigator.serviceWorker.controller && navigator.serviceWorker.controller.scriptURL.endsWith('/preview/paradox/sw.js')",timeout=120000)
+        # First-launch roster, grouped settings and fixed close control.
+        page.get_by_role('button',name='Bắt đầu với Tút',exact=True).click()
+        assert page.evaluate("localStorage.getItem('paradox-character40')")=='tut'
+        page.locator('#menu').click()
+        assert page.locator('.settings-group40').count()==5
+        assert not page.get_by_text('Early Access · V0.34',exact=True).is_visible()
+        assert not page.get_by_text('Bật mưa',exact=True).is_visible()
+        page.get_by_role('button',name='Hướng dẫn cơ chế',exact=True).click()
+        assert page.get_by_text('Dư ảnh & Quay ngược',exact=True).is_visible()
+        page.get_by_role('button',name='Quay lại cài đặt',exact=True).click()
+        page.locator('.graphics40 [data-mode=ultra]').click()
+        assert page.evaluate("perfMode==='ultra' && localStorage.getItem('paradox-perf11')==='ultra'")
+        page.locator('.graphics40 [data-mode=30]').click()
+        page.get_by_role('button',name='Đổi nhân vật · Tút',exact=True).click()
+        saved=page.evaluate("localStorage.getItem('paradox-chapter10')")
+        page.get_by_role('button',name='Chọn Tút',exact=True).click()
+        assert page.evaluate("localStorage.getItem('paradox-chapter10')")==saved
+        page.locator('#close').click()
+        page.locator('#journal').click()
+        page.get_by_text('Chưa mở · 27',exact=True).click()
+        page.locator('.panel-body').evaluate("(el)=>el.scrollTop=el.scrollHeight")
+        assert page.locator('#close').is_visible()
+        assert page.locator('#close').evaluate("(el)=>{const r=el.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight}")
+        page.locator('#close').click()
+        assert page.locator('#modal').is_hidden()
+        # Extra sectors cannot be bypassed by reaching the goal alone.
+        state=page.evaluate("""()=>{let outcome={};for(const index of [5,6]){beginRoom(index);let before=!canFinish40();if(index===5){echoes=[{...active().plates[0]}];seqPos=active().sequence.length}else syncUntil=tick+360;p={x:850,y:380};tickExtra40();let armed=extra40.armed;for(const i of extraLayouts40[index].order){const n=extraLayouts40[index].nodes[i];p={x:n.x,y:n.y};tickExtra40();p={x:810,y:380};tickExtra40()}outcome[index]=before&&armed&&canFinish40();echoes=[]}beginRoom(0);return outcome}""")
+        assert all(state.values()),state
+        print('PASS fixed modal header, grouped menu, roster, graphics selection and extended stages')
         # Drive simulation ticks with the same controls and collision code as gameplay.
         state=page.evaluate("""()=>{close();beginRoom(0);let result={};for(const [key,side] of [['ArrowRight','E'],['ArrowLeft','W']]){p={x:220,y:380};keys={[key]:true};let frames=new Set(),x=p.x;for(let i=0;i<24;i++){simulate();frames.add(anim.frame)}result[side]={frames:frames.size,dx:p.x-x};clearInput()}return result}""")
         assert state['E']['frames']>=3 and state['E']['dx']>40,state
