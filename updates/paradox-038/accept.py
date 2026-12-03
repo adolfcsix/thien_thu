@@ -42,15 +42,24 @@ try:
         page.wait_for_function("navigator.serviceWorker.controller && navigator.serviceWorker.controller.scriptURL.endsWith('/sw.js')",timeout=120000)
         page.set_viewport_size({'width':926,'height':428})
         card.click()
-        page.wait_for_function("typeof TOTAL!=='undefined' && TOTAL===27 && typeof pages!=='undefined' && pages.every(i=>i.complete&&i.naturalWidth)",timeout=90000)
+        page.wait_for_function("typeof TOTAL!=='undefined' && TOTAL===28 && typeof pages!=='undefined' && pages.every(i=>i.complete&&i.naturalWidth)",timeout=90000)
         page.wait_for_function("navigator.serviceWorker.controller && navigator.serviceWorker.controller.scriptURL.endsWith('/preview/paradox/sw.js')",timeout=120000)
+        # Drive simulation ticks with the same controls and collision code as gameplay.
+        state=page.evaluate("""()=>{close();beginRoom(0);let result={};for(const [key,side] of [['ArrowRight','E'],['ArrowLeft','W']]){p={x:220,y:380};keys={[key]:true};let frames=new Set(),x=p.x;for(let i=0;i<24;i++){simulate();frames.add(anim.frame)}result[side]={frames:frames.size,dx:p.x-x};clearInput()}return result}""")
+        assert state['E']['frames']>=3 and state['E']['dx']>40,state
+        assert state['W']['frames']>=3 and state['W']['dx']<-40,state
+        # Exercise the production hazard rules, including a false plate and checkpoint retry.
+        state=page.evaluate("""()=>{beginRoom(27);function visit(x,y){p={x,y};tickDevil39();p={x:x+35,y};tickDevil39()}visit(220,235);let wrong=devil39.deaths===1&&devil39.checkpoint===0;visit(220,520);visit(220,235);visit(145,535);let first=devil39Gate(active().gates[0]);p={x:380,y:380};tickDevil39();let checkpoint=devil39.checkpoint===1;devil39.grace=0;devil39.clock=0;p={x:420,y:350};tickDevil39();let retry=devil39.deaths===2&&devil39.checkpoint===1&&p.x===380;devil39.grace=100;visit(410,245);visit(485,520);p={x:600,y:380};tickDevil39();visit(620,245);let fake=devil39.deaths===3&&devil39.checkpoint===2;devil39.grace=100;visit(680,520);visit(625,420);p={x:820,y:380};tickDevil39();devil39.grace=100;visit(850,490);visit(850,230);visit(910,530);let complete=devil39Opened();return {wrong,first,checkpoint,retry,fake,complete}}""")
+        assert all(state.values()),state
+        print('PASS v0.39 lateral frame cadence and four-sector trap progression')
+        begin=page.evaluate("()=>{beginRoom(0);backVillage();return true}")
         # Test persistence through the actual browser storage, not a mock.
         page.evaluate("()=>{progress=26;saveProgress()}")
         assert page.evaluate("JSON.parse(localStorage.getItem('paradox-chapter10')).progress") == 26
         page.wait_for_function("typeof idleAssets29!=='undefined' && Object.values(idleAssets29).every(a=>a.ready)",timeout=90000)
         ctx.set_offline(True)
         page.reload(wait_until='domcontentloaded')
-        page.wait_for_function("typeof TOTAL!=='undefined' && TOTAL===27 && progress===26 && pages.every(i=>i.complete&&i.naturalWidth)",timeout=90000)
+        page.wait_for_function("typeof TOTAL!=='undefined' && TOTAL===28 && progress===26 && pages.every(i=>i.complete&&i.naturalWidth)",timeout=90000)
         # A real offline launch must expose the return action on the integrated path.
         if page.locator('#close').is_visible():page.locator('#close').click()
         page.locator('#menu').click()
