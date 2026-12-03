@@ -13,7 +13,7 @@ const trialLevels41=[
  {name:'Đường hầm không có lối tắt',width:4400,gaps:[[290,390],[815,930],[1340,1455],[2050,2165],[2690,2805],[3450,3570],[3990,4095]],checkpoints:[1560,2900],falling:[{x:650,trigger:510},{x:1190,trigger:1030},{x:1790,trigger:1640},{x:2440,trigger:2280},{x:3200,trigger:3040},{x:3830,trigger:3660}],pursuit:{start:1850,end:2900,speed:178},reactive:[{x:1060,w:40,trigger:1000},{x:3740,w:38,trigger:3680}],exit:4325,long:true},
  {name:'Phản xạ phản bội',width:5600,gaps:[[285,395],[900,1025],[1570,1695],[2260,2380],[3000,3120],[3860,3980],[4630,4750],[5240,5360]],checkpoints:[1860,3680],landing:[{start:210,end:290,min:395,max:550},{start:820,end:910,min:1025,max:1195},{start:1490,end:1580,min:1695,max:1830},{start:2180,end:2270,min:2380,max:2550},{start:2920,end:3010,min:3120,max:3280},{start:3780,end:3870,min:3980,max:4120},{start:4550,end:4640,min:4750,max:4910},{start:5160,end:5250,min:5360,max:5490}],counter:[{start:1250,end:1480,x:1360},{start:3350,end:3610,x:3475}],pursuit:{start:2600,end:3680,speed:170},exit:5525,long:true}
 ];
-const trial41={active:false,level:0,unlocked:0,deaths:0,totalDeaths:0,clock:0,elapsed:0,checkpoint:0,best:{},keyFound:false,doorStep:0,reverseOn:false,frameCount:0,lastDraw:0,variant:0,fallTimers:{},reactiveTimers:{},landingTimers:{},counterTimers:{},lastMove:0,chaseX:null,jumps:0,camX:0,x:85,y:310,vx:0,vy:0,ground:false,coyote:0,jumpBuffer:0,dir:'E',walk:0,trapClock:[],collapsed:[],doorMoved:false,finished:false,acc:0,last:0,raf:0,keys:{},touch:new Map()};
+const trial41={active:false,level:0,unlocked:0,deaths:0,totalDeaths:0,clock:0,elapsed:0,checkpoint:0,best:{},keyFound:false,doorStep:0,reverseOn:false,frameCount:0,lastDraw:0,drawCost:0,variant:0,fallTimers:{},reactiveTimers:{},landingTimers:{},counterTimers:{},lastMove:0,chaseX:null,jumps:0,camX:0,x:85,y:310,vx:0,vy:0,ground:false,coyote:0,jumpBuffer:0,dir:'E',walk:0,trapClock:[],collapsed:[],doorMoved:false,finished:false,acc:0,last:0,raf:0,keys:{},touch:new Map()};
 const trialW41=1000,trialH41=400,floor41=310;
 let trialLayer41,trialCanvas41,trialCtx41,trialStatus41,trialTitle41;
 try{const z=JSON.parse(localStorage.getItem('paradox-trials41')||'{}');trial41.unlocked=Math.min(trialLevels41.length,Math.max(0,Number(z.unlocked)||0));trial41.totalDeaths=Math.max(0,Number(z.deaths)||0);if(z.best&&typeof z.best==='object')trial41.best=z.best}catch{}
@@ -69,28 +69,45 @@ function tickTrial41(dt=1/60){
   else winTrial41();
  }
 }
+// Decorative layers are generated once per biome, not once per frame.
+let trialArt41=null;
+function makeArt41(level){
+ const biome=level>=10?2:level>=5?1:0;
+ if(trialArt41?.biome===biome)return trialArt41;
+ const p=[['#15282d','#233a3b','#40564e','#a59b76'],['#202b37','#34434b','#485b60','#a99a7d'],['#211f2e','#383344','#4b4b55','#b79b73']][biome];
+ const canvas=(w,h)=>{const a=document.createElement('canvas');a.width=w;a.height=h;return a};
+ const bg=canvas(768,400),b=bg.getContext('2d');
+ const grad=b.createLinearGradient(0,0,0,400);grad.addColorStop(0,p[0]);grad.addColorStop(.62,p[1]);grad.addColorStop(1,'#101b21');b.fillStyle=grad;b.fillRect(0,0,768,400);
+ for(let i=0;i<6;i++){const x=i*128;b.fillStyle='#121e2755';b.fillRect(x+9,0,14,310);b.fillRect(x+105,0,14,310);b.beginPath();b.moveTo(x+23,255);b.lineTo(x+23,104);b.quadraticCurveTo(x+64,20,x+105,104);b.lineTo(x+105,255);b.closePath();b.fill();b.strokeStyle='#9ca5a31b';b.lineWidth=2;b.stroke();b.fillStyle='#d2b78818';b.fillRect(x+59,109,10,58)}
+ const mid=canvas(512,400),m=mid.getContext('2d');for(let i=0;i<4;i++){const x=i*128;m.fillStyle=p[1];m.fillRect(x,40,18,270);m.fillStyle='#0d19264d';m.fillRect(x+13,40,5,270);m.fillStyle='#c6b99a22';m.fillRect(x+1,40,3,270);m.strokeStyle='#9eae9c24';for(let y=85;y<310;y+=36){m.beginPath();m.moveTo(x,y);m.lineTo(x+18,y);m.stroke()}m.fillStyle='#88785d';m.fillRect(x-3,44,24,7);m.fillStyle='#161f27';m.fillRect(x-3,52,24,4)}
+ const tile=canvas(160,90),q=tile.getContext('2d');q.fillStyle=p[2];q.fillRect(0,0,160,90);for(let r=0;r<3;r++)for(let j=-1;j<5;j++){const x=j*40+(r%2)*20,y=r*30+5;q.fillStyle=['#ffffff08','#10171e24','#e9d6a80c'][((j+r+9)%3)];q.fillRect(x+1,y+1,38,28);q.strokeStyle='#111d2866';q.strokeRect(x,y,40,30);q.fillStyle='#d9d2a41c';q.fillRect(x+2,y+2,36,2)}
+ q.fillStyle='#17282d';q.fillRect(0,0,160,6);q.fillStyle=p[3];q.fillRect(0,0,160,3);q.fillStyle='#e0cda638';q.fillRect(0,3,160,1);
+ return trialArt41={biome,bg,mid,tile};
+}
+function tiledTrial41(g,im,offset){const x=-((offset%im.width)+im.width)%im.width;for(let p=x;p<trialW41;p+=im.width)g.drawImage(im,p,0)}
+function stoneTrial41(g,art,a,b,cam){const left=Math.max(a,cam-1),right=Math.min(b,cam+trialW41+1);if(right<=left)return;g.save();g.beginPath();g.rect(left,floor41,right-left,trialH41-floor41);g.clip();for(let x=Math.floor(left/160)*160;x<right;x+=160)g.drawImage(art.tile,x,floor41);g.restore();if(a>=cam&&a<=cam+trialW41){g.fillStyle='#19272e';g.fillRect(a,floor41+4,3,90)}if(b>=cam&&b<=cam+trialW41){g.fillStyle='#19272e';g.fillRect(b-3,floor41+4,3,90)}}
+function spikeArt41(g,x,w,h=24){g.fillStyle='#302a31';g.fillRect(x,floor41-3,w,3);for(let i=0;i<w;i+=12){const b=Math.min(w-i,12);g.beginPath();g.moveTo(x+i,floor41);g.lineTo(x+i+b*.5,floor41-h);g.lineTo(x+i+b,floor41);g.closePath();g.fillStyle='#b77565';g.fill();g.beginPath();g.moveTo(x+i+b*.5,floor41-h);g.lineTo(x+i+b*.5,floor41-2);g.lineTo(x+i+b,floor41);g.closePath();g.fillStyle='#764a49';g.fill();g.strokeStyle='#e0b39b';g.lineWidth=.8;g.beginPath();g.moveTo(x+i+1,floor41-2);g.lineTo(x+i+b*.5,floor41-h+1);g.stroke()}}
+function doorArt41(g,x,locked){const y=floor41-63;g.fillStyle='#1c252d';g.fillRect(x-24,y+14,48,49);g.beginPath();g.arc(x,y+16,24,Math.PI,0);g.fill();g.strokeStyle='#b69d75';g.lineWidth=3;g.stroke();g.strokeRect(x-22,y+16,44,47);g.fillStyle=locked?'#68515a':'#527e72';g.fillRect(x-16,y+21,32,41);g.fillStyle='#1d3439';g.fillRect(x-13,y+24,26,36);g.fillStyle=locked?'#e4b17e':'#9dd0a0';g.fillRect(x+8,y+42,4,4);g.fillStyle='#8f8167';g.fillRect(x-26,floor41-4,52,4)}
 function drawTrial41(){
  const t=trial41,l=trialLevels41[t.level],g=trialCtx41;if(!g)return;
  g.setTransform(trialCanvas41.width/trialW41,0,0,trialCanvas41.height/trialH41,0,0);
- g.fillStyle='#15292e';g.fillRect(0,0,trialW41,trialH41);
- const ww=worldWidth41(l);t.camX=Math.max(0,Math.min(ww-trialW41,t.x-300));g.save();g.translate(-t.camX,0);
- g.fillStyle='#243c3c';for(let i=Math.max(0,Math.floor(t.camX/113));i<Math.ceil((t.camX+trialW41)/113)+1;i++){g.fillRect(i*113,80+(i%3)*24,3,230)}
+ const ww=worldWidth41(l);t.camX=Math.max(0,Math.min(ww-trialW41,t.x-300));const art=makeArt41(t.level);tiledTrial41(g,art.bg,t.camX*.18);tiledTrial41(g,art.mid,t.camX*.52);g.save();g.translate(-t.camX,0);
  g.fillStyle='#b19b72';let start=0;const gaps=[...l.gaps,...(l.collapse||[]).filter((a,i)=>t.collapsed[i]).map(a=>[a.x,a.x+a.w])].sort((a,b)=>a[0]-b[0]);
- for(const [a,b] of [...gaps,[ww,ww]]){if(a>start){g.fillStyle='#3e514b';g.fillRect(start,floor41,a-start,trialH41-floor41);g.fillStyle='#ab9872';g.fillRect(start,floor41,a-start,5)}start=Math.max(start,b)}
- for(const a of l.spikes||[]){if(spikeActive41(a,t)){g.fillStyle='#dc9277';for(let x=a.x;x<a.x+a.w;x+=12){g.beginPath();g.moveTo(x,floor41);g.lineTo(x+6,floor41-24);g.lineTo(x+12,floor41);g.fill()}}}
+ for(const [a,b] of [...gaps,[ww,ww]]){if(a>start)stoneTrial41(g,art,start,a,t.camX);start=Math.max(start,b)}
+ for(const a of l.spikes||[]){if(spikeActive41(a,t)&&a.x+a.w>=t.camX&&a.x<=t.camX+trialW41)spikeArt41(g,a.x,a.w)}
  for(const a of l.moving||[]){if(t.x>a.trigger){const x=movingX41(a,t);g.fillStyle='#c77f69';for(let i=0;i<a.w;i+=8){g.beginPath();g.moveTo(x+i,floor41);g.lineTo(x+i+4,floor41-24);g.lineTo(x+i+8,floor41);g.fill()}}}
  for(const a of l.ceiling||[]){if(t.x>a.trigger){g.fillStyle='#8e594d';g.fillRect(a.x,floor41-145,a.w,73);g.fillStyle='#e2a18b';g.fillRect(a.x,floor41-77,a.w,5)}}
  for(const [i,a] of (l.falling||[]).entries()){const age=fallAge41(a,t,i),x=fallX41(a,t);if(age<0||age>=1.36)continue;g.fillStyle=age<.72?'#e5b86d':'#be7760';if(age<.72){g.fillRect(x-28,floor41-3,56,3);g.fillRect(x-3,90,6,22);const by=90+Math.max(0,(age-.38)/.34)*128;g.fillStyle='#bb9476';g.fillRect(x-22,by,44,38)}else{g.fillRect(x-22,floor41-92,44,92);g.fillStyle='#ddae86';g.fillRect(x-18,floor41-92,36,5)}}
  for(const [i,a] of (l.reactive||[]).entries()){if(t.reactiveTimers[i]!==undefined&&t.clock-t.reactiveTimers[i]<.95){g.fillStyle=reactiveOn41(a,t,i)?'#db8871':'#e5b86d';g.fillRect(a.x,floor41-(reactiveOn41(a,t,i)?24:4),a.w,reactiveOn41(a,t,i)?24:4)}}
- for(const [i,a] of (l.landing||[]).entries()){const z=landingState41(a,t,i);if(z){g.fillStyle=z.live?'#c97862':'#d8b27c';g.fillRect(z.x-18,floor41-(z.live?25:3),36,z.live?25:3)}}
+ for(const [i,a] of (l.landing||[]).entries()){const z=landingState41(a,t,i);if(z&&z.x>=t.camX-36&&z.x<=t.camX+trialW41+36){if(z.live)spikeArt41(g,z.x-18,36,25);else{g.fillStyle='#d8b27c';g.fillRect(z.x-18,floor41-3,36,3)}}}
  for(const [i,a] of (l.counter||[]).entries()){const z=counterState41(a,t,i);if(z){g.fillStyle=z.live?'#b77b68':'#c4a678';g.fillRect(z.x-14,floor41-(z.live?34:3),28,z.live?34:3)}}
  if(t.chaseX!==null){g.fillStyle='#7e4846';g.fillRect(t.chaseX-12,0,18,floor41);g.fillStyle='#e1a184';g.fillRect(t.chaseX+6,0,4,floor41)}
  for(const point of l.checkpoints||[l.checkpoint])if(point){g.fillStyle=t.checkpoint>=point?'#9be1a1':'#8f9b92';g.fillRect(point-2,floor41-45,4,45);g.fillRect(point,floor41-45,20,14)}if(l.key&&!t.keyFound){g.fillStyle='#e7c67e';g.fillRect(l.key-7,floor41-20,14,10);g.fillRect(l.key+3,floor41-16,16,4)}
- const exit=exitTrial41(l,t);g.fillStyle='#6f9d83';g.fillRect(exit-15,floor41-52,30,52);g.strokeStyle='#c9c39b';g.strokeRect(exit-15,floor41-52,30,52);
- if(pages.every(im=>im.complete&&im.naturalWidth)){const a=M.animations[(t.ground?(Math.abs(t.vx)>0?'run':'idle'):'jump')+'_'+t.dir];const pose=t.ground?Math.floor(t.walk/18)%a.frames.length:t.vy< -130?0:t.vy<120?Math.min(1,a.frames.length-1):Math.min(3,a.frames.length-1);const frame=a.frames[pose];anim.drawFrame(g,frame,t.x,t.y,.30)}
+ const exit=exitTrial41(l,t);if(exit>=t.camX-32&&exit<=t.camX+trialW41+32)doorArt41(g,exit,!!l.key&&!t.keyFound);
+ if(pages.every(im=>im.complete&&im.naturalWidth)){const a=M.animations[(t.ground?(Math.abs(t.vx)>0?'run':'idle'):'jump')+'_'+t.dir];const pose=t.ground?(Math.abs(t.vx)>0?Math.floor(t.walk/18):Math.floor(t.clock*2))%a.frames.length:t.vy< -130?0:t.vy<120?Math.min(1,a.frames.length-1):Math.min(3,a.frames.length-1);const frame=a.frames[pose];anim.drawFrame(g,frame,t.x,t.y,.30)}
  g.restore();if(l.long){g.fillStyle='#d7be8e';g.fillRect(24,25,Math.max(0,Math.min(1,t.x/l.exit))*952,4)}
 }
-function frameTrial41(now){const t=trial41;t.raf=0;if(!t.active||document.hidden){t.last=0;return}const delta=t.last?Math.min(.08,(now-t.last)/1000):0;t.last=now;t.acc+=delta;let n=0;while(t.acc>=1/60&&n<4){t.acc-=1/60;tickTrial41();n++}if(n===4)t.acc=0;const rate=quality===30?30:60;if(!t.lastDraw||now-t.lastDraw>=1000/rate-2){drawTrial41();t.lastDraw=now;t.frameCount++}if(t.finished){drawTrial41();t.last=0;t.acc=0;return}t.raf=requestAnimationFrame(frameTrial41)}
+function frameTrial41(now){const t=trial41;t.raf=0;if(!t.active||document.hidden){t.last=0;return}const delta=t.last?Math.min(.08,(now-t.last)/1000):0;t.last=now;t.acc+=delta;let n=0;while(t.acc>=1/60&&n<4){t.acc-=1/60;tickTrial41();n++}if(n===4)t.acc=0;const rate=quality===30||t.drawCost>9?30:60;if(!t.lastDraw||now-t.lastDraw>=1000/rate-2){const start=performance.now();drawTrial41();t.drawCost=t.drawCost*.94+(performance.now()-start)*.06;t.lastDraw=now;t.frameCount++}if(t.finished){drawTrial41();t.last=0;t.acc=0;return}t.raf=requestAnimationFrame(frameTrial41)}
 function leaveTrial41(){const t=trial41;t.active=false;if(t.raf)cancelAnimationFrame(t.raf);t.raf=0;t.touch.clear();t.keys={};trialLayer41.hidden=true;close();invalidate()}
 function enterTrial41(i=Math.min(trial41.unlocked,trialLevels41.length-1)){if(trial41.active)return;close();paused=true;clearInput();stopAmbient34();trial41.active=true;trial41.deaths=0;trialLayer41.hidden=false;trialLayer41.querySelector('[data-trial=next]').hidden=true;resetTrial41(i);trial41.raf=requestAnimationFrame(frameTrial41)}
 function installTrial41(){
