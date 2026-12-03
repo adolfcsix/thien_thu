@@ -95,6 +95,7 @@ jobs:
           python3 updates/huyen-anh-264/apply.py release
           python3 updates/xivora-0146/apply.py release updates/xivora-0146/original.html updates/xivora-0146/cover.jpg
           python3 updates/xi-learn/apply.py release
+          python3 updates/paradox-023/apply.py release
           sha256sum release.zip > release.sha256
       - uses: actions/upload-artifact@v4
         with:
@@ -235,6 +236,7 @@ jobs:
           python3 release/tools/verify-source.py release
           python -u release/tests/browser.py --engine ${{ matrix.engine }} --site release/site 2>&1 | tee -a browser-acceptance.log
           python -u updates/xi-learn/accept.py --engine ${{ matrix.engine }} --site release/site 2>&1 | tee -a browser-acceptance.log
+          python -u updates/paradox-023/accept.py --engine ${{ matrix.engine }} --site release/site 2>&1 | tee -a browser-acceptance.log
           sha256sum -c baseline-f125.sha256
           python -u updates/feather-162/upgrade.py --engine ${{ matrix.engine }} --site release/site --baseline baseline-f125.zip 2>&1 | tee -a browser-acceptance.log
       - uses: actions/upload-artifact@v4

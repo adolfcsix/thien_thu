@@ -1,0 +1,2048 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>PARADOX · Beyond the Puzzle V0.23</title><style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#111b22;color:#f3e6c9;font-family:system-ui,sans-serif;touch-action:none;user-select:none}canvas{width:100%;height:100%;display:block}button{font:inherit;color:inherit;background:#17272ddd;border:1px solid #c4b69455;border-radius:12px;min-height:44px;min-width:44px;touch-action:none;cursor:pointer}button:active{background:#3d5556}button:disabled{opacity:.4}#hud{position:absolute;inset:0;pointer-events:none;padding: max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));display:flex;flex-direction:column;justify-content:space-between}#hud button,#joy{pointer-events:auto}.top,.bottom{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.brand{display:flex;align-items:center;gap:10px;text-shadow:0 2px 5px #000}.mark{font:26px Georgia;color:#eacb88;border:1px solid #bba477;border-radius:50%;width:42px;height:42px;display:grid;place-items:center;background:#14252bda}.brand b{display:block;font: bold 22px Georgia;letter-spacing:.19em}.brand small,.tag{font-size:10px;color:#d6c7a5;letter-spacing:.13em}.right{display:flex;gap:6px}.right button{font-size:19px}.area{background:#112128e8;border:1px solid #9b967144;border-radius:8px;padding:7px 16px;text-align:center;min-width:175px;box-shadow:0 4px 16px #0003}.area b{font:16px Georgia}.area small{display:block;font-size:10px;color:#b8d0c8;margin-top:3px}.bottom{align-items:flex-end}.task{background:#112128ec;border:1px solid #ad9a644c;border-radius:10px;padding:8px 14px;max-width:360px;text-align:center;font-size:11px;box-shadow:0 4px 16px #0003}.task strong{font:16px Georgia;color:#edce93;display:block;margin:0 0 3px}.task span{color:#d0d8c8}.controls{display:flex;gap:8px;align-items:flex-end}.action{display:flex;flex-direction:column;justify-content:center;align-items:center;width:70px;height:70px;border-radius:50%;font-size:10px;background:#193b44e8;border-color:#7ec6c6a0}.action b{font:26px Georgia;color:#b2e5e4}.interact{width:62px;height:62px;background:#403a2ae8;border-color:#d5b87888}.interact b{color:#ebcf92}#joy{position:relative;width:108px;height:108px;border:1px solid #d2d4b34d;border-radius:50%;background:#18292c99;box-shadow:inset 0 0 20px #0004;touch-action:none}#joy:before{content:'✦';position:absolute;inset:0;display:grid;place-items:center;color:#ced5b940;font-size:80px}#knob{position:absolute;left:34px;top:34px;width:40px;height:40px;border-radius:50%;background:#a8b4a57b;border:1px solid #e2ddbb99;box-shadow:0 3px 8px #0004}.overlay{position:absolute;inset:0;background:#081218b8;display:grid;place-items:center;z-index:5;padding:12px}.panel{background:#17292e;border:1px solid #bba67b70;border-radius:16px;padding:20px;width:min(440px,94%);text-align:center;max-height:95vh;overflow:auto;box-shadow:0 14px 50px #0009}.panel h2{font:24px Georgia;color:#ead29e;margin:0 0 10px}.panel p{font-size:13px;line-height:1.5;color:#c2d0c7}.panel button{padding:8px 16px;margin:3px}.hidden{display:none!important}#mapcanvas{height:auto;width:100%;max-height:48vh;object-fit:contain;background:#142829;border-radius:8px}.meter{height:3px;background:#c5d8c52b;border-radius:4px;margin-top:6px;overflow:hidden}.meter i{display:block;background:#92d5cf;height:100%;width:0}#portrait{display:none}@media(orientation:portrait){#portrait{display:grid;position:absolute;inset:0;place-items:center;background:#14262b;z-index:10;text-align:center;padding:25px}}@media(max-height:430px){.brand b{font-size:18px}.brand small{display:none}.task{max-width:300px;padding:7px 10px;font-size:10px}.task strong{font-size:14px}#joy{width:96px;height:96px}#knob{left:28px;top:28px}.action{width:64px;height:64px}.interact{width:58px;height:58px}.area{min-width:140px}}
+.task{background:#10202be0;border-color:#b5a27a45}.brand b{letter-spacing:.15em}.action:disabled{opacity:.35}.area{background:#10202bd4}.right button{background:#10202bce}#joy{background:#101e2d72} #journal{font-size:15px!important}.task{max-width:385px}.task strong{font-size:15px}.task span{line-height:1.35;display:block}.panel p{white-space:pre-line}.panel{text-align:left}.panel h2{font-size:23px}.panel #close{display:block;margin:12px 0 0 auto;background:#385a58}.meter{height:4px}.right button{min-width:44px}.task .route{color:#e8cc90;font-size:10px;margin-top:4px}@media(max-width:700px){.brand b{font-size:14px}.mark{display:none}.area{min-width:100px}.right{gap:3px}.task{max-width:270px}.top{gap:4px}}.panel{max-height:90dvh;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain}.panel button{touch-action:manipulation}.panel #extra{display:flex;gap:8px;flex-wrap:wrap}.panel p{line-height:1.5}.task{max-width:390px}#route{font-variant-numeric:tabular-nums} .overlay.planning{background:transparent;place-items:start center;padding:56px 8px 8px;pointer-events:auto}.overlay.planning .panel{padding:10px 14px;width:min(400px,80%);background:#17292ef2}.overlay.planning .panel h2{font-size:17px;margin:0}.overlay.planning .panel p{font-size:11px;margin:5px 0}.overlay.planning .panel #close{margin:4px 0 0 auto;min-height:44px}.right #plan{color:#d9c391}@media(max-width:650px){.right button{min-width:44px}.area{padding:5px 6px}.brand b{font-size:12px}}#plan{font-variant-numeric:tabular-nums;padding:0 6px;font-size:13px!important;min-width:54px}.overlay.room-cover:not(.planning){background:#111f25}.planning .panel{border-color:#8ac7c9}.planning #mp{font-variant-numeric:tabular-nums}.planning #mp strong{color:#e8d59b}@media(max-width:650px){#plan{min-width:44px;font-size:11px!important}.right{gap:2px}.task{max-width:265px}} </style></head><body><canvas id="c"></canvas><div id="hud"><div class="top"><div class="brand"><div class="mark">◴</div><div><b>PARADOX</b><small>NGHỊCH LÝ THỜI GIAN</small></div></div><div class="area"><b id="area">Làng tĩnh lặng</b><small id="status">CHƯƠNG I · Khám phá</small></div><div class="right"><button id="journal" aria-label="Nhật ký nhiệm vụ">☷</button><button id="map" aria-label="Bản đồ">▧</button><button id="plan" class="hidden" aria-label="Dừng thời gian để suy nghĩ" title="Khoảng lặng · lượt giới hạn">Ⅱ</button><button id="reset" aria-label="Đặt lại">↻</button><button id="menu" aria-label="Tạm dừng">≡</button></div></div><div class="bottom"><div id="joy" aria-label="Di chuyển tám hướng"><div id="knob"></div></div><div class="task"><strong id="objective"></strong><span id="hint"></span><span id="route" class="route"></span><div class="meter" id="meter"><i id="bar"></i></div></div><div class="controls"><button id="interact" class="action interact"><b>✧</b>Tương tác</button><button id="rewind" class="action"><b>↶</b>Quay ngược</button></div></div></div><div id="modal" class="overlay hidden"><div class="panel"><h2 id="mt"></h2><p id="mp"></p><canvas id="mapcanvas" class="hidden" width="480" height="300"></canvas><div id="extra"></div><button id="close">Tiếp tục</button></div></div><div id="portrait">◴ PARADOX<br>Xoay điện thoại sang ngang để chơi.</div><script>
+const M={
+  "version": "0.1-draft",
+  "character": "TUT",
+  "cell": [
+    256,
+    256
+  ],
+  "anchor": [
+    128,
+    224
+  ],
+  "directions": [
+    "S",
+    "N",
+    "W",
+    "E"
+  ],
+  "directionFallback": {
+    "NE": "E",
+    "SE": "E",
+    "NW": "W",
+    "SW": "W"
+  },
+  "frames": {
+    "walk_S_0": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 0,
+      "y": 0,
+      "w": 256,
+      "h": 256
+    },
+    "walk_S_1": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 256,
+      "y": 0,
+      "w": 256,
+      "h": 256
+    },
+    "walk_S_2": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 512,
+      "y": 0,
+      "w": 256,
+      "h": 256
+    },
+    "walk_S_3": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 768,
+      "y": 0,
+      "w": 256,
+      "h": 256
+    },
+    "walk_S_4": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 1024,
+      "y": 0,
+      "w": 256,
+      "h": 256
+    },
+    "walk_S_5": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 1280,
+      "y": 0,
+      "w": 256,
+      "h": 256
+    },
+    "run_S_0": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 1536,
+      "y": 0,
+      "w": 256,
+      "h": 256
+    },
+    "run_S_1": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 1792,
+      "y": 0,
+      "w": 256,
+      "h": 256
+    },
+    "run_S_2": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 0,
+      "y": 256,
+      "w": 256,
+      "h": 256
+    },
+    "run_S_3": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 256,
+      "y": 256,
+      "w": 256,
+      "h": 256
+    },
+    "run_S_4": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 512,
+      "y": 256,
+      "w": 256,
+      "h": 256
+    },
+    "run_S_5": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 768,
+      "y": 256,
+      "w": 256,
+      "h": 256
+    },
+    "action_S_0": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 1024,
+      "y": 256,
+      "w": 256,
+      "h": 256
+    },
+    "action_S_1": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 1280,
+      "y": 256,
+      "w": 256,
+      "h": 256
+    },
+    "action_S_2": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 1536,
+      "y": 256,
+      "w": 256,
+      "h": 256
+    },
+    "action_S_3": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 1792,
+      "y": 256,
+      "w": 256,
+      "h": 256
+    },
+    "action_S_4": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 0,
+      "y": 512,
+      "w": 256,
+      "h": 256
+    },
+    "action_S_5": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 256,
+      "y": 512,
+      "w": 256,
+      "h": 256
+    },
+    "reaction_S_0": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 512,
+      "y": 512,
+      "w": 256,
+      "h": 256
+    },
+    "reaction_S_1": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 768,
+      "y": 512,
+      "w": 256,
+      "h": 256
+    },
+    "reaction_S_2": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 1024,
+      "y": 512,
+      "w": 256,
+      "h": 256
+    },
+    "reaction_S_3": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 1280,
+      "y": 512,
+      "w": 256,
+      "h": 256
+    },
+    "reaction_S_4": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 1536,
+      "y": 512,
+      "w": 256,
+      "h": 256
+    },
+    "reaction_S_5": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 1792,
+      "y": 512,
+      "w": 256,
+      "h": 256
+    },
+    "walk_N_0": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 0,
+      "y": 768,
+      "w": 256,
+      "h": 256
+    },
+    "walk_N_1": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 256,
+      "y": 768,
+      "w": 256,
+      "h": 256
+    },
+    "walk_N_2": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 512,
+      "y": 768,
+      "w": 256,
+      "h": 256
+    },
+    "walk_N_3": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 768,
+      "y": 768,
+      "w": 256,
+      "h": 256
+    },
+    "walk_N_4": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 1024,
+      "y": 768,
+      "w": 256,
+      "h": 256
+    },
+    "walk_N_5": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 1280,
+      "y": 768,
+      "w": 256,
+      "h": 256
+    },
+    "run_N_0": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 1536,
+      "y": 768,
+      "w": 256,
+      "h": 256
+    },
+    "run_N_1": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 1792,
+      "y": 768,
+      "w": 256,
+      "h": 256
+    },
+    "run_N_2": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 0,
+      "y": 1024,
+      "w": 256,
+      "h": 256
+    },
+    "run_N_3": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 256,
+      "y": 1024,
+      "w": 256,
+      "h": 256
+    },
+    "run_N_4": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 512,
+      "y": 1024,
+      "w": 256,
+      "h": 256
+    },
+    "run_N_5": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 768,
+      "y": 1024,
+      "w": 256,
+      "h": 256
+    },
+    "action_N_0": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 1024,
+      "y": 1024,
+      "w": 256,
+      "h": 256
+    },
+    "action_N_1": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 1280,
+      "y": 1024,
+      "w": 256,
+      "h": 256
+    },
+    "action_N_2": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 1536,
+      "y": 1024,
+      "w": 256,
+      "h": 256
+    },
+    "action_N_3": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 1792,
+      "y": 1024,
+      "w": 256,
+      "h": 256
+    },
+    "action_N_4": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 0,
+      "y": 1280,
+      "w": 256,
+      "h": 256
+    },
+    "action_N_5": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 256,
+      "y": 1280,
+      "w": 256,
+      "h": 256
+    },
+    "reaction_N_0": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 512,
+      "y": 1280,
+      "w": 256,
+      "h": 256
+    },
+    "reaction_N_1": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 768,
+      "y": 1280,
+      "w": 256,
+      "h": 256
+    },
+    "reaction_N_2": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 1024,
+      "y": 1280,
+      "w": 256,
+      "h": 256
+    },
+    "reaction_N_3": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 1280,
+      "y": 1280,
+      "w": 256,
+      "h": 256
+    },
+    "reaction_N_4": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 1536,
+      "y": 1280,
+      "w": 256,
+      "h": 256
+    },
+    "reaction_N_5": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 1792,
+      "y": 1280,
+      "w": 256,
+      "h": 256
+    },
+    "walk_W_0": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 0,
+      "y": 1536,
+      "w": 256,
+      "h": 256
+    },
+    "walk_W_1": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 256,
+      "y": 1536,
+      "w": 256,
+      "h": 256
+    },
+    "walk_W_2": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 512,
+      "y": 1536,
+      "w": 256,
+      "h": 256
+    },
+    "walk_W_3": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 768,
+      "y": 1536,
+      "w": 256,
+      "h": 256
+    },
+    "walk_W_4": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 1024,
+      "y": 1536,
+      "w": 256,
+      "h": 256
+    },
+    "walk_W_5": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 1280,
+      "y": 1536,
+      "w": 256,
+      "h": 256
+    },
+    "run_W_0": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 1536,
+      "y": 1536,
+      "w": 256,
+      "h": 256
+    },
+    "run_W_1": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 1792,
+      "y": 1536,
+      "w": 256,
+      "h": 256
+    },
+    "run_W_2": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 0,
+      "y": 1792,
+      "w": 256,
+      "h": 256
+    },
+    "run_W_3": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 256,
+      "y": 1792,
+      "w": 256,
+      "h": 256
+    },
+    "run_W_4": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 512,
+      "y": 1792,
+      "w": 256,
+      "h": 256
+    },
+    "run_W_5": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 768,
+      "y": 1792,
+      "w": 256,
+      "h": 256
+    },
+    "action_W_0": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 1024,
+      "y": 1792,
+      "w": 256,
+      "h": 256
+    },
+    "action_W_1": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 1280,
+      "y": 1792,
+      "w": 256,
+      "h": 256
+    },
+    "action_W_2": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 1536,
+      "y": 1792,
+      "w": 256,
+      "h": 256
+    },
+    "action_W_3": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 1792,
+      "y": 1792,
+      "w": 256,
+      "h": 256
+    },
+    "action_W_4": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 0,
+      "y": 0,
+      "w": 256,
+      "h": 256
+    },
+    "action_W_5": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 256,
+      "y": 0,
+      "w": 256,
+      "h": 256
+    },
+    "reaction_W_0": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 512,
+      "y": 0,
+      "w": 256,
+      "h": 256
+    },
+    "reaction_W_1": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 768,
+      "y": 0,
+      "w": 256,
+      "h": 256
+    },
+    "reaction_W_2": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 1024,
+      "y": 0,
+      "w": 256,
+      "h": 256
+    },
+    "reaction_W_3": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 1280,
+      "y": 0,
+      "w": 256,
+      "h": 256
+    },
+    "reaction_W_4": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 1536,
+      "y": 0,
+      "w": 256,
+      "h": 256
+    },
+    "reaction_W_5": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 1792,
+      "y": 0,
+      "w": 256,
+      "h": 256
+    },
+    "walk_E_0": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 0,
+      "y": 256,
+      "w": 256,
+      "h": 256
+    },
+    "walk_E_1": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 256,
+      "y": 256,
+      "w": 256,
+      "h": 256
+    },
+    "walk_E_2": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 512,
+      "y": 256,
+      "w": 256,
+      "h": 256
+    },
+    "walk_E_3": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 768,
+      "y": 256,
+      "w": 256,
+      "h": 256
+    },
+    "walk_E_4": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 1024,
+      "y": 256,
+      "w": 256,
+      "h": 256
+    },
+    "walk_E_5": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 1280,
+      "y": 256,
+      "w": 256,
+      "h": 256
+    },
+    "run_E_0": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 1536,
+      "y": 256,
+      "w": 256,
+      "h": 256
+    },
+    "run_E_1": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 1792,
+      "y": 256,
+      "w": 256,
+      "h": 256
+    },
+    "run_E_2": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 0,
+      "y": 512,
+      "w": 256,
+      "h": 256
+    },
+    "run_E_3": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 256,
+      "y": 512,
+      "w": 256,
+      "h": 256
+    },
+    "run_E_4": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 512,
+      "y": 512,
+      "w": 256,
+      "h": 256
+    },
+    "run_E_5": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 768,
+      "y": 512,
+      "w": 256,
+      "h": 256
+    },
+    "action_E_0": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 1024,
+      "y": 512,
+      "w": 256,
+      "h": 256
+    },
+    "action_E_1": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 1280,
+      "y": 512,
+      "w": 256,
+      "h": 256
+    },
+    "action_E_2": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 1536,
+      "y": 512,
+      "w": 256,
+      "h": 256
+    },
+    "action_E_3": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 1792,
+      "y": 512,
+      "w": 256,
+      "h": 256
+    },
+    "action_E_4": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 0,
+      "y": 768,
+      "w": 256,
+      "h": 256
+    },
+    "action_E_5": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 256,
+      "y": 768,
+      "w": 256,
+      "h": 256
+    },
+    "reaction_E_0": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 512,
+      "y": 768,
+      "w": 256,
+      "h": 256
+    },
+    "reaction_E_1": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 768,
+      "y": 768,
+      "w": 256,
+      "h": 256
+    },
+    "reaction_E_2": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 1024,
+      "y": 768,
+      "w": 256,
+      "h": 256
+    },
+    "reaction_E_3": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 1280,
+      "y": 768,
+      "w": 256,
+      "h": 256
+    },
+    "reaction_E_4": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 1536,
+      "y": 768,
+      "w": 256,
+      "h": 256
+    },
+    "reaction_E_5": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 1792,
+      "y": 768,
+      "w": 256,
+      "h": 256
+    },
+    "emote_neutral": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 0,
+      "y": 1024,
+      "w": 256,
+      "h": 256
+    },
+    "emote_smile": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 256,
+      "y": 1024,
+      "w": 256,
+      "h": 256
+    },
+    "emote_laugh": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 512,
+      "y": 1024,
+      "w": 256,
+      "h": 256
+    },
+    "emote_excited": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 768,
+      "y": 1024,
+      "w": 256,
+      "h": 256
+    },
+    "emote_sad": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 1024,
+      "y": 1024,
+      "w": 256,
+      "h": 256
+    },
+    "emote_cry": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 1280,
+      "y": 1024,
+      "w": 256,
+      "h": 256
+    },
+    "emote_angry": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 1536,
+      "y": 1024,
+      "w": 256,
+      "h": 256
+    },
+    "emote_annoyed": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 1792,
+      "y": 1024,
+      "w": 256,
+      "h": 256
+    },
+    "emote_embarrassed": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 0,
+      "y": 1280,
+      "w": 256,
+      "h": 256
+    },
+    "emote_shy": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 256,
+      "y": 1280,
+      "w": 256,
+      "h": 256
+    },
+    "emote_surprised": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 512,
+      "y": 1280,
+      "w": 256,
+      "h": 256
+    },
+    "emote_shocked": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 768,
+      "y": 1280,
+      "w": 256,
+      "h": 256
+    },
+    "emote_confused": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 1024,
+      "y": 1280,
+      "w": 256,
+      "h": 256
+    },
+    "emote_think": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 1280,
+      "y": 1280,
+      "w": 256,
+      "h": 256
+    },
+    "emote_sleepy": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 1536,
+      "y": 1280,
+      "w": 256,
+      "h": 256
+    },
+    "emote_celebrate": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 1792,
+      "y": 1280,
+      "w": 256,
+      "h": 256
+    },
+    "portrait_neutral": {
+      "anchor": [
+        128,
+        128
+      ],
+      "page": 1,
+      "x": 0,
+      "y": 1536,
+      "w": 256,
+      "h": 256
+    },
+    "portrait_smile": {
+      "anchor": [
+        128,
+        128
+      ],
+      "page": 1,
+      "x": 256,
+      "y": 1536,
+      "w": 256,
+      "h": 256
+    },
+    "portrait_laugh": {
+      "anchor": [
+        128,
+        128
+      ],
+      "page": 1,
+      "x": 512,
+      "y": 1536,
+      "w": 256,
+      "h": 256
+    },
+    "portrait_excited": {
+      "anchor": [
+        128,
+        128
+      ],
+      "page": 1,
+      "x": 768,
+      "y": 1536,
+      "w": 256,
+      "h": 256
+    },
+    "portrait_sad": {
+      "anchor": [
+        128,
+        128
+      ],
+      "page": 1,
+      "x": 1024,
+      "y": 1536,
+      "w": 256,
+      "h": 256
+    },
+    "portrait_cry": {
+      "anchor": [
+        128,
+        128
+      ],
+      "page": 1,
+      "x": 1280,
+      "y": 1536,
+      "w": 256,
+      "h": 256
+    },
+    "portrait_angry": {
+      "anchor": [
+        128,
+        128
+      ],
+      "page": 1,
+      "x": 1536,
+      "y": 1536,
+      "w": 256,
+      "h": 256
+    },
+    "portrait_annoyed": {
+      "anchor": [
+        128,
+        128
+      ],
+      "page": 1,
+      "x": 1792,
+      "y": 1536,
+      "w": 256,
+      "h": 256
+    },
+    "portrait_embarrassed": {
+      "anchor": [
+        128,
+        128
+      ],
+      "page": 1,
+      "x": 0,
+      "y": 1792,
+      "w": 256,
+      "h": 256
+    },
+    "portrait_shy": {
+      "anchor": [
+        128,
+        128
+      ],
+      "page": 1,
+      "x": 256,
+      "y": 1792,
+      "w": 256,
+      "h": 256
+    },
+    "portrait_surprised": {
+      "anchor": [
+        128,
+        128
+      ],
+      "page": 1,
+      "x": 512,
+      "y": 1792,
+      "w": 256,
+      "h": 256
+    },
+    "portrait_shocked": {
+      "anchor": [
+        128,
+        128
+      ],
+      "page": 1,
+      "x": 768,
+      "y": 1792,
+      "w": 256,
+      "h": 256
+    },
+    "portrait_confused": {
+      "anchor": [
+        128,
+        128
+      ],
+      "page": 1,
+      "x": 1024,
+      "y": 1792,
+      "w": 256,
+      "h": 256
+    },
+    "portrait_think": {
+      "anchor": [
+        128,
+        128
+      ],
+      "page": 1,
+      "x": 1280,
+      "y": 1792,
+      "w": 256,
+      "h": 256
+    },
+    "portrait_sleepy": {
+      "anchor": [
+        128,
+        128
+      ],
+      "page": 1,
+      "x": 1536,
+      "y": 1792,
+      "w": 256,
+      "h": 256
+    },
+    "portrait_determined": {
+      "anchor": [
+        128,
+        128
+      ],
+      "page": 1,
+      "x": 1792,
+      "y": 1792,
+      "w": 256,
+      "h": 256
+    }
+  },
+  "animations": {
+    "idle_S": {
+      "frames": [
+        "walk_S_0",
+        "walk_S_1"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "walk_S": {
+      "frames": [
+        "walk_S_2",
+        "walk_S_3",
+        "walk_S_4",
+        "walk_S_5"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "run_S": {
+      "frames": [
+        "run_S_0",
+        "run_S_1",
+        "run_S_2",
+        "run_S_3"
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    "jump_S": {
+      "frames": [
+        "run_S_4",
+        "run_S_5",
+        "run_S_5",
+        "run_S_4",
+        "walk_S_0"
+      ],
+      "fps": 8,
+      "loop": false
+    },
+    "crouch_S": {
+      "frames": [
+        "walk_S_0",
+        "action_S_0",
+        "action_S_1"
+      ],
+      "fps": 7,
+      "loop": false
+    },
+    "interact_S": {
+      "frames": [
+        "walk_S_0",
+        "action_S_2",
+        "action_S_2",
+        "walk_S_0"
+      ],
+      "fps": 7,
+      "loop": false
+    },
+    "push_S": {
+      "frames": [
+        "action_S_3",
+        "action_S_4"
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    "pull_pose_S": {
+      "frames": [
+        "action_S_5"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "pickup_pose_S": {
+      "frames": [
+        "action_S_1"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "hurt_S": {
+      "frames": [
+        "walk_S_0",
+        "reaction_S_0",
+        "walk_S_0"
+      ],
+      "fps": 7,
+      "loop": false
+    },
+    "fall_S": {
+      "frames": [
+        "reaction_S_1",
+        "reaction_S_2"
+      ],
+      "fps": 5,
+      "loop": false
+    },
+    "recover_S": {
+      "frames": [
+        "reaction_S_2",
+        "reaction_S_3",
+        "reaction_S_4",
+        "reaction_S_5"
+      ],
+      "fps": 5,
+      "loop": false
+    },
+    "sit_S": {
+      "frames": [
+        "reaction_S_3"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "tired_S": {
+      "frames": [
+        "reaction_S_4"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "idle_N": {
+      "frames": [
+        "walk_N_0",
+        "walk_N_1"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "walk_N": {
+      "frames": [
+        "walk_N_2",
+        "walk_N_3",
+        "walk_N_4",
+        "walk_N_5"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "run_N": {
+      "frames": [
+        "run_N_0",
+        "run_N_1",
+        "run_N_2",
+        "run_N_3"
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    "jump_N": {
+      "frames": [
+        "run_N_4",
+        "run_N_5",
+        "run_N_5",
+        "run_N_4",
+        "walk_N_0"
+      ],
+      "fps": 8,
+      "loop": false
+    },
+    "crouch_N": {
+      "frames": [
+        "walk_N_0",
+        "action_N_0",
+        "action_N_1"
+      ],
+      "fps": 7,
+      "loop": false
+    },
+    "interact_N": {
+      "frames": [
+        "walk_N_0",
+        "action_N_2",
+        "action_N_2",
+        "walk_N_0"
+      ],
+      "fps": 7,
+      "loop": false
+    },
+    "push_N": {
+      "frames": [
+        "action_N_3",
+        "action_N_4"
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    "pull_pose_N": {
+      "frames": [
+        "action_N_5"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "pickup_pose_N": {
+      "frames": [
+        "action_N_1"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "hurt_N": {
+      "frames": [
+        "walk_N_0",
+        "reaction_N_0",
+        "walk_N_0"
+      ],
+      "fps": 7,
+      "loop": false
+    },
+    "fall_N": {
+      "frames": [
+        "reaction_N_1",
+        "reaction_N_2"
+      ],
+      "fps": 5,
+      "loop": false
+    },
+    "recover_N": {
+      "frames": [
+        "reaction_N_2",
+        "reaction_N_3",
+        "reaction_N_4",
+        "reaction_N_5"
+      ],
+      "fps": 5,
+      "loop": false
+    },
+    "sit_N": {
+      "frames": [
+        "reaction_N_3"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "tired_N": {
+      "frames": [
+        "reaction_N_4"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "idle_W": {
+      "frames": [
+        "walk_W_0",
+        "walk_W_1"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "walk_W": {
+      "frames": [
+        "walk_W_2",
+        "walk_W_3",
+        "walk_W_4",
+        "walk_W_5"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "run_W": {
+      "frames": [
+        "run_W_0",
+        "run_W_1",
+        "run_W_2",
+        "run_W_3"
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    "jump_W": {
+      "frames": [
+        "run_W_4",
+        "run_W_5",
+        "run_W_5",
+        "run_W_4",
+        "walk_W_0"
+      ],
+      "fps": 8,
+      "loop": false
+    },
+    "crouch_W": {
+      "frames": [
+        "walk_W_0",
+        "action_W_0",
+        "action_W_1"
+      ],
+      "fps": 7,
+      "loop": false
+    },
+    "interact_W": {
+      "frames": [
+        "walk_W_0",
+        "action_W_2",
+        "action_W_2",
+        "walk_W_0"
+      ],
+      "fps": 7,
+      "loop": false
+    },
+    "push_W": {
+      "frames": [
+        "action_W_3",
+        "action_W_4"
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    "pull_pose_W": {
+      "frames": [
+        "action_W_5"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "pickup_pose_W": {
+      "frames": [
+        "action_W_1"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "hurt_W": {
+      "frames": [
+        "walk_W_0",
+        "reaction_W_0",
+        "walk_W_0"
+      ],
+      "fps": 7,
+      "loop": false
+    },
+    "fall_W": {
+      "frames": [
+        "reaction_W_1",
+        "reaction_W_2"
+      ],
+      "fps": 5,
+      "loop": false
+    },
+    "recover_W": {
+      "frames": [
+        "reaction_W_2",
+        "reaction_W_3",
+        "reaction_W_4",
+        "reaction_W_5"
+      ],
+      "fps": 5,
+      "loop": false
+    },
+    "sit_W": {
+      "frames": [
+        "reaction_W_3"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "tired_W": {
+      "frames": [
+        "reaction_W_4"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "idle_E": {
+      "frames": [
+        "walk_E_0",
+        "walk_E_1"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "walk_E": {
+      "frames": [
+        "walk_E_2",
+        "walk_E_3",
+        "walk_E_4",
+        "walk_E_5"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "run_E": {
+      "frames": [
+        "run_E_0",
+        "run_E_1",
+        "run_E_2",
+        "run_E_3"
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    "jump_E": {
+      "frames": [
+        "run_E_4",
+        "run_E_5",
+        "run_E_5",
+        "run_E_4",
+        "walk_E_0"
+      ],
+      "fps": 8,
+      "loop": false
+    },
+    "crouch_E": {
+      "frames": [
+        "walk_E_0",
+        "action_E_0",
+        "action_E_1"
+      ],
+      "fps": 7,
+      "loop": false
+    },
+    "interact_E": {
+      "frames": [
+        "walk_E_0",
+        "action_E_2",
+        "action_E_2",
+        "walk_E_0"
+      ],
+      "fps": 7,
+      "loop": false
+    },
+    "push_E": {
+      "frames": [
+        "action_E_3",
+        "action_E_4"
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    "pull_pose_E": {
+      "frames": [
+        "action_E_5"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "pickup_pose_E": {
+      "frames": [
+        "action_E_1"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "hurt_E": {
+      "frames": [
+        "walk_E_0",
+        "reaction_E_0",
+        "walk_E_0"
+      ],
+      "fps": 7,
+      "loop": false
+    },
+    "fall_E": {
+      "frames": [
+        "reaction_E_1",
+        "reaction_E_2"
+      ],
+      "fps": 5,
+      "loop": false
+    },
+    "recover_E": {
+      "frames": [
+        "reaction_E_2",
+        "reaction_E_3",
+        "reaction_E_4",
+        "reaction_E_5"
+      ],
+      "fps": 5,
+      "loop": false
+    },
+    "sit_E": {
+      "frames": [
+        "reaction_E_3"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "tired_E": {
+      "frames": [
+        "reaction_E_4"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "emote_neutral": {
+      "frames": [
+        "emote_neutral"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "emote_smile": {
+      "frames": [
+        "emote_smile"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "emote_laugh": {
+      "frames": [
+        "emote_laugh"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "emote_excited": {
+      "frames": [
+        "emote_excited"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "emote_sad": {
+      "frames": [
+        "emote_sad"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "emote_cry": {
+      "frames": [
+        "emote_cry"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "emote_angry": {
+      "frames": [
+        "emote_angry"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "emote_annoyed": {
+      "frames": [
+        "emote_annoyed"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "emote_embarrassed": {
+      "frames": [
+        "emote_embarrassed"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "emote_shy": {
+      "frames": [
+        "emote_shy"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "emote_surprised": {
+      "frames": [
+        "emote_surprised"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "emote_shocked": {
+      "frames": [
+        "emote_shocked"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "emote_confused": {
+      "frames": [
+        "emote_confused"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "emote_think": {
+      "frames": [
+        "emote_think"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "emote_sleepy": {
+      "frames": [
+        "emote_sleepy"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "emote_celebrate": {
+      "frames": [
+        "emote_celebrate"
+      ],
+      "fps": 1,
+      "loop": true
+    }
+  },
+  "effects": [
+    "echo",
+    "rewind",
+    "freeze",
+    "accelerate",
+    "shift",
+    "dissolve",
+    "reappear"
+  ],
+  "notes": [
+    "4 source orientations; W walk is mirrored from E because source rows face the same direction. Diagonals use fallback.",
+    "Short loops and static poses, not production-validated full animation.",
+    "Props and effects are separate runtime elements."
+  ]
