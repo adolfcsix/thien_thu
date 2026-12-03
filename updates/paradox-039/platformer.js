@@ -2,9 +2,9 @@
 const trialLevels41=[
  {name:'Sàn không đáng tin',gaps:[[290,390],[570,660]],collapse:[{x:445,w:100,trigger:415}],spikes:[{x:725,w:44,trigger:680}],exit:928},
  {name:'Cửa chạy trốn',gaps:[[245,330],[495,585]],spikes:[{x:390,w:40,trigger:355},{x:705,w:45,trigger:650}],exit:850,fakeExit:850,realExit:130},
- {name:'Đừng tin khoảng trống',gaps:[[305,410],[625,720]],collapse:[{x:460,w:90,trigger:430}],spikes:[{x:770,w:42,trigger:735}],ceiling:[{x:510,w:55,trigger:470}],exit:930},
+ {name:'Đừng tin khoảng trống',gaps:[[305,410],[625,720]],collapse:[{x:460,w:90,trigger:430}],spikes:[{x:770,w:42,trigger:735}],ceiling:[{x:405,w:45,trigger:380}],exit:930},
  {name:'Trái thành phải',gaps:[[260,340],[590,690]],spikes:[{x:455,w:38,trigger:410},{x:780,w:38,trigger:735}],reverse:[360,545],exit:930},
- {name:'Bẫy của bẫy',gaps:[[275,385],[590,710]],collapse:[{x:455,w:85,trigger:420}],spikes:[{x:770,w:45,trigger:720}],ceiling:[{x:510,w:50,trigger:470}],fakeExit:930,realExit:120,exit:930},
+ {name:'Bẫy của bẫy',gaps:[[275,385],[590,710]],collapse:[{x:455,w:85,trigger:420}],spikes:[{x:770,w:45,trigger:720}],ceiling:[{x:390,w:42,trigger:365}],fakeExit:930,realExit:120,exit:930},
  {name:'Đếm nhịp tuyệt vọng',gaps:[[265,355],[590,690]],spikes:[{x:440,w:45,trigger:390,period:2.1,on:1.15},{x:770,w:42,trigger:720,period:1.7,on:.9}],exit:930},
  {name:'Cánh cửa có khóa',gaps:[[275,375],[640,745]],spikes:[{x:470,w:38,trigger:410}],key:550,exit:930,fakeExit:930,realExit:130},
  {name:'Thử thách liên hoàn',gaps:[[245,335],[615,725]],collapse:[{x:385,w:75,trigger:355}],spikes:[{x:770,w:45,trigger:730,period:1.85,on:1.1}],checkpoint:520,exit:930}
@@ -15,7 +15,7 @@ let trialLayer41,trialCanvas41,trialCtx41,trialStatus41,trialTitle41;
 try{const z=JSON.parse(localStorage.getItem('paradox-trials41')||'{}');trial41.unlocked=Math.min(trialLevels41.length,Math.max(0,Number(z.unlocked)||0));trial41.totalDeaths=Math.max(0,Number(z.deaths)||0);if(z.best&&typeof z.best==='object')trial41.best=z.best}catch{}
 function saveTrial41(){try{localStorage.setItem('paradox-trials41',JSON.stringify({unlocked:trial41.unlocked,deaths:trial41.totalDeaths,best:trial41.best}))}catch{}}
 function resetTrial41(i=trial41.level,keepCheckpoint=false){
- const t=trial41;t.level=Math.max(0,Math.min(trialLevels41.length-1,i));if(!keepCheckpoint){t.checkpoint=0;t.elapsed=0}t.x=t.checkpoint||85;t.y=floor41;t.vx=0;t.vy=0;t.ground=true;t.coyote=.09;t.jumpBuffer=0;t.clock=0;t.dir='E';t.walk=0;t.trapClock=[];t.collapsed=[];t.doorMoved=false;t.keyFound=false;t.reverseOn=false;t.finished=false;t.acc=0;t.last=0;t.lastDraw=0;t.keys={};t.touch.clear();trialLayer41.querySelector('[data-trial=next]').hidden=true;trialTitle41.textContent=String(t.level+1).padStart(2,'0')+' · '+trialLevels41[t.level].name;syncTrial41();
+ const t=trial41;t.level=Math.max(0,Math.min(trialLevels41.length-1,i));if(!keepCheckpoint){t.checkpoint=0;t.elapsed=0;t.deaths=0}t.x=t.checkpoint||85;t.y=floor41;t.vx=0;t.vy=0;t.ground=true;t.coyote=.09;t.jumpBuffer=0;t.clock=0;t.dir='E';t.walk=0;t.trapClock=[];t.collapsed=[];t.doorMoved=false;t.keyFound=false;t.reverseOn=false;t.finished=false;t.acc=0;t.last=0;t.lastDraw=0;t.keys={};t.touch.clear();trialLayer41.querySelector('[data-trial=next]').hidden=true;trialTitle41.textContent=String(t.level+1).padStart(2,'0')+' · '+trialLevels41[t.level].name;syncTrial41();
 }
 function syncTrial41(){trialStatus41.textContent='Thất bại '+trial41.deaths+' · Hoàn thành '+trial41.unlocked+'/'+trialLevels41.length+(trial41.checkpoint?' · Đã lưu điểm hồi sinh':'')}
 function dieTrial41(){trial41.deaths++;trial41.totalDeaths++;saveTrial41();resetTrial41(trial41.level,true)}
