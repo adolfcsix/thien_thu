@@ -93,14 +93,14 @@ try:
         assert page.locator('#trial41').is_hidden()
         print('PASS separate platformer mode, jumping, retry, deceptive door and independent progress')
         # Replay legal keyboard-style movement/jump inputs through the actual game physics.
-        routes=[[[1,9,0],[1,9,0],[1,9,0],[1,49,54],[1,9,0],[1,9,0],[1,49,54],[1,49,54],[1,9,0],[1,3,0]],[[1,9,0],[1,3,0],[1,49,54],[1,49,36],[1,49,54],[1,49,36],[-1,49,54],[-1,49,42],[-1,49,30],[-1,49,54]],[[1,9,0],[1,9,0],[1,9,0],[1,9,0],[1,49,54],[1,49,42],[1,49,30],[1,49,54]],[[1,9,0],[1,9,0],[1,49,54],[1,3,0],[-1,3,0],[-1,49,48],[1,49,48],[1,49,42]],[[1,9,0],[1,9,0],[1,9,0],[1,49,54],[1,3,0],[1,49,42],[1,49,42],[1,49,48],[-1,49,54],[-1,49,54],[-1,49,24],[-1,9,0],[-1,49,54],[-1,9,0],[-1,9,0]],[[1,9,0],[1,9,0],[1,49,54],[1,49,54],[1,49,54],[1,9,0],[1,9,0],[1,9,0],[1,9,0],[1,3,0]],[[1,9,0],[1,9,0],[1,9,0],[1,49,54],[1,49,42],[1,9,0],[1,3,0],[1,3,0],[1,49,48],[1,9,0],[1,9,0],[1,3,0],[-1,9,0],[-1,9,0],[-1,49,54],[-1,49,54],[-1,49,54],[-1,9,0],[-1,9,0],[-1,3,0]],[[1,9,0],[1,9,0],[1,9,0],[1,3,0],[1,3,0],[1,49,48],[1,49,48],[1,49,54],[1,9,0],[1,9,0],[1,9,0]]]
+        routes=[[[1,9,0],[1,9,0],[1,9,0],[1,49,54],[1,9,0],[1,9,0],[1,49,54],[1,49,54],[1,9,0],[1,3,0]],[[1,9,0],[1,3,0],[1,49,54],[1,49,36],[1,49,54],[1,49,36],[-1,49,54],[-1,49,42],[-1,49,30],[-1,49,54]],[[1,9,0],[1,9,0],[1,9,0],[1,9,0],[1,49,54],[1,49,42],[1,49,30],[1,49,54]],[[1,9,0],[1,9,0],[1,49,54],[1,3,0],[-1,3,0],[-1,49,48],[1,49,48],[1,49,42]],[[1,9,0],[1,9,0],[1,9,0],[1,49,54],[1,3,0],[1,49,42],[1,49,42],[1,49,48],[-1,49,54],[-1,49,54],[-1,49,24],[-1,9,0],[-1,49,54],[-1,9,0],[-1,9,0]],[[1,9,0],[1,9,0],[1,49,54],[1,49,54],[1,49,54],[1,9,0],[1,9,0],[1,9,0],[1,9,0],[1,3,0]],[[1,9,0],[1,9,0],[1,9,0],[1,49,54],[1,49,42],[1,9,0],[1,3,0],[1,3,0],[1,49,48],[1,9,0],[1,9,0],[1,3,0],[-1,9,0],[-1,9,0],[-1,49,54],[-1,49,54],[-1,49,54],[-1,9,0],[-1,9,0],[-1,3,0]],[[1,9,0],[1,9,0],[1,9,0],[1,3,0],[1,3,0],[1,49,36],[1,49,41],[1,12,0],[1,49,42],[1,49,40]],[[1,42,0],[1,49,30],[1,49,45],[1,9,0],[1,49,49],[1,31,0]],[[1,9,0],[1,9,0],[1,9,0],[1,49,54],[1,49,42],[1,9,0],[1,3,0],[1,3,0],[1,49,48],[1,9,0],[1,9,0],[1,3,0],[-1,9,0],[-1,9,0],[-1,49,54],[-1,49,54],[-1,49,54],[-1,9,0],[-1,9,0],[-1,3,0],[1,11,0],[1,49,54],[1,49,42],[1,9,0],[1,3,0],[1,3,0],[1,49,48],[1,9,0],[1,9,0],[1,3,0]]]
         state=page.evaluate("""routes=>{const save=localStorage.getItem('paradox-chapter10'),before=localStorage.getItem('paradox-trials41');enterTrial41(0);const results=[];for(let i=0;i<routes.length;i++){resetTrial41(i);const deaths=trial41.totalDeaths;for(const [d,n,run] of routes[i]){trialInput41('jump',false);if(run)trialInput41('jump',true);for(let k=0;k<n&&!trial41.finished;k++){trialInput41('left',d<0&&(!run||k<run));trialInput41('right',d>0&&(!run||k<run));tickTrial41();}trialInput41('jump',false);if(trial41.finished||trial41.totalDeaths>deaths)break}results.push({level:i+1,win:trial41.finished,deaths:trial41.totalDeaths-deaths,x:trial41.x,y:trial41.y});}resetTrial41(7);trial41.x=520;tickTrial41();const savedPoint=trial41.checkpoint===520;dieTrial41();const retry=savedPoint&&trial41.x===520;leaveTrial41();if(before===null)localStorage.removeItem('paradox-trials41');else localStorage.setItem('paradox-trials41',before);return {results,retry,save:localStorage.getItem('paradox-chapter10')===save}}""",routes)
         assert all(x['win'] and x['deaths']==0 for x in state['results']),state
         assert state['retry'] and state['save'],state
-        print('PASS complete legal input routes across eight platformer stages and checkpoint')
+        print('PASS complete legal input routes across ten platformer stages and checkpoint')
         # Investigation follow-ups require new evidence and a correct corroboration.
-        for i in range(17,23):
-            page.evaluate("(i)=>{close();beginRoom(i);caseSolved23=true;hud();invalidate()}",i)
+        for i in range(17,27):
+            page.evaluate("(i)=>{close();beginRoom(i);if(i<23)caseSolved23=true;else if(i<25)solved27=true;else{done28=true;if(i===26)relay35.lit=true}hud();invalidate()}",i)
             assert page.evaluate("!canFinishFollow42()")
             page.evaluate("()=>actFollow42(2)")
             assert page.get_by_text('Hãy kiểm tra cả hai chứng cứ bổ sung trước.',exact=True).is_visible()
@@ -114,7 +114,7 @@ try:
             page.locator('#extra button').nth(page.evaluate("followup42[stageIndex].correct")).click()
             assert page.evaluate("canFinishFollow42()")
             page.locator('#close').click()
-        print('PASS six independent investigation corroboration phases')
+        print('PASS ten independent investigation, reflection, balance and delivery follow-up phases')
 
         # Drive simulation ticks with the same controls and collision code as gameplay.
         state=page.evaluate("""()=>{close();beginRoom(0);let result={};for(const [key,side] of [['ArrowRight','E'],['ArrowLeft','W']]){p={x:220,y:380};keys={[key]:true};let frames=new Set(),x=p.x;for(let i=0;i<24;i++){simulate();frames.add(anim.frame)}result[side]={frames:frames.size,dx:p.x-x};clearInput()}return result}""")
