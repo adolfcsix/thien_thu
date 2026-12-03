@@ -69,9 +69,29 @@ with tempfile.TemporaryDirectory() as tmp:
    page.evaluate('(s)=>Object.entries(s).forEach(([k,v])=>localStorage.setItem(k,v))',saves)
    names=page.evaluate("async()=> (await caches.keys()).filter(k=>k.includes(':game:')).sort()")
    shutil.rmtree(target);shutil.copytree(args.site,target);page.evaluate('async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update()}');wait_for_worker(page,'async()=>!!(await navigator.serviceWorker.getRegistration()).waiting',timeout=60000)
-   probe=ctx.new_page();probe.goto(f'http://127.0.0.1:{server.server_port}/probe.html');assert probe.evaluate('navigator.serviceWorker.controller===null');page.close()
-   wait_for_worker(probe,"""async url=>{const r=await navigator.serviceWorker.getRegistration(url),k=await caches.keys();return r?.active?.state==='activated'&&!r.waiting&&!r.installing&&k.includes('xi:'+url+':shell:1.20.0')&&!k.includes('xi:'+url+':shell:1.18.0')}""",arg=url,timeout=60000)
-   page=ctx.new_page();page.goto(url);probe.close();page.locator('#discover h2').wait_for();assert page.locator('html').get_attribute('data-theme')=='jade';assert rpc(page,'DETAILS')['value']==old
+   probe=ctx.new_page();probe.bring_to_front();probe.goto(f'http://127.0.0.1:{server.server_port}/probe.html',wait_until='domcontentloaded');assert probe.evaluate('navigator.serviceWorker.controller===null');page.close();probe.bring_to_front()
+   # Observe the natural activation with foreground execution and diagnostics.
+   # Do not force activation, unregister the worker, or remove caches.
+   deadline=time.monotonic()+120
+   state=None
+   while time.monotonic()<deadline:
+    state=probe.evaluate("""async url=>{const r=await navigator.serviceWorker.getRegistration(url);return {active:r?.active?.state||null,waiting:r?.waiting?.state||null,installing:r?.installing?.state||null,caches:await caches.keys()}}""",url)
+    if state['active']=='activated' and not state['waiting'] and not state['installing'] and 'xi:'+url+':shell:1.20.0' in state['caches'] and 'xi:'+url+':shell:1.18.0' not in state['caches']:break
+    probe.wait_for_timeout(500)
+   else:raise AssertionError(('natural F1.20 migration',state))
+   expected_hash=hashlib.sha256((target/'index.html').read_bytes()).hexdigest()
+   page=ctx.new_page();page.bring_to_front();response=page.goto(url,wait_until='domcontentloaded');probe.close()
+   deadline=time.monotonic()+90;next_nav=time.monotonic()+5
+   while time.monotonic()<deadline:
+    state=page.evaluate("""async()=>{const r=await navigator.serviceWorker.getRegistration();return {active:r?.active?.state||null,controller:navigator.serviceWorker.controller?.state||null,script:navigator.serviceWorker.controller?.scriptURL||null}}""")
+    if state['active']=='activated' and state['controller']=='activated' and state['script']==url+'sw.js':break
+    if time.monotonic()>=next_nav:
+     response=page.goto(url,wait_until='domcontentloaded');next_nav=time.monotonic()+5
+    page.wait_for_timeout(500)
+   else:raise AssertionError(('controlled F1.20 lobby',state))
+   assert response and response.ok and hashlib.sha256(response.body()).hexdigest()==expected_hash
+   assert page.evaluate('globalThis.XI_CATALOG.HUB_VERSION')=='1.20.0'
+   page.locator('#discover h2').wait_for();assert page.locator('html').get_attribute('data-theme')=='jade';assert rpc(page,'DETAILS')['value']==old
    assert page.evaluate('(keys)=>Object.fromEntries(keys.map(k=>[k,localStorage.getItem(k)]))',list(saves))==saves
    assert page.evaluate("async()=> (await caches.keys()).filter(k=>k.includes(':game:')).sort()")==names
    ctx.set_offline(True);page.reload();page.locator('#discover h2').wait_for();page.get_by_role('button',name='Thư viện',exact=True).click();page.locator('[data-library-filter=ready]').click();page.wait_for_function("document.querySelectorAll('#libraryGames article').length===4");page.get_by_role('button',name='Hoạt động',exact=True).click();page.locator('#activityRecent').get_by_text('CUBIQ',exact=True).wait_for();page.get_by_role('button',name='Cài đặt',exact=True).click();assert page.locator('#themeChoices [data-theme=jade]').get_attribute('aria-pressed')=='true'
