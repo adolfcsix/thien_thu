@@ -1,0 +1,2053 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>PARADOX · V0.38 · Early Access Stability</title><style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#111b22;color:#f3e6c9;font-family:system-ui,sans-serif;touch-action:none;user-select:none}canvas{width:100%;height:100%;display:block}button{font:inherit;color:inherit;background:#17272ddd;border:1px solid #c4b69455;border-radius:12px;min-height:44px;min-width:44px;touch-action:none;cursor:pointer}button:active{background:#3d5556}button:disabled{opacity:.4}#hud{position:absolute;inset:0;pointer-events:none;padding: max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));display:flex;flex-direction:column;justify-content:space-between}#hud button,#joy{pointer-events:auto}.top,.bottom{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.brand{display:flex;align-items:center;gap:10px;text-shadow:0 2px 5px #000}.mark{font:26px Georgia;color:#eacb88;border:1px solid #bba477;border-radius:50%;width:42px;height:42px;display:grid;place-items:center;background:#14252bda}.brand b{display:block;font: bold 22px Georgia;letter-spacing:.19em}.brand small,.tag{font-size:10px;color:#d6c7a5;letter-spacing:.13em}.right{display:flex;gap:6px}.right button{font-size:19px}.area{background:#112128e8;border:1px solid #9b967144;border-radius:8px;padding:7px 16px;text-align:center;min-width:175px;box-shadow:0 4px 16px #0003}.area b{font:16px Georgia}.area small{display:block;font-size:10px;color:#b8d0c8;margin-top:3px}.bottom{align-items:flex-end}.task{background:#112128ec;border:1px solid #ad9a644c;border-radius:10px;padding:8px 14px;max-width:360px;text-align:center;font-size:11px;box-shadow:0 4px 16px #0003}.task strong{font:16px Georgia;color:#edce93;display:block;margin:0 0 3px}.task span{color:#d0d8c8}.controls{display:flex;gap:8px;align-items:flex-end}.action{display:flex;flex-direction:column;justify-content:center;align-items:center;width:70px;height:70px;border-radius:50%;font-size:10px;background:#193b44e8;border-color:#7ec6c6a0}.action b{font:26px Georgia;color:#b2e5e4}.interact{width:62px;height:62px;background:#403a2ae8;border-color:#d5b87888}.interact b{color:#ebcf92}#joy{position:relative;width:108px;height:108px;border:1px solid #d2d4b34d;border-radius:50%;background:#18292c99;box-shadow:inset 0 0 20px #0004;touch-action:none}#joy:before{content:'✦';position:absolute;inset:0;display:grid;place-items:center;color:#ced5b940;font-size:80px}#knob{position:absolute;left:34px;top:34px;width:40px;height:40px;border-radius:50%;background:#a8b4a57b;border:1px solid #e2ddbb99;box-shadow:0 3px 8px #0004}.overlay{position:absolute;inset:0;background:#081218b8;display:grid;place-items:center;z-index:5;padding:12px}.panel{background:#17292e;border:1px solid #bba67b70;border-radius:16px;padding:20px;width:min(440px,94%);text-align:center;max-height:95vh;overflow:auto;box-shadow:0 14px 50px #0009}.panel h2{font:24px Georgia;color:#ead29e;margin:0 0 10px}.panel p{font-size:13px;line-height:1.5;color:#c2d0c7}.panel button{padding:8px 16px;margin:3px}.hidden{display:none!important}#mapcanvas{height:auto;width:100%;max-height:48vh;object-fit:contain;background:#142829;border-radius:8px}.meter{height:3px;background:#c5d8c52b;border-radius:4px;margin-top:6px;overflow:hidden}.meter i{display:block;background:#92d5cf;height:100%;width:0}#portrait{display:none}@media(orientation:portrait){#portrait{display:grid;position:absolute;inset:0;place-items:center;background:#14262b;z-index:10;text-align:center;padding:25px}}@media(max-height:430px){.brand b{font-size:18px}.brand small{display:none}.task{max-width:300px;padding:7px 10px;font-size:10px}.task strong{font-size:14px}#joy{width:96px;height:96px}#knob{left:28px;top:28px}.action{width:64px;height:64px}.interact{width:58px;height:58px}.area{min-width:140px}}
+.task{background:#10202be0;border-color:#b5a27a45}.brand b{letter-spacing:.15em}.action:disabled{opacity:.35}.area{background:#10202bd4}.right button{background:#10202bce}#joy{background:#101e2d72} #journal{font-size:15px!important}.task{max-width:385px}.task strong{font-size:15px}.task span{line-height:1.35;display:block}.panel p{white-space:pre-line}.panel{text-align:left}.panel h2{font-size:23px}.panel #close{display:block;margin:12px 0 0 auto;background:#385a58}.meter{height:4px}.right button{min-width:44px}.task .route{color:#e8cc90;font-size:10px;margin-top:4px}@media(max-width:700px){.brand b{font-size:14px}.mark{display:none}.area{min-width:100px}.right{gap:3px}.task{max-width:270px}.top{gap:4px}}.panel{max-height:90dvh;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain}.panel button{touch-action:manipulation}.panel #extra{display:flex;gap:8px;flex-wrap:wrap}.panel p{line-height:1.5}.task{max-width:390px}#route{font-variant-numeric:tabular-nums} .overlay.planning{background:transparent;place-items:start center;padding:56px 8px 8px;pointer-events:auto}.overlay.planning .panel{padding:10px 14px;width:min(400px,80%);background:#17292ef2}.overlay.planning .panel h2{font-size:17px;margin:0}.overlay.planning .panel p{font-size:11px;margin:5px 0}.overlay.planning .panel #close{margin:4px 0 0 auto;min-height:44px}.right #plan{color:#d9c391}@media(max-width:650px){.right button{min-width:44px}.area{padding:5px 6px}.brand b{font-size:12px}}#plan{font-variant-numeric:tabular-nums;padding:0 6px;font-size:13px!important;min-width:54px}.overlay.room-cover:not(.planning){background:#111f25}.planning .panel{border-color:#8ac7c9}.planning #mp{font-variant-numeric:tabular-nums}.planning #mp strong{color:#e8d59b}@media(max-width:650px){#plan{min-width:44px;font-size:11px!important}.right{gap:2px}.task{max-width:265px}} 
+.overlay:not(.room-cover):not(.planning){background:transparent;place-items:center end;padding:8px max(12px,env(safe-area-inset-right)) 8px 8px}.overlay:not(.room-cover):not(.planning) .panel{width:min(360px,48vw);max-height:calc(100dvh - 16px);background:#172b30f5;border:1px solid #b8a98488;border-radius:14px;padding:13px;box-shadow:0 8px 28px #0006;overscroll-behavior:contain}.overlay:not(.room-cover):not(.planning) .panel h2{font-size:19px;line-height:1.2;margin:0 0 7px}.overlay:not(.room-cover):not(.planning) .panel p{font-size:13px;line-height:1.45;margin:7px 0}.overlay.casebook .panel{width:min(392px,49vw)!important}.casebook #extra{display:block}.casebook #close{position:sticky;bottom:0;margin-top:7px;background:#365953;min-height:44px}.case-tabs{display:flex;gap:5px;flex-wrap:wrap;margin:7px 0}.case-tabs button{margin:0;padding:4px 9px;min-width:44px;font-size:12px}.case-tabs button[aria-pressed=true]{background:#45645f;border-color:#d3bd88}.case-note{border-left:2px solid #c5aa73;background:#233a3b;padding:9px 11px;font-size:13px;line-height:1.45;color:#f0e1c4;min-height:54px;margin:6px 0;white-space:pre-line}.case-fields{display:grid;gap:7px;margin-top:10px}.case-fields label{display:grid;gap:3px;color:#dac9a4;font-size:12px}.case-fields select{width:100%;min-height:44px;border:1px solid #81918a;background:#102328;color:#f2e6c9;border-radius:8px;font:inherit;padding:5px 8px;touch-action:manipulation}.case-submit{width:100%;background:#385950!important;margin:9px 0 0!important}.case-feedback{font-size:12px;color:#f2c98e;line-height:1.4;margin:6px 0}.case-order{display:grid;grid-template-columns:1fr 1fr;gap:5px}.case-order button{margin:0;min-height:44px;padding:6px;font-size:12px}.case-order button:disabled{opacity:.45}.case-slots{display:grid;gap:5px;margin:8px 0}.case-slots button{margin:0;text-align:left;padding:6px 9px;font-size:12px;min-height:44px}.case-slots button:not(:disabled){border-color:#afbd9a}.case-title{font-size:11px;color:#c7b38c;letter-spacing:.08em;margin-top:8px}@media(max-width:650px){.overlay:not(.room-cover):not(.planning) .panel{width:52vw;padding:9px}.overlay.casebook .panel{width:54vw!important}.overlay:not(.room-cover):not(.planning) .panel h2{font-size:16px}.overlay:not(.room-cover):not(.planning) .panel p,.case-note{font-size:12px}} 
+.overlay.dialog-left:not(.room-cover):not(.planning){place-items:center start;padding-left:max(12px,env(safe-area-inset-left))}.casebook .panel h2{position:sticky;top:-13px;background:#172b30;z-index:2;padding:5px 0}.casebook .panel p{font-size:12px;margin:4px 0}.casebook .case-tabs{gap:4px}.casebook .case-tabs button{font-size:11px;padding:3px 6px;min-height:44px;flex:1 1 40%;white-space:normal}.casebook .case-fields label{grid-template-columns:1fr 1.2fr;align-items:center;gap:5px}.casebook .case-fields{gap:5px}.casebook .case-slots{grid-template-columns:1fr 1fr}.casebook .case-note{font-size:12px;min-height:0}.casebook .case-submit{min-height:44px}.casebook #close{background:#365953;z-index:2}.casebook .case-fields select{font-size:12px;padding:5px}.casebook .case-title{margin:0}@media(max-width:650px){.casebook .case-fields label{grid-template-columns:1fr}.casebook .panel h2{top:-9px}}
+
+.overlay.casebook .panel{display:flex;flex-direction:column;overflow:hidden;gap:4px}.casebook .panel h2{position:static;padding:0;flex:none;font-size:18px}.casebook .panel-body{min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding-right:3px;scrollbar-width:thin}.casebook #close{position:static;flex:none;margin:3px 0 0 auto}.casebook .case-tabs button{flex:1 1 20%;min-height:44px}.casebook .case-note{padding:6px 8px}.casebook .case-fields{margin-top:6px}.casebook .case-feedback:empty{display:none}.casebook .case-submit{margin-top:5px!important}.casebook .case-slots{margin:4px 0}.casebook .case-order button{font-size:12px}@media(max-width:650px){.casebook .case-tabs button{flex:1 1 40%}.casebook .panel h2{font-size:16px}}
+ .casebook .panel-actions{flex:none;display:flex;align-items:center;gap:7px}.casebook #caseSubmitSlot:not(:empty){flex:1}.casebook #caseSubmitSlot:empty{display:none}.casebook .panel-actions #close{margin:0 0 0 auto;font-size:12px;padding:6px 9px}.casebook .panel-actions .case-submit{margin:0!important;font-size:12px;padding:6px 9px}.casebook .panel-actions #caseSubmitSlot:not(:empty)+#close{background:#233a3b}.casebook .panel-body{padding-bottom:3px} .clue-visual25{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;color:#e7ddc0;white-space:normal}.north25{width:100%;font-size:11px;text-align:center;letter-spacing:.12em}.mini-grid25{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:3px}.mini-grid25 span{border:1px solid #9f9e75;padding:7px;text-align:center;font-size:11px;background:#324b44}.ticket25{display:grid;gap:2px;border:1px dashed #ab8d57;background:#e1d1a6;color:#453c2b;padding:7px 12px;flex:1;min-width:95px}.ticket25 small{font-size:10px}.ticket25 b{font-size:18px;font-variant-numeric:tabular-nums}.spatial25{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:5px;background:#122b2b;border:1px solid #9c9a7255;border-radius:10px}.spatial25 button{display:grid;gap:3px;text-align:center;min-height:54px;padding:5px;margin:0;background:#304b42}.spatial25 small{font-size:10px;color:#c8c7a9}.spatial25 strong{font-size:13px}.case-order button[aria-pressed=true],.pair25 button[aria-pressed=true]{background:#4b6c60;border-color:#e1c98e}.pair25{display:grid;gap:4px}.pair25 button{min-height:44px;text-align:left;margin:0;padding:6px 9px;font-size:12px}.casebook .panel{border-color:#b8a984aa}.casebook .panel h2{color:#f5e7c9}.casebook .case-note{border-radius:0 7px 7px 0}.casebook .case-fields{gap:6px}@media(max-width:650px){.spatial25 button{min-height:44px}.spatial25 small{font-size:9px}}.garden26{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;width:100%;padding:4px;background:#263e3a;border:1px solid #879681;border-radius:8px}.garden26>div,.garden26>button{display:grid;place-items:center;gap:2px;padding:3px 2px;min-width:0;background:#3c554a;border:1px solid #789082;border-radius:5px;color:#f0e7c9;font-size:11px}.garden26 svg{width:100%;max-height:55px}.choose26 button[aria-pressed=true]{background:#586d4e;border:2px solid #e3c984;box-shadow:inset 0 0 0 1px #263b32}.choose26 button[aria-pressed=true] span::before{content:'✓ ';color:#f0d494}.shadow-wrap26{position:relative;width:min(100%,270px);margin:auto;background:#223b3b;border-radius:8px}.shadow26{width:min(100%,210px);height:auto;display:block;margin:auto}.shadow-wrap26 .shadow26{width:100%;max-width:none}.lamp-grid26{position:absolute;inset:0;pointer-events:none}.lamp-grid26 button{position:absolute;transform:translate(-50%,-50%);width:16%;height:16%;min-height:0;min-width:0;margin:0;padding:0;font-size:11px;background:#294347e8;border:1px solid #91a49b;pointer-events:auto}.lamp-grid26 button[aria-pressed=true]{background:#627653;border-color:#e4c77d}.era26 button[aria-pressed=true]{background:#546e60;border-color:#d8c08b}@media(max-width:650px){.garden26 svg{max-height:43px}.shadow26{max-width:165px}.shadow-wrap26 .shadow26{max-width:none}.lamp-grid26 button{min-height:0}}</style><style>.idle-stack29{position:relative;display:flex;flex-direction:column;align-items:center}.idle-options29{position:absolute;top:calc(100% + 5px);right:0;display:flex;flex-direction:column;gap:5px;align-items:center;pointer-events:none}.idle-options29 button{width:44px;height:44px;min-height:44px;min-width:44px;padding:0;display:grid;place-items:center;pointer-events:auto;font-size:21px;line-height:1}.idle-options29 #idleSun29{color:#ffda77;background:#3a3226ed;border-color:#d6ad59aa}.idle-options29 #idleMoon29{color:#c5a5ff;background:#2b2544ed;border-color:#a989e0aa}#idleToggle29{color:#e5d7b2}#idleToggle29[aria-expanded=true]{border-color:#d6bd85}.idle-options29 button:disabled{opacity:.38}.idle-options29 button[aria-pressed=true]{outline:1px solid currentColor;outline-offset:-3px}</style></head><body><canvas id="c"></canvas><div id="hud"><div class="top"><div class="brand"><div class="mark">◴</div><div><b>PARADOX</b><small>NGHỊCH LÝ THỜI GIAN</small></div></div><div class="area"><b id="area">Làng tĩnh lặng</b><small id="status">CHƯƠNG I · Khám phá</small></div><div class="right"><button id="journal" aria-label="Nhật ký nhiệm vụ">☷</button><button id="map" aria-label="Bản đồ">▧</button><button id="plan" class="hidden" aria-label="Dừng thời gian để suy nghĩ" title="Khoảng lặng · lượt giới hạn">Ⅱ</button><button id="reset" aria-label="Đặt lại">↻</button><div class="idle-stack29"><button id="menu" aria-label="Tạm dừng">≡</button><div class="idle-options29"><button id="idleToggle29" aria-label="Hoạt ảnh" aria-expanded="false" aria-controls="idleChoices29">✧</button><div id="idleChoices29" class="hidden" style="display:flex;flex-direction:column;gap:5px"><button id="idleSun29" aria-label="Hoạt ảnh Mặt trời" aria-pressed="false">☀</button><button id="idleMoon29" aria-label="Hoạt ảnh Mặt trăng" aria-pressed="false">☾</button></div></div></div></div></div><div class="bottom"><div id="joy" aria-label="Di chuyển tám hướng"><div id="knob"></div></div><div class="task"><strong id="objective"></strong><span id="hint"></span><span id="route" class="route"></span><div class="meter" id="meter"><i id="bar"></i></div></div><div class="controls"><button id="interact" class="action interact"><b>✧</b>Tương tác</button><button id="rewind" class="action"><b>↶</b>Quay ngược</button></div></div></div><div id="modal" class="overlay hidden"><div class="panel"><h2 id="mt"></h2><div class="panel-body"><p id="mp"></p><canvas id="mapcanvas" class="hidden" width="480" height="300"></canvas><div id="extra"></div></div><div class="panel-actions"><div id="caseSubmitSlot"></div><button id="close">Tiếp tục</button></div></div></div><div id="portrait">◴ PARADOX<br>Xoay điện thoại sang ngang để chơi.</div><script>
+const M={
+  "version": "0.1-draft",
+  "character": "TUT",
+  "cell": [
+    256,
+    256
+  ],
+  "anchor": [
+    128,
+    224
+  ],
+  "directions": [
+    "S",
+    "N",
+    "W",
+    "E"
+  ],
+  "directionFallback": {
+    "NE": "E",
+    "SE": "E",
+    "NW": "W",
+    "SW": "W"
+  },
+  "frames": {
+    "walk_S_0": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 0,
+      "y": 0,
+      "w": 256,
+      "h": 256
+    },
+    "walk_S_1": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 256,
+      "y": 0,
+      "w": 256,
+      "h": 256
+    },
+    "walk_S_2": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 512,
+      "y": 0,
+      "w": 256,
+      "h": 256
+    },
+    "walk_S_3": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 768,
+      "y": 0,
+      "w": 256,
+      "h": 256
+    },
+    "walk_S_4": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 1024,
+      "y": 0,
+      "w": 256,
+      "h": 256
+    },
+    "walk_S_5": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 1280,
+      "y": 0,
+      "w": 256,
+      "h": 256
+    },
+    "run_S_0": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 1536,
+      "y": 0,
+      "w": 256,
+      "h": 256
+    },
+    "run_S_1": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 1792,
+      "y": 0,
+      "w": 256,
+      "h": 256
+    },
+    "run_S_2": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 0,
+      "y": 256,
+      "w": 256,
+      "h": 256
+    },
+    "run_S_3": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 256,
+      "y": 256,
+      "w": 256,
+      "h": 256
+    },
+    "run_S_4": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 512,
+      "y": 256,
+      "w": 256,
+      "h": 256
+    },
+    "run_S_5": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 768,
+      "y": 256,
+      "w": 256,
+      "h": 256
+    },
+    "action_S_0": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 1024,
+      "y": 256,
+      "w": 256,
+      "h": 256
+    },
+    "action_S_1": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 1280,
+      "y": 256,
+      "w": 256,
+      "h": 256
+    },
+    "action_S_2": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 1536,
+      "y": 256,
+      "w": 256,
+      "h": 256
+    },
+    "action_S_3": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 1792,
+      "y": 256,
+      "w": 256,
+      "h": 256
+    },
+    "action_S_4": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 0,
+      "y": 512,
+      "w": 256,
+      "h": 256
+    },
+    "action_S_5": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 256,
+      "y": 512,
+      "w": 256,
+      "h": 256
+    },
+    "reaction_S_0": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 512,
+      "y": 512,
+      "w": 256,
+      "h": 256
+    },
+    "reaction_S_1": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 768,
+      "y": 512,
+      "w": 256,
+      "h": 256
+    },
+    "reaction_S_2": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 1024,
+      "y": 512,
+      "w": 256,
+      "h": 256
+    },
+    "reaction_S_3": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 1280,
+      "y": 512,
+      "w": 256,
+      "h": 256
+    },
+    "reaction_S_4": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 1536,
+      "y": 512,
+      "w": 256,
+      "h": 256
+    },
+    "reaction_S_5": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 1792,
+      "y": 512,
+      "w": 256,
+      "h": 256
+    },
+    "walk_N_0": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 0,
+      "y": 768,
+      "w": 256,
+      "h": 256
+    },
+    "walk_N_1": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 256,
+      "y": 768,
+      "w": 256,
+      "h": 256
+    },
+    "walk_N_2": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 512,
+      "y": 768,
+      "w": 256,
+      "h": 256
+    },
+    "walk_N_3": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 768,
+      "y": 768,
+      "w": 256,
+      "h": 256
+    },
+    "walk_N_4": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 1024,
+      "y": 768,
+      "w": 256,
+      "h": 256
+    },
+    "walk_N_5": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 1280,
+      "y": 768,
+      "w": 256,
+      "h": 256
+    },
+    "run_N_0": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 1536,
+      "y": 768,
+      "w": 256,
+      "h": 256
+    },
+    "run_N_1": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 1792,
+      "y": 768,
+      "w": 256,
+      "h": 256
+    },
+    "run_N_2": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 0,
+      "y": 1024,
+      "w": 256,
+      "h": 256
+    },
+    "run_N_3": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 256,
+      "y": 1024,
+      "w": 256,
+      "h": 256
+    },
+    "run_N_4": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 512,
+      "y": 1024,
+      "w": 256,
+      "h": 256
+    },
+    "run_N_5": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 768,
+      "y": 1024,
+      "w": 256,
+      "h": 256
+    },
+    "action_N_0": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 1024,
+      "y": 1024,
+      "w": 256,
+      "h": 256
+    },
+    "action_N_1": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 1280,
+      "y": 1024,
+      "w": 256,
+      "h": 256
+    },
+    "action_N_2": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 1536,
+      "y": 1024,
+      "w": 256,
+      "h": 256
+    },
+    "action_N_3": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 1792,
+      "y": 1024,
+      "w": 256,
+      "h": 256
+    },
+    "action_N_4": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 0,
+      "y": 1280,
+      "w": 256,
+      "h": 256
+    },
+    "action_N_5": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 256,
+      "y": 1280,
+      "w": 256,
+      "h": 256
+    },
+    "reaction_N_0": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 512,
+      "y": 1280,
+      "w": 256,
+      "h": 256
+    },
+    "reaction_N_1": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 768,
+      "y": 1280,
+      "w": 256,
+      "h": 256
+    },
+    "reaction_N_2": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 1024,
+      "y": 1280,
+      "w": 256,
+      "h": 256
+    },
+    "reaction_N_3": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 1280,
+      "y": 1280,
+      "w": 256,
+      "h": 256
+    },
+    "reaction_N_4": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 1536,
+      "y": 1280,
+      "w": 256,
+      "h": 256
+    },
+    "reaction_N_5": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 1792,
+      "y": 1280,
+      "w": 256,
+      "h": 256
+    },
+    "walk_W_0": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 0,
+      "y": 1536,
+      "w": 256,
+      "h": 256
+    },
+    "walk_W_1": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 256,
+      "y": 1536,
+      "w": 256,
+      "h": 256
+    },
+    "walk_W_2": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 512,
+      "y": 1536,
+      "w": 256,
+      "h": 256
+    },
+    "walk_W_3": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 768,
+      "y": 1536,
+      "w": 256,
+      "h": 256
+    },
+    "walk_W_4": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 1024,
+      "y": 1536,
+      "w": 256,
+      "h": 256
+    },
+    "walk_W_5": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 1280,
+      "y": 1536,
+      "w": 256,
+      "h": 256
+    },
+    "run_W_0": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 1536,
+      "y": 1536,
+      "w": 256,
+      "h": 256
+    },
+    "run_W_1": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 1792,
+      "y": 1536,
+      "w": 256,
+      "h": 256
+    },
+    "run_W_2": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 0,
+      "y": 1792,
+      "w": 256,
+      "h": 256
+    },
+    "run_W_3": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 256,
+      "y": 1792,
+      "w": 256,
+      "h": 256
+    },
+    "run_W_4": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 512,
+      "y": 1792,
+      "w": 256,
+      "h": 256
+    },
+    "run_W_5": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 768,
+      "y": 1792,
+      "w": 256,
+      "h": 256
+    },
+    "action_W_0": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 1024,
+      "y": 1792,
+      "w": 256,
+      "h": 256
+    },
+    "action_W_1": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 1280,
+      "y": 1792,
+      "w": 256,
+      "h": 256
+    },
+    "action_W_2": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 1536,
+      "y": 1792,
+      "w": 256,
+      "h": 256
+    },
+    "action_W_3": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 0,
+      "x": 1792,
+      "y": 1792,
+      "w": 256,
+      "h": 256
+    },
+    "action_W_4": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 0,
+      "y": 0,
+      "w": 256,
+      "h": 256
+    },
+    "action_W_5": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 256,
+      "y": 0,
+      "w": 256,
+      "h": 256
+    },
+    "reaction_W_0": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 512,
+      "y": 0,
+      "w": 256,
+      "h": 256
+    },
+    "reaction_W_1": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 768,
+      "y": 0,
+      "w": 256,
+      "h": 256
+    },
+    "reaction_W_2": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 1024,
+      "y": 0,
+      "w": 256,
+      "h": 256
+    },
+    "reaction_W_3": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 1280,
+      "y": 0,
+      "w": 256,
+      "h": 256
+    },
+    "reaction_W_4": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 1536,
+      "y": 0,
+      "w": 256,
+      "h": 256
+    },
+    "reaction_W_5": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 1792,
+      "y": 0,
+      "w": 256,
+      "h": 256
+    },
+    "walk_E_0": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 0,
+      "y": 256,
+      "w": 256,
+      "h": 256
+    },
+    "walk_E_1": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 256,
+      "y": 256,
+      "w": 256,
+      "h": 256
+    },
+    "walk_E_2": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 512,
+      "y": 256,
+      "w": 256,
+      "h": 256
+    },
+    "walk_E_3": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 768,
+      "y": 256,
+      "w": 256,
+      "h": 256
+    },
+    "walk_E_4": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 1024,
+      "y": 256,
+      "w": 256,
+      "h": 256
+    },
+    "walk_E_5": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 1280,
+      "y": 256,
+      "w": 256,
+      "h": 256
+    },
+    "run_E_0": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 1536,
+      "y": 256,
+      "w": 256,
+      "h": 256
+    },
+    "run_E_1": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 1792,
+      "y": 256,
+      "w": 256,
+      "h": 256
+    },
+    "run_E_2": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 0,
+      "y": 512,
+      "w": 256,
+      "h": 256
+    },
+    "run_E_3": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 256,
+      "y": 512,
+      "w": 256,
+      "h": 256
+    },
+    "run_E_4": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 512,
+      "y": 512,
+      "w": 256,
+      "h": 256
+    },
+    "run_E_5": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 768,
+      "y": 512,
+      "w": 256,
+      "h": 256
+    },
+    "action_E_0": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 1024,
+      "y": 512,
+      "w": 256,
+      "h": 256
+    },
+    "action_E_1": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 1280,
+      "y": 512,
+      "w": 256,
+      "h": 256
+    },
+    "action_E_2": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 1536,
+      "y": 512,
+      "w": 256,
+      "h": 256
+    },
+    "action_E_3": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 1792,
+      "y": 512,
+      "w": 256,
+      "h": 256
+    },
+    "action_E_4": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 0,
+      "y": 768,
+      "w": 256,
+      "h": 256
+    },
+    "action_E_5": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 256,
+      "y": 768,
+      "w": 256,
+      "h": 256
+    },
+    "reaction_E_0": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 512,
+      "y": 768,
+      "w": 256,
+      "h": 256
+    },
+    "reaction_E_1": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 768,
+      "y": 768,
+      "w": 256,
+      "h": 256
+    },
+    "reaction_E_2": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 1024,
+      "y": 768,
+      "w": 256,
+      "h": 256
+    },
+    "reaction_E_3": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 1280,
+      "y": 768,
+      "w": 256,
+      "h": 256
+    },
+    "reaction_E_4": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 1536,
+      "y": 768,
+      "w": 256,
+      "h": 256
+    },
+    "reaction_E_5": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 1792,
+      "y": 768,
+      "w": 256,
+      "h": 256
+    },
+    "emote_neutral": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 0,
+      "y": 1024,
+      "w": 256,
+      "h": 256
+    },
+    "emote_smile": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 256,
+      "y": 1024,
+      "w": 256,
+      "h": 256
+    },
+    "emote_laugh": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 512,
+      "y": 1024,
+      "w": 256,
+      "h": 256
+    },
+    "emote_excited": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 768,
+      "y": 1024,
+      "w": 256,
+      "h": 256
+    },
+    "emote_sad": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 1024,
+      "y": 1024,
+      "w": 256,
+      "h": 256
+    },
+    "emote_cry": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 1280,
+      "y": 1024,
+      "w": 256,
+      "h": 256
+    },
+    "emote_angry": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 1536,
+      "y": 1024,
+      "w": 256,
+      "h": 256
+    },
+    "emote_annoyed": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 1792,
+      "y": 1024,
+      "w": 256,
+      "h": 256
+    },
+    "emote_embarrassed": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 0,
+      "y": 1280,
+      "w": 256,
+      "h": 256
+    },
+    "emote_shy": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 256,
+      "y": 1280,
+      "w": 256,
+      "h": 256
+    },
+    "emote_surprised": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 512,
+      "y": 1280,
+      "w": 256,
+      "h": 256
+    },
+    "emote_shocked": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 768,
+      "y": 1280,
+      "w": 256,
+      "h": 256
+    },
+    "emote_confused": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 1024,
+      "y": 1280,
+      "w": 256,
+      "h": 256
+    },
+    "emote_think": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 1280,
+      "y": 1280,
+      "w": 256,
+      "h": 256
+    },
+    "emote_sleepy": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 1536,
+      "y": 1280,
+      "w": 256,
+      "h": 256
+    },
+    "emote_celebrate": {
+      "anchor": [
+        128,
+        224
+      ],
+      "page": 1,
+      "x": 1792,
+      "y": 1280,
+      "w": 256,
+      "h": 256
+    },
+    "portrait_neutral": {
+      "anchor": [
+        128,
+        128
+      ],
+      "page": 1,
+      "x": 0,
+      "y": 1536,
+      "w": 256,
+      "h": 256
+    },
+    "portrait_smile": {
+      "anchor": [
+        128,
+        128
+      ],
+      "page": 1,
+      "x": 256,
+      "y": 1536,
+      "w": 256,
+      "h": 256
+    },
+    "portrait_laugh": {
+      "anchor": [
+        128,
+        128
+      ],
+      "page": 1,
+      "x": 512,
+      "y": 1536,
+      "w": 256,
+      "h": 256
+    },
+    "portrait_excited": {
+      "anchor": [
+        128,
+        128
+      ],
+      "page": 1,
+      "x": 768,
+      "y": 1536,
+      "w": 256,
+      "h": 256
+    },
+    "portrait_sad": {
+      "anchor": [
+        128,
+        128
+      ],
+      "page": 1,
+      "x": 1024,
+      "y": 1536,
+      "w": 256,
+      "h": 256
+    },
+    "portrait_cry": {
+      "anchor": [
+        128,
+        128
+      ],
+      "page": 1,
+      "x": 1280,
+      "y": 1536,
+      "w": 256,
+      "h": 256
+    },
+    "portrait_angry": {
+      "anchor": [
+        128,
+        128
+      ],
+      "page": 1,
+      "x": 1536,
+      "y": 1536,
+      "w": 256,
+      "h": 256
+    },
+    "portrait_annoyed": {
+      "anchor": [
+        128,
+        128
+      ],
+      "page": 1,
+      "x": 1792,
+      "y": 1536,
+      "w": 256,
+      "h": 256
+    },
+    "portrait_embarrassed": {
+      "anchor": [
+        128,
+        128
+      ],
+      "page": 1,
+      "x": 0,
+      "y": 1792,
+      "w": 256,
+      "h": 256
+    },
+    "portrait_shy": {
+      "anchor": [
+        128,
+        128
+      ],
+      "page": 1,
+      "x": 256,
+      "y": 1792,
+      "w": 256,
+      "h": 256
+    },
+    "portrait_surprised": {
+      "anchor": [
+        128,
+        128
+      ],
+      "page": 1,
+      "x": 512,
+      "y": 1792,
+      "w": 256,
+      "h": 256
+    },
+    "portrait_shocked": {
+      "anchor": [
+        128,
+        128
+      ],
+      "page": 1,
+      "x": 768,
+      "y": 1792,
+      "w": 256,
+      "h": 256
+    },
+    "portrait_confused": {
+      "anchor": [
+        128,
+        128
+      ],
+      "page": 1,
+      "x": 1024,
+      "y": 1792,
+      "w": 256,
+      "h": 256
+    },
+    "portrait_think": {
+      "anchor": [
+        128,
+        128
+      ],
+      "page": 1,
+      "x": 1280,
+      "y": 1792,
+      "w": 256,
+      "h": 256
+    },
+    "portrait_sleepy": {
+      "anchor": [
+        128,
+        128
+      ],
+      "page": 1,
+      "x": 1536,
+      "y": 1792,
+      "w": 256,
+      "h": 256
+    },
+    "portrait_determined": {
+      "anchor": [
+        128,
+        128
+      ],
+      "page": 1,
+      "x": 1792,
+      "y": 1792,
+      "w": 256,
+      "h": 256
+    }
+  },
+  "animations": {
+    "idle_S": {
+      "frames": [
+        "walk_S_0",
+        "walk_S_1"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "walk_S": {
+      "frames": [
+        "walk_S_2",
+        "walk_S_3",
+        "walk_S_4",
+        "walk_S_5"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "run_S": {
+      "frames": [
+        "run_S_0",
+        "run_S_1",
+        "run_S_2",
+        "run_S_3"
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    "jump_S": {
+      "frames": [
+        "run_S_4",
+        "run_S_5",
+        "run_S_5",
+        "run_S_4",
+        "walk_S_0"
+      ],
+      "fps": 8,
+      "loop": false
+    },
+    "crouch_S": {
+      "frames": [
+        "walk_S_0",
+        "action_S_0",
+        "action_S_1"
+      ],
+      "fps": 7,
+      "loop": false
+    },
+    "interact_S": {
+      "frames": [
+        "walk_S_0",
+        "action_S_2",
+        "action_S_2",
+        "walk_S_0"
+      ],
+      "fps": 7,
+      "loop": false
+    },
+    "push_S": {
+      "frames": [
+        "action_S_3",
+        "action_S_4"
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    "pull_pose_S": {
+      "frames": [
+        "action_S_5"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "pickup_pose_S": {
+      "frames": [
+        "action_S_1"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "hurt_S": {
+      "frames": [
+        "walk_S_0",
+        "reaction_S_0",
+        "walk_S_0"
+      ],
+      "fps": 7,
+      "loop": false
+    },
+    "fall_S": {
+      "frames": [
+        "reaction_S_1",
+        "reaction_S_2"
+      ],
+      "fps": 5,
+      "loop": false
+    },
+    "recover_S": {
+      "frames": [
+        "reaction_S_2",
+        "reaction_S_3",
+        "reaction_S_4",
+        "reaction_S_5"
+      ],
+      "fps": 5,
+      "loop": false
+    },
+    "sit_S": {
+      "frames": [
+        "reaction_S_3"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "tired_S": {
+      "frames": [
+        "reaction_S_4"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "idle_N": {
+      "frames": [
+        "walk_N_0",
+        "walk_N_1"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "walk_N": {
+      "frames": [
+        "walk_N_2",
+        "walk_N_3",
+        "walk_N_4",
+        "walk_N_5"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "run_N": {
+      "frames": [
+        "run_N_0",
+        "run_N_1",
+        "run_N_2",
+        "run_N_3"
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    "jump_N": {
+      "frames": [
+        "run_N_4",
+        "run_N_5",
+        "run_N_5",
+        "run_N_4",
+        "walk_N_0"
+      ],
+      "fps": 8,
+      "loop": false
+    },
+    "crouch_N": {
+      "frames": [
+        "walk_N_0",
+        "action_N_0",
+        "action_N_1"
+      ],
+      "fps": 7,
+      "loop": false
+    },
+    "interact_N": {
+      "frames": [
+        "walk_N_0",
+        "action_N_2",
+        "action_N_2",
+        "walk_N_0"
+      ],
+      "fps": 7,
+      "loop": false
+    },
+    "push_N": {
+      "frames": [
+        "action_N_3",
+        "action_N_4"
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    "pull_pose_N": {
+      "frames": [
+        "action_N_5"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "pickup_pose_N": {
+      "frames": [
+        "action_N_1"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "hurt_N": {
+      "frames": [
+        "walk_N_0",
+        "reaction_N_0",
+        "walk_N_0"
+      ],
+      "fps": 7,
+      "loop": false
+    },
+    "fall_N": {
+      "frames": [
+        "reaction_N_1",
+        "reaction_N_2"
+      ],
+      "fps": 5,
+      "loop": false
+    },
+    "recover_N": {
+      "frames": [
+        "reaction_N_2",
+        "reaction_N_3",
+        "reaction_N_4",
+        "reaction_N_5"
+      ],
+      "fps": 5,
+      "loop": false
+    },
+    "sit_N": {
+      "frames": [
+        "reaction_N_3"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "tired_N": {
+      "frames": [
+        "reaction_N_4"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "idle_W": {
+      "frames": [
+        "walk_W_0",
+        "walk_W_1"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "walk_W": {
+      "frames": [
+        "walk_W_2",
+        "walk_W_3",
+        "walk_W_4",
+        "walk_W_5"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "run_W": {
+      "frames": [
+        "run_W_0",
+        "run_W_1",
+        "run_W_2",
+        "run_W_3"
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    "jump_W": {
+      "frames": [
+        "run_W_4",
+        "run_W_5",
+        "run_W_5",
+        "run_W_4",
+        "walk_W_0"
+      ],
+      "fps": 8,
+      "loop": false
+    },
+    "crouch_W": {
+      "frames": [
+        "walk_W_0",
+        "action_W_0",
+        "action_W_1"
+      ],
+      "fps": 7,
+      "loop": false
+    },
+    "interact_W": {
+      "frames": [
+        "walk_W_0",
+        "action_W_2",
+        "action_W_2",
+        "walk_W_0"
+      ],
+      "fps": 7,
+      "loop": false
+    },
+    "push_W": {
+      "frames": [
+        "action_W_3",
+        "action_W_4"
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    "pull_pose_W": {
+      "frames": [
+        "action_W_5"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "pickup_pose_W": {
+      "frames": [
+        "action_W_1"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "hurt_W": {
+      "frames": [
+        "walk_W_0",
+        "reaction_W_0",
+        "walk_W_0"
+      ],
+      "fps": 7,
+      "loop": false
+    },
+    "fall_W": {
+      "frames": [
+        "reaction_W_1",
+        "reaction_W_2"
+      ],
+      "fps": 5,
+      "loop": false
+    },
+    "recover_W": {
+      "frames": [
+        "reaction_W_2",
+        "reaction_W_3",
+        "reaction_W_4",
+        "reaction_W_5"
+      ],
+      "fps": 5,
+      "loop": false
+    },
+    "sit_W": {
+      "frames": [
+        "reaction_W_3"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "tired_W": {
+      "frames": [
+        "reaction_W_4"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "idle_E": {
+      "frames": [
+        "walk_E_0",
+        "walk_E_1"
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "walk_E": {
+      "frames": [
+        "walk_E_2",
+        "walk_E_3",
+        "walk_E_4",
+        "walk_E_5"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "run_E": {
+      "frames": [
+        "run_E_0",
+        "run_E_1",
+        "run_E_2",
+        "run_E_3"
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    "jump_E": {
+      "frames": [
+        "run_E_4",
+        "run_E_5",
+        "run_E_5",
+        "run_E_4",
+        "walk_E_0"
+      ],
+      "fps": 8,
+      "loop": false
+    },
+    "crouch_E": {
+      "frames": [
+        "walk_E_0",
+        "action_E_0",
+        "action_E_1"
+      ],
+      "fps": 7,
+      "loop": false
+    },
+    "interact_E": {
+      "frames": [
+        "walk_E_0",
+        "action_E_2",
+        "action_E_2",
+        "walk_E_0"
+      ],
+      "fps": 7,
+      "loop": false
+    },
+    "push_E": {
+      "frames": [
+        "action_E_3",
+        "action_E_4"
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    "pull_pose_E": {
+      "frames": [
+        "action_E_5"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "pickup_pose_E": {
+      "frames": [
+        "action_E_1"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "hurt_E": {
+      "frames": [
+        "walk_E_0",
+        "reaction_E_0",
+        "walk_E_0"
+      ],
+      "fps": 7,
+      "loop": false
+    },
+    "fall_E": {
+      "frames": [
+        "reaction_E_1",
+        "reaction_E_2"
+      ],
+      "fps": 5,
+      "loop": false
+    },
+    "recover_E": {
+      "frames": [
+        "reaction_E_2",
+        "reaction_E_3",
+        "reaction_E_4",
+        "reaction_E_5"
+      ],
+      "fps": 5,
+      "loop": false
+    },
+    "sit_E": {
+      "frames": [
+        "reaction_E_3"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "tired_E": {
+      "frames": [
+        "reaction_E_4"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "emote_neutral": {
+      "frames": [
+        "emote_neutral"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "emote_smile": {
+      "frames": [
+        "emote_smile"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "emote_laugh": {
+      "frames": [
+        "emote_laugh"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "emote_excited": {
+      "frames": [
+        "emote_excited"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "emote_sad": {
+      "frames": [
+        "emote_sad"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "emote_cry": {
+      "frames": [
+        "emote_cry"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "emote_angry": {
+      "frames": [
+        "emote_angry"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "emote_annoyed": {
+      "frames": [
+        "emote_annoyed"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "emote_embarrassed": {
+      "frames": [
+        "emote_embarrassed"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "emote_shy": {
+      "frames": [
+        "emote_shy"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "emote_surprised": {
+      "frames": [
+        "emote_surprised"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "emote_shocked": {
+      "frames": [
+        "emote_shocked"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "emote_confused": {
+      "frames": [
+        "emote_confused"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "emote_think": {
+      "frames": [
+        "emote_think"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "emote_sleepy": {
+      "frames": [
+        "emote_sleepy"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "emote_celebrate": {
+      "frames": [
+        "emote_celebrate"
+      ],
+      "fps": 1,
+      "loop": true
+    }
+  },
+  "effects": [
+    "echo",
+    "rewind",
+    "freeze",
+    "accelerate",
+    "shift",
+    "dissolve",
+    "reappear"
+  ],
+  "notes": [
+    "4 source orientations; W walk is mirrored from E because source rows face the same direction. Diagonals use fallback.",
+    "Short loops and static poses, not production-validated full animation.",
+    "Props and effects are separate runtime elements."
+  ]
