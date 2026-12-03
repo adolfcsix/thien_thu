@@ -6,12 +6,32 @@ from playwright.sync_api import Error
 
 
 def wait_for_worker(page, expression, *, arg=None, timeout=60_000):
+    # WebKit may throttle a background observer after the last controlled
+    # client closes. Keep the observer visible during natural activation.
+    webkit = page.context.browser.browser_type.name == 'webkit'
+    if webkit:
+        page.bring_to_front()
+        timeout = max(timeout, 120_000)
     deadline = monotonic() + timeout / 1000
+    next_observe = monotonic() + 5
     while monotonic() < deadline:
+        # Evaluate the resolved value; do not treat a Promise as a pass.
         if page.evaluate(expression, arg):
             return
-        page.wait_for_timeout(250)
-    raise AssertionError(f'Service worker did not reach the expected state: {expression}')
+        if webkit and monotonic() >= next_observe:
+            page.bring_to_front()
+            next_observe = monotonic() + 5
+        page.wait_for_timeout(500 if webkit else 250)
+    state = page.evaluate("""async () => ({
+        visibility: document.visibilityState,
+        controller: navigator.serviceWorker.controller?.state || null,
+        registrations: (await navigator.serviceWorker.getRegistrations()).map(r => ({
+            scope: r.scope, active: r.active?.state || null,
+            waiting: r.waiting?.state || null, installing: r.installing?.state || null
+        })),
+        caches: await caches.keys()
+    })""")
+    raise AssertionError(f'Service worker did not reach the expected state: {expression}; observed={state}')
 
 
 def acquire_first_worker(page, url, timeout=90_000):
@@ -21,10 +41,12 @@ def acquire_first_worker(page, url, timeout=90_000):
     # Close that tab while an out-of-scope page keeps the context running.
     if context.browser.browser_type.name == 'webkit':
         probe = context.new_page()
+        probe.bring_to_front()
         probe.goto(urljoin(url, '../probe.html'), wait_until='domcontentloaded')
         assert probe.evaluate('navigator.serviceWorker.controller === null')
         page.close()
         page = context.new_page()
+        page.bring_to_front()
         page.goto(url, wait_until='domcontentloaded')
         probe.close()
     page.bring_to_front()
