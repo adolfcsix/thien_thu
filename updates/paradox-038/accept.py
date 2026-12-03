@@ -56,7 +56,7 @@ try:
         page.get_by_role('button',name='Quay lại cài đặt',exact=True).click()
         page.locator('.graphics40 [data-mode=ultra]').click()
         assert page.evaluate("perfMode==='ultra' && localStorage.getItem('paradox-perf11')==='ultra'")
-        page.locator('.graphics40 [data-mode=30]').click()
+        page.locator('.graphics40 [data-mode="30"]').click()
         page.get_by_role('button',name='Đổi nhân vật · Tút',exact=True).click()
         saved=page.evaluate("localStorage.getItem('paradox-chapter10')")
         page.get_by_role('button',name='Chọn Tút',exact=True).click()
@@ -72,6 +72,9 @@ try:
         # Extra sectors cannot be bypassed by reaching the goal alone.
         state=page.evaluate("""()=>{let outcome={};for(const index of [5,6]){beginRoom(index);let before=!canFinish40();if(index===5){echoes=[{...active().plates[0]}];seqPos=active().sequence.length}else syncUntil=tick+360;p={x:850,y:380};tickExtra40();let armed=extra40.armed;for(const i of extraLayouts40[index].order){const n=extraLayouts40[index].nodes[i];p={x:n.x,y:n.y};tickExtra40();p={x:810,y:380};tickExtra40()}outcome[index]=before&&armed&&canFinish40();echoes=[]}beginRoom(0);return outcome}""")
         assert all(state.values()),state
+        state=page.evaluate("""()=>{beginRoom(7);extra40.armed=true;p={x:840,y:350};tickExtra40();let trap=extra40.mistakes===1&&p.x===788;beginRoom(8);extra40.armed=true;p={x:775,y:210};tickExtra40();let armed=extra40.deadline>0;extra40.clock=extra40.deadline;p={x:830,y:380};tickExtra40();let expired=extra40.mistakes===1&&extra40.seq===0;beginRoom(9);extra40.armed=true;p={x:930,y:245};tickExtra40();let decoy=extra40.mistakes===1&&!canFinish40();beginRoom(0);return {trap,armed,expired,decoy}}""")
+        assert all(state.values()),state
+        print('PASS forest sectors: hazard, local timeout and decoy')
         print('PASS fixed modal header, grouped menu, roster, graphics selection and extended stages')
         # Drive simulation ticks with the same controls and collision code as gameplay.
         state=page.evaluate("""()=>{close();beginRoom(0);let result={};for(const [key,side] of [['ArrowRight','E'],['ArrowLeft','W']]){p={x:220,y:380};keys={[key]:true};let frames=new Set(),x=p.x;for(let i=0;i<24;i++){simulate();frames.add(anim.frame)}result[side]={frames:frames.size,dx:p.x-x};clearInput()}return result}""")
