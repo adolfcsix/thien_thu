@@ -26,14 +26,22 @@ for(const [i,l] of trialLevels41.entries()){
 }
 const trial41={active:false,level:0,unlocked:0,deaths:0,totalDeaths:0,clock:0,elapsed:0,checkpoint:0,best:{},keyFound:false,doorStep:0,reverseOn:false,frameCount:0,lastDraw:0,drawCost:0,drawBudget:0,variant:0,fallTimers:{},reactiveTimers:{},landingTimers:{},counterTimers:{},lastMove:0,gravity:1,memoryPassed:new Set(),memoryPart:0,sector:0,ride:-1,fakeSince:{},shadowTrack:[],shadowSegment:-1,shadowNext:0,shadowHead:0,chaseX:null,jumps:0,prevX:85,prevY:310,prevWalk:0,prevPoseTime:0,visualSX:1,visualSY:1,visualLean:0,renderTime:0,poseTime:0,airTime:0,landTime:1,landImpact:0,launchTime:1,camX:0,x:85,y:310,vx:0,vy:0,ground:false,coyote:0,jumpBuffer:0,dir:'E',walk:0,trapClock:[],collapsed:[],doorMoved:false,finished:false,acc:0,last:0,raf:0,keys:{},touch:new Map()};
 const trialW41=1000,trialH41=400,floor41=310,roof41=92;
-let trialLayer41,trialCanvas41,trialCtx41,trialStatus41,trialTitle41;
+let trialLayer41,trialCanvas41,trialCtx41,trialStatus41,trialTitle41,deathFX46=null;
 try{const z=JSON.parse(localStorage.getItem('paradox-trials41')||'{}');trial41.unlocked=Math.min(trialLevels41.length,Math.max(0,Number(z.unlocked)||0));trial41.totalDeaths=Math.max(0,Number(z.deaths)||0);if(z.best&&typeof z.best==='object')trial41.best=z.best}catch{}
 function saveTrial41(){try{localStorage.setItem('paradox-trials41',JSON.stringify({unlocked:trial41.unlocked,deaths:trial41.totalDeaths,best:trial41.best}))}catch{}}
 function resetTrial41(i=trial41.level,keepCheckpoint=false){
- const t=trial41;t.level=Math.max(0,Math.min(trialLevels41.length-1,i));if(!keepCheckpoint){t.checkpoint=0;t.elapsed=0;t.deaths=0}t.x=t.checkpoint||85;t.y=floor41;t.vx=0;t.vy=0;t.ground=true;t.coyote=.09;t.jumpBuffer=0;t.clock=0;t.dir='E';t.walk=0;t.trapClock=[];t.collapsed=[];t.doorMoved=false;t.doorStep=0;t.keyFound=false;if(!keepCheckpoint)t.variant=0;t.fallTimers={};t.reactiveTimers={};t.landingTimers={};t.counterTimers={};t.lastMove=0;t.gravity=1;t.memoryPassed=new Set();t.memoryPart=Math.max(0,trialLevels41[t.level].memory?.findIndex(a=>a.at===(t.checkpoint||85))??0);t.sector=Math.max(0,trialLevels41[t.level].sectors.indexOf(t.checkpoint||85));t.ride=-1;t.fakeSince={};t.shadowTrack=[];t.shadowSegment=-1;t.shadowNext=0;t.shadowHead=0;t.chaseX=null;t.jumps=0;t.prevX=t.x;t.prevY=t.y;t.prevWalk=0;t.prevPoseTime=0;t.visualSX=1;t.visualSY=1;t.visualLean=0;t.renderTime=0;t.drawBudget=0;t.poseTime=0;t.airTime=0;t.landTime=1;t.landImpact=0;t.launchTime=1;t.camX=Math.max(0,t.x-280);t.reverseOn=false;t.finished=false;t.acc=0;t.last=0;t.lastDraw=0;t.keys={};t.touch.clear();trialLayer41.querySelector('[data-trial=next]').hidden=true;trialTitle41.textContent=String(t.level+1).padStart(2,'0')+' · '+trialLevels41[t.level].name;syncTrial41();
+ deathFX46=null;const t=trial41;t.slipTime=1;t.slipKind='';t.level=Math.max(0,Math.min(trialLevels41.length-1,i));if(!keepCheckpoint){t.checkpoint=0;t.elapsed=0;t.deaths=0}t.x=t.checkpoint||85;t.y=floor41;t.vx=0;t.vy=0;t.ground=true;t.coyote=.09;t.jumpBuffer=0;t.clock=0;t.dir='E';t.walk=0;t.trapClock=[];t.collapsed=[];t.doorMoved=false;t.doorStep=0;t.keyFound=false;if(!keepCheckpoint)t.variant=0;t.fallTimers={};t.reactiveTimers={};t.landingTimers={};t.counterTimers={};t.lastMove=0;t.gravity=1;t.memoryPassed=new Set();t.memoryPart=Math.max(0,trialLevels41[t.level].memory?.findIndex(a=>a.at===(t.checkpoint||85))??0);t.sector=Math.max(0,trialLevels41[t.level].sectors.indexOf(t.checkpoint||85));t.ride=-1;t.fakeSince={};t.shadowTrack=[];t.shadowSegment=-1;t.shadowNext=0;t.shadowHead=0;t.chaseX=null;t.jumps=0;t.prevX=t.x;t.prevY=t.y;t.prevWalk=0;t.prevPoseTime=0;t.visualSX=1;t.visualSY=1;t.visualLean=0;t.renderTime=0;t.drawBudget=0;t.poseTime=0;t.airTime=0;t.landTime=1;t.landImpact=0;t.launchTime=1;t.camX=Math.max(0,t.x-280);t.reverseOn=false;t.finished=false;t.acc=0;t.last=0;t.lastDraw=0;t.keys={};t.touch.clear();trialLayer41.querySelector('[data-trial=next]').hidden=true;trialTitle41.textContent=String(t.level+1).padStart(2,'0')+' · '+trialLevels41[t.level].name;syncTrial41();
 }
 function syncTrial41(){const l=trialLevels41[trial41.level],part=trial41.sector+1;trialStatus41.textContent='Thất bại '+trial41.deaths+' · Hoàn thành '+trial41.unlocked+'/'+trialLevels41.length+(l.sectors.length>1?' · Chặng '+part+'/'+l.sectors.length:'')+(trial41.checkpoint?' · Đã lưu điểm hồi sinh':'')}
-function dieTrial41(){trial41.deaths++;trial41.totalDeaths++;saveTrial41();resetTrial41(trial41.level,true)}
+const deathTypes46={void:{duration:.18,label:'Rơi vực'},collapse:{duration:.18,label:'Sàn sập'},crush:{duration:.28,label:'Vật thể đè'},spike:{duration:.22,label:'Trúng bẫy'},pursuit:{duration:.24,label:'Bị đuổi kịp'},memory:{duration:.20,label:'Sai quy luật'},shadow:{duration:.24,label:'Dư ảnh bắt kịp'},roof:{duration:.18,label:'Rơi khỏi trần'},retry:{duration:.18,label:'Thử lại'}};
+function dieTrial41(kind='retry'){
+ const t=trial41,type=deathTypes46[kind]||deathTypes46.retry;
+ // Preserve the collision frame; reset the simulation immediately, but hold presentation briefly.
+ const snap={...t,prevX:t.x,prevY:t.y,prevWalk:t.walk,prevPoseTime:t.poseTime};
+ t.deaths++;t.totalDeaths++;saveTrial41();resetTrial41(t.level,true);
+ deathFX46={kind,scene:snap,elapsed:0,last:null,duration:type.duration};trialTitle41.textContent=type.label;
+}
+function finishDeath46(){deathFX46=null;const t=trial41;t.last=0;t.acc=0;t.drawBudget=0;t.renderTime=0;t.keys={};t.touch.clear();trialTitle41.textContent=String(t.level+1).padStart(2,'0')+' · '+trialLevels41[t.level].name;syncTrial41()}
 function winTrial41(){const t=trial41;t.finished=true;t.unlocked=Math.max(t.unlocked,t.level+1);let seconds=Math.round(t.elapsed*100)/100;let old=t.best[t.level];if(!old||seconds<old.seconds)t.best[t.level]={seconds,deaths:t.deaths};saveTrial41();syncTrial41();trialTitle41.textContent=t.level===trialLevels41.length-1?'Đã vượt toàn bộ thử thách':'Đã vượt màn '+(t.level+1);trialLayer41.querySelector('[data-trial=next]').hidden=false}
 function solidTrial41(x,l){return !l.gaps.some(([a,b])=>x>a&&x<b)&&!(l.collapse||[]).some((a,i)=>trial41.collapsed[i]&&x>a.x&&x<a.x+a.w)}
 function trialInput41(key,down){if(!trial41.active)return;const t=trial41;if(key==='jump'&&down&&!t.keys.jump)t.jumpBuffer=.12;t.keys[key]=down}
@@ -66,38 +74,38 @@ function tickShadow41(l,t){
 function platformX45(a,clock){return a.x+(a.travel||0)*Math.sin(clock*2*Math.PI/(a.period||1))}
 function platformGone45(a,t,i){return a.fake&&t.fakeSince[i]!==undefined&&t.clock-t.fakeSince[i]>=.22}
 function tickTrial41(dt=1/60){
- const t=trial41;if(t.finished)return;const l=trialLevels41[t.level];t.prevX=t.x;t.prevY=t.y;t.prevWalk=t.walk;t.prevPoseTime=t.poseTime;t.clock+=dt;t.elapsed+=dt;t.poseTime+=dt;t.launchTime+=dt;t.landTime+=dt;const wasGround=t.ground,impact=t.vy*t.gravity;
+ const t=trial41;if(t.finished)return;const l=trialLevels41[t.level];t.prevX=t.x;t.prevY=t.y;t.prevWalk=t.walk;t.prevPoseTime=t.poseTime;t.clock+=dt;t.elapsed+=dt;t.poseTime+=dt;t.launchTime+=dt;t.landTime+=dt;t.slipTime=(t.slipTime??1)+dt;const wasGround=t.ground,impact=t.vy*t.gravity;
  let d=Number(!!t.keys.right)-Number(!!t.keys.left);if(l.reverse){if(!t.reverseOn&&t.x>=l.reverse[0]&&t.x<l.reverse[1])t.reverseOn=true;if(t.reverseOn&&t.x>l.reverse[1]+14)t.reverseOn=false;if(t.reverseOn)d=-d;}
  if(d&&t.lastMove&&d!==t.lastMove){for(const [i,a] of (l.counter||[]).entries())if(t.x>=a.start&&t.x<=a.end&&!t.counterTimers[i])t.counterTimers[i]={at:t.clock,x:Math.max(a.start+18,Math.min(a.end-18,t.x+d*54))}}if(d)t.lastMove=d;
  t.vx=d*245;if(d){t.dir=d>0?'E':'W';t.walk+=Math.abs(t.vx)*dt}
  const gravity=gravityAt41(l,t.x);if(gravity!==t.gravity){t.gravity=gravity;t.vy=0;t.ground=false;t.coyote=0;t.jumpBuffer=0}if(t.ground)t.coyote=.09;else t.coyote=Math.max(0,t.coyote-dt);
- if(t.jumpBuffer>0&&t.coyote>0){t.vy=-580*t.gravity;t.ground=false;t.coyote=0;t.jumpBuffer=0;t.jumps++;t.launchTime=0;t.airTime=0;t.landTime=1;for(const [i,a] of (l.reactive||[]).entries())if(t.x>a.trigger-150&&t.x<a.x+60&&t.reactiveTimers[i]===undefined)t.reactiveTimers[i]=t.clock;for(const [i,a] of (l.landing||[]).entries())if(t.x>=a.start&&t.x<=a.end&&!t.landingTimers[i])t.landingTimers[i]={at:t.clock,x:Math.max(a.min,Math.min(a.max,t.x+(d||1)*190+(t.variant-1)*25))}}
+ if(t.jumpBuffer>0&&t.coyote>0){t.vy=-580*t.gravity;t.ground=false;t.coyote=0;t.jumpBuffer=0;t.jumps++;t.launchTime=0;t.airTime=0;t.landTime=1;t.slipTime=1;t.slipKind='';for(const [i,a] of (l.reactive||[]).entries())if(t.x>a.trigger-150&&t.x<a.x+60&&t.reactiveTimers[i]===undefined)t.reactiveTimers[i]=t.clock;for(const [i,a] of (l.landing||[]).entries())if(t.x>=a.start&&t.x<=a.end&&!t.landingTimers[i])t.landingTimers[i]={at:t.clock,x:Math.max(a.min,Math.min(a.max,t.x+(d||1)*190+(t.variant-1)*25))}}
  t.jumpBuffer=Math.max(0,t.jumpBuffer-dt);
  const oldX=t.x,ride=(l.platforms||[])[t.ride],carry=t.ground&&ride&&!platformGone45(ride,t,t.ride)?platformX45(ride,t.clock)-platformX45(ride,t.clock-dt):0;t.ride=-1;let nx=Math.max(20,Math.min(worldWidth41(l)-20,t.x+t.vx*dt+carry)),ny=t.y+t.vy*dt;t.vy+=1480*dt*t.gravity;
  if(t.gravity<0){if(t.vy<=0&&t.y>=roof41&&ny<=roof41&&solidRoof41(l,nx)){ny=roof41;t.vy=0;t.ground=true}else t.ground=false}else if(t.vy>=0){let top=Infinity,platform=-1;for(const [i,a] of (l.platforms||[]).entries()){const x=platformX45(a,t.clock);if(!platformGone45(a,t,i)&&nx>x&&nx<x+a.w&&t.y<=a.y&&ny>=a.y&&a.y<top){top=a.y;platform=i}}if(t.y<=floor41&&ny>=floor41&&solidTrial41(nx,l)&&floor41<top){top=floor41;platform=-1}if(Number.isFinite(top)){ny=top;t.vy=0;t.ground=true;t.ride=platform;if(platform>=0&&l.platforms[platform].fake&&t.fakeSince[platform]===undefined)t.fakeSince[platform]=t.clock}else t.ground=false}else t.ground=false;
- t.x=nx;t.y=ny;if(t.ground){if(!wasGround&&impact>0){t.landTime=0;t.landImpact=Math.min(1,impact/580)}t.airTime=0}else t.airTime+=dt;
- if(!checkMemory41(l,t,oldX)||!tickShadow41(l,t)){dieTrial41();return}
+ t.x=nx;t.y=ny;if(wasGround&&!t.ground&&t.launchTime>.095&&t.vy*t.gravity>=0){t.slipTime=0;t.slipKind=ride?.fake&&platformGone45(ride,t,(l.platforms||[]).indexOf(ride))?'collapse':'void'}if(t.ground){t.slipTime=1;t.slipKind='';if(!wasGround&&impact>0){t.landTime=0;t.landImpact=Math.min(1,impact/580)}t.airTime=0}else t.airTime+=dt;
+ if(!checkMemory41(l,t,oldX)){dieTrial41('memory');return}if(!tickShadow41(l,t)){dieTrial41('shadow');return}
  for(const [i,a] of (l.collapse||[]).entries()){if(t.x>a.trigger&&t.trapClock[i]===undefined)t.trapClock[i]=t.clock;if(t.trapClock[i]!==undefined&&t.clock-t.trapClock[i]>.28)t.collapsed[i]=true}
- for(const a of l.spikes||[]){if(spikeActive41(a,t)&&t.x>a.x-10&&t.x<a.x+a.w+10&&t.y>floor41-26&&t.y<floor41+10){dieTrial41();return}}
- for(const a of l.ceiling||[]){if(t.x>a.trigger&&t.x>a.x-10&&t.x<a.x+a.w+10&&t.y<floor41-72&&t.y>floor41-145){dieTrial41();return}}
- for(const a of l.moving||[]){if(t.x>a.trigger){const x=movingX41(a,t);if(t.x>x-10&&t.x<x+a.w+10&&t.y>floor41-26&&t.y<floor41+10){dieTrial41();return}}}
+ for(const a of l.spikes||[]){if(spikeActive41(a,t)&&t.x>a.x-10&&t.x<a.x+a.w+10&&t.y>floor41-26&&t.y<floor41+10){dieTrial41('spike');return}}
+ for(const a of l.ceiling||[]){if(t.x>a.trigger&&t.x>a.x-10&&t.x<a.x+a.w+10&&t.y<floor41-72&&t.y>floor41-145){dieTrial41('crush');return}}
+ for(const a of l.moving||[]){if(t.x>a.trigger){const x=movingX41(a,t);if(t.x>x-10&&t.x<x+a.w+10&&t.y>floor41-26&&t.y<floor41+10){dieTrial41('spike');return}}}
  for(const [i,a] of (l.falling||[]).entries()){
   if(t.x>a.trigger&&t.x<a.x+80&&t.fallTimers[i]===undefined)t.fallTimers[i]=t.clock;
-  const age=fallAge41(a,t,i),x=fallX41(a,t);if(age>.72&&age<1.36&&Math.abs(t.x-x)<30&&t.y>floor41-110&&t.y<floor41+12){dieTrial41();return}
+  const age=fallAge41(a,t,i),x=fallX41(a,t);if(age>.72&&age<1.36&&Math.abs(t.x-x)<30&&t.y>floor41-110&&t.y<floor41+12){dieTrial41('crush');return}
  }
- for(const [i,a] of (l.reactive||[]).entries())if(reactiveOn41(a,t,i)&&t.x>a.x-10&&t.x<a.x+a.w+10&&t.y>floor41-26&&t.y<floor41+10){dieTrial41();return}
- for(const [i,a] of (l.landing||[]).entries()){const z=landingState41(a,t,i);if(z?.live&&Math.abs(t.x-z.x)<23&&t.y>floor41-24&&t.y<floor41+10){dieTrial41();return}}
- for(const [i,a] of (l.counter||[]).entries()){const z=counterState41(a,t,i);if(z?.live&&Math.abs(t.x-z.x)<20&&t.y>floor41-36&&t.y<floor41+10){dieTrial41();return}}
- if(l.pursuit){const a=l.pursuit;if(t.x>a.start&&t.x<a.end&&t.chaseX===null)t.chaseX=t.x-230;if(t.chaseX!==null){t.chaseX+=a.speed*dt;if(t.x>=a.end)t.chaseX=null;else if(t.x<t.chaseX+18){dieTrial41();return}}}
- for(const a of l.ceilingSpikes||[])if(t.x>a.trigger&&t.x>a.x-10&&t.x<a.x+a.w+10&&t.y<roof41+26&&t.y>roof41-10){dieTrial41();return}
- if(t.y>trialH41+80||t.y< -80){dieTrial41();return}
- if(l.memory){const sec=memorySection41(l,t),next=l.memory[t.memoryPart+1]?.at;if(next&&t.x>=next){if(!sec||!sec.gates.every(x=>t.memoryPassed.has(x))){dieTrial41();return}if(t.ground&&Math.abs(t.y-floor41)<1){t.memoryPart++;t.memoryPassed.clear()}else t.x=next-1}}
+ for(const [i,a] of (l.reactive||[]).entries())if(reactiveOn41(a,t,i)&&t.x>a.x-10&&t.x<a.x+a.w+10&&t.y>floor41-26&&t.y<floor41+10){dieTrial41('spike');return}
+ for(const [i,a] of (l.landing||[]).entries()){const z=landingState41(a,t,i);if(z?.live&&Math.abs(t.x-z.x)<23&&t.y>floor41-24&&t.y<floor41+10){dieTrial41('spike');return}}
+ for(const [i,a] of (l.counter||[]).entries()){const z=counterState41(a,t,i);if(z?.live&&Math.abs(t.x-z.x)<20&&t.y>floor41-36&&t.y<floor41+10){dieTrial41('spike');return}}
+ if(l.pursuit){const a=l.pursuit;if(t.x>a.start&&t.x<a.end&&t.chaseX===null)t.chaseX=t.x-230;if(t.chaseX!==null){t.chaseX+=a.speed*dt;if(t.x>=a.end)t.chaseX=null;else if(t.x<t.chaseX+18){dieTrial41('pursuit');return}}}
+ for(const a of l.ceilingSpikes||[])if(t.x>a.trigger&&t.x>a.x-10&&t.x<a.x+a.w+10&&t.y<roof41+26&&t.y>roof41-10){dieTrial41('spike');return}
+ if(t.y>trialH41+80||t.y< -80){dieTrial41(t.gravity<0?'roof':t.slipKind==='collapse'?'collapse':'void');return}
+ if(l.memory){const sec=memorySection41(l,t),next=l.memory[t.memoryPart+1]?.at;if(next&&t.x>=next){if(!sec||!sec.gates.every(x=>t.memoryPassed.has(x))){dieTrial41('memory');return}if(t.ground&&Math.abs(t.y-floor41)<1){t.memoryPart++;t.memoryPassed.clear()}else t.x=next-1}}
  else for(const point of l.checkpoints)if(t.ground&&Math.abs(t.y-floor41)<1&&Math.abs(t.x-point)<18&&point>t.checkpoint){t.checkpoint=point;syncTrial41()}
  const sector=l.memory?t.memoryPart:l.sectors.reduce((i,x,k)=>t.x>=x?k:i,0);if(sector!==t.sector){t.sector=sector;syncTrial41()}
  if(l.key&&t.ground&&Math.abs(t.x-l.key)<22)t.keyFound=true;
  const exit=exitTrial41(l,t);
  if(Math.abs(t.x-exit)<22&&t.ground){
-  if(l.memory&&(!memorySection41(l,t)?.gates.every(x=>t.memoryPassed.has(x))||t.memoryPart!==l.memory.length-1)){dieTrial41();return}
+  if(l.memory&&(!memorySection41(l,t)?.gates.every(x=>t.memoryPassed.has(x))||t.memoryPart!==l.memory.length-1)){dieTrial41('memory');return}
   if(l.key&&!t.keyFound){trialTitle41.textContent='Cửa đã khóa';return}
   if(l.doorRoute&&t.doorStep<l.doorRoute.length-1){t.doorStep++;trialTitle41.textContent='Cánh cửa lại đổi vị trí…';return}
   if(l.fakeExit&&!t.doorMoved){t.doorMoved=true;trialTitle41.textContent='Cánh cửa không ở nơi bạn nghĩ…'}
@@ -133,7 +141,8 @@ function trialPose43(t,walk=t.walk,poseTime=t.poseTime){
   else if(t.landTime<.17){phase='recover';frame=moving?run+'0':idle+'1';const q=1-(t.landTime-.085)/.085;sy=1+.025*q}
   else if(moving){phase='run';frame=run+Math.floor(walk/18)%4}
   else{phase='idle';frame=idle+Math.floor(poseTime*2)%2}
- }else if(t.launchTime<.095){phase='push';frame=run+'4';const q=Math.sin(Math.PI*Math.min(1,t.launchTime/.095));sy=1+.045*q;sx=1-.025*q;lean=moving?4:0}
+ }else if(t.slipTime<.13){phase=t.slipKind==='collapse'?'collapse':'slip';frame=run+'4';lean=12*(1-t.slipTime/.13);sx=1.02;sy=.98}
+ else if(t.launchTime<.095){phase='push';frame=run+'4';const q=Math.sin(Math.PI*Math.min(1,t.launchTime/.095));sy=1+.045*q;sx=1-.025*q;lean=moving?4:0}
  else if(vy< -105){phase='rise';frame=run+'5';sy=1.035;lean=moving?3:0}
  else if(vy<105){phase='apex';frame=run+'5';sx=1.025;sy=.975;lean=moving?1.5:0}
  else{phase='fall';frame=vy>430?run+'4':run+'5';sy=1.02;lean=moving?1:0}
@@ -150,8 +159,18 @@ function drawTutTrial43(g,t,alpha=1,dt=1/60){
  if(t.landTime<.18&&t.landImpact>.35){g.save();const p=t.landTime/.18;g.globalAlpha=.32*(1-p);g.fillStyle='#c3b192';for(let j=0;j<4;j++){const sign=j%2?1:-1,r=(6+9*p)*(1+Math.floor(j/2)*.6);g.fillRect(t.x+sign*r-1,t.y-flip*(3+9*p),3,2)}g.restore()}
  g.save();g.translate(v.x,v.y);g.scale(soft.sx,soft.sy*flip);g.rotate(soft.lean*Math.PI/180);anim.drawFrame(g,pose.frame,0,0,.30);g.restore();
 }
-function drawTrial41(alpha=1,visualDt=1/60){
- const t=trial41,l=trialLevels41[t.level],g=trialCtx41;if(!g)return;
+function drawDeath46(g,fx){
+ const t=fx.scene,p=Math.min(1,fx.elapsed/fx.duration),dir=t.dir==='W'?'W':'E',sign=dir==='W'?-1:1,flip=t.gravity<0?-1:1;
+ let x=t.x,y=t.y,sx=1,sy=1,angle=0,frame='run_'+dir+'_4';
+ if(fx.kind==='crush'){sx=1+.14*Math.sin(p*Math.PI);sy=1-.42*Math.min(1,p*2.8);frame='walk_'+dir+'_0'}
+ else if(fx.kind==='spike'){y-=flip*15*Math.sin(Math.PI*p);x-=sign*9*p;angle=-sign*14*Math.sin(Math.PI*p)}
+ else if(fx.kind==='void'||fx.kind==='roof'||fx.kind==='collapse'){y+=flip*28*p;x+=sign*7*p;angle=sign*18*p}
+ else{angle=sign*10*Math.sin(Math.PI*p);sx=1-.08*p;sy=1+.05*p}
+ if(pages.every(im=>im.complete&&im.naturalWidth)){g.save();g.globalAlpha=Math.max(0,1-p*p);g.translate(x,y);g.scale(sx,sy*flip);g.rotate(angle*Math.PI/180);anim.drawFrame(g,frame,0,0,.30);g.restore()}
+ if(fx.kind==='crush'||fx.kind==='spike'||fx.kind==='pursuit'){g.save();g.globalAlpha=.55*(1-p);g.fillStyle='#d8b397';for(let j=0;j<5;j++){const a=j*Math.PI*2/5;g.fillRect(x+Math.cos(a)*(9+22*p),y-flip*15+Math.sin(a)*(6+14*p),3,3)}g.restore()}
+}
+function drawTrial41(alpha=1,visualDt=1/60,fx=null){
+ const t=fx?fx.scene:trial41,l=trialLevels41[t.level],g=trialCtx41;if(!g)return;
  g.setTransform(trialCanvas41.width/trialW41,0,0,trialCanvas41.height/trialH41,0,0);
  const ww=worldWidth41(l),v=renderPosition44(t,alpha);t.camX=Math.max(0,Math.min(ww-trialW41,v.x-300));const art=makeArt41(t.level);tiledTrial41(g,art.bg,t.camX*.18);tiledTrial41(g,art.mid,t.camX*.52);g.save();g.translate(-t.camX,0);
  g.fillStyle='#b19b72';let start=0;const gaps=[...l.gaps,...(l.collapse||[]).filter((a,i)=>t.collapsed[i]).map(a=>[a.x,a.x+a.w])].sort((a,b)=>a[0]-b[0]);
@@ -171,13 +190,14 @@ function drawTrial41(alpha=1,visualDt=1/60){
  for(const [a,b] of l.gravityZones||[]){if(b<t.camX||a>t.camX+trialW41)continue;g.fillStyle='#a7a1ca10';g.fillRect(a,roof41,b-a,floor41-roof41);g.strokeStyle='#b4a4d5';g.lineWidth=2;for(let x of [a,b]){g.beginPath();g.moveTo(x,roof41);g.lineTo(x,floor41);g.stroke()}g.fillStyle='#c3b6de';g.font='bold 14px system-ui';g.fillText('↑',a+8,roof41+45)}
  if(l.gravityZones){g.save();g.translate(0,roof41+floor41);g.scale(1,-1);let x0=0;for(const [a,b] of [...(l.ceilingGaps||[]),[ww,ww]]){if(a>x0)stoneTrial41(g,art,x0,a,t.camX);x0=b}for(const a of l.ceilingSpikes||[])if(t.x>a.trigger)spikeArt41(g,a.x,a.w);g.restore()}
  const exit=exitTrial41(l,t);if(exit>=t.camX-32&&exit<=t.camX+trialW41+32)doorArt41(g,exit,!!l.key&&!t.keyFound);
- drawTutTrial43(g,t,alpha,visualDt);
+ if(fx)drawDeath46(g,fx);else drawTutTrial43(g,t,alpha,visualDt);
  g.restore();if(l.long){g.fillStyle='#d7be8e';g.fillRect(24,25,Math.max(0,Math.min(1,t.x/l.exit))*952,4)}
 }
 function frameTrial41(now){
  const t=trial41;t.raf=0;if(!t.active||document.hidden){t.last=0;return}
+ if(deathFX46){const fx=deathFX46;fx.elapsed+=fx.last===null?0:Math.min(.1,Math.max(0,(now-fx.last)/1000));fx.last=now;if(fx.elapsed>=fx.duration){finishDeath46();drawTrial41(1)}else drawTrial41(1,1/60,fx);t.raf=requestAnimationFrame(frameTrial41);return}
  const delta=t.last?Math.min(.1,Math.max(0,(now-t.last)/1000)):0;t.last=now;t.acc+=delta;
- let n=0;while(t.acc>=1/60&&n<6&&!t.finished){t.acc-=1/60;tickTrial41();n++}if(n===6)t.acc=Math.min(t.acc,1/60);
+ let n=0;while(t.acc>=1/60&&n<6&&!t.finished&&!deathFX46){t.acc-=1/60;tickTrial41();n++}if(n===6)t.acc=Math.min(t.acc,1/60);if(deathFX46){deathFX46.last=now;drawTrial41(1,1/60,deathFX46);t.raf=requestAnimationFrame(frameTrial41);return}
  const rate=quality===30||t.drawCost>9?30:60,interval=1/rate;
  t.drawBudget=Math.min(t.drawBudget+delta,interval*2);
  if(!t.renderTime||t.drawBudget+1e-6>=interval||t.finished){
@@ -187,7 +207,7 @@ function frameTrial41(now){
  }
  if(t.finished){t.last=0;t.acc=0;return}t.raf=requestAnimationFrame(frameTrial41)
 }
-function leaveTrial41(){const t=trial41;t.active=false;if(t.raf)cancelAnimationFrame(t.raf);t.raf=0;t.touch.clear();t.keys={};trialLayer41.hidden=true;close();invalidate()}
+function leaveTrial41(){deathFX46=null;const t=trial41;t.active=false;if(t.raf)cancelAnimationFrame(t.raf);t.raf=0;t.touch.clear();t.keys={};trialLayer41.hidden=true;close();invalidate()}
 function enterTrial41(i=Math.min(trial41.unlocked,trialLevels41.length-1)){if(trial41.active)return;close();paused=true;clearInput();stopAmbient34();trial41.active=true;trial41.deaths=0;trialLayer41.hidden=false;trialLayer41.querySelector('[data-trial=next]').hidden=true;resetTrial41(i);trial41.raf=requestAnimationFrame(frameTrial41)}
 function installTrial41(){
  trialLayer41=document.createElement('section');trialLayer41.id='trial41';trialLayer41.hidden=true;trialLayer41.innerHTML='<canvas width="1000" height="400" aria-label="Màn chơi vượt bẫy"></canvas><header><div><strong></strong><small></small></div><button data-trial="leave">×</button></header><footer><div><button data-trial="left" aria-label="Trái">◀</button><button data-trial="right" aria-label="Phải">▶</button></div><button data-trial="next" hidden>Tiếp màn</button><button data-trial="jump">Nhảy ↑</button></footer>';
@@ -197,5 +217,5 @@ function installTrial41(){
  for(const k of ['left','right','jump']){const el=trialLayer41.querySelector('[data-trial='+k+']');el.onpointerdown=e=>{e.preventDefault();el.setPointerCapture(e.pointerId);trial41.touch.set(e.pointerId,k);trialInput41(k,true)};for(const ev of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(ev,e=>{trial41.touch.delete(e.pointerId);trialInput41(k,[...trial41.touch.values()].includes(k))})}
  const map={ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',ArrowUp:'jump',w:'jump',' ':'jump'};
  for(const [event,down] of [['keydown',true],['keyup',false]])window.addEventListener(event,e=>{if(!trial41.active)return;if(e.key==='Escape'&&down){e.stopImmediatePropagation();leaveTrial41();return}if(map[e.key]){e.preventDefault();e.stopImmediatePropagation();trialInput41(map[e.key],down)}},true);
- document.addEventListener('visibilitychange',()=>{if(!trial41.active)return;trial41.keys={};trial41.touch.clear();trial41.last=0;if(document.hidden){cancelAnimationFrame(trial41.raf);trial41.raf=0;trial41.renderTime=0;trial41.drawBudget=0;trial41.prevX=trial41.x;trial41.prevY=trial41.y;trial41.prevWalk=trial41.walk;trial41.prevPoseTime=trial41.poseTime}else if(!trial41.raf&&!trial41.finished)trial41.raf=requestAnimationFrame(frameTrial41)});
+ document.addEventListener('visibilitychange',()=>{if(!trial41.active)return;trial41.keys={};trial41.touch.clear();trial41.last=0;if(document.hidden){if(deathFX46)deathFX46.last=null;cancelAnimationFrame(trial41.raf);trial41.raf=0;trial41.renderTime=0;trial41.drawBudget=0;trial41.prevX=trial41.x;trial41.prevY=trial41.y;trial41.prevWalk=trial41.walk;trial41.prevPoseTime=trial41.poseTime}else if(!trial41.raf&&!trial41.finished)trial41.raf=requestAnimationFrame(frameTrial41)});
 }
