@@ -42,15 +42,96 @@ try:
         page.wait_for_function("navigator.serviceWorker.controller && navigator.serviceWorker.controller.scriptURL.endsWith('/sw.js')",timeout=120000)
         page.set_viewport_size({'width':926,'height':428})
         card.click()
-        page.wait_for_function("typeof TOTAL!=='undefined' && TOTAL===27 && typeof pages!=='undefined' && pages.every(i=>i.complete&&i.naturalWidth)",timeout=90000)
+        page.wait_for_function("typeof TOTAL!=='undefined' && TOTAL===28 && typeof pages!=='undefined' && pages.every(i=>i.complete&&i.naturalWidth)",timeout=90000)
         page.wait_for_function("navigator.serviceWorker.controller && navigator.serviceWorker.controller.scriptURL.endsWith('/preview/paradox/sw.js')",timeout=120000)
+        # First-launch roster, grouped settings and fixed close control.
+        page.get_by_role('button',name='Bắt đầu với Tút',exact=True).click()
+        assert page.evaluate("localStorage.getItem('paradox-character40')")=='tut'
+        page.locator('#menu').click()
+        assert page.locator('.settings-group40').count()==5
+        assert not page.get_by_text('Early Access · V0.34',exact=True).is_visible()
+        assert not page.get_by_text('Bật mưa',exact=True).is_visible()
+        page.get_by_role('button',name='Hướng dẫn cơ chế',exact=True).click()
+        assert page.get_by_text('Dư ảnh & Quay ngược',exact=True).is_visible()
+        page.get_by_role('button',name='Quay lại cài đặt',exact=True).click()
+        page.locator('.graphics40 [data-mode=ultra]').click()
+        assert page.evaluate("perfMode==='ultra' && localStorage.getItem('paradox-perf11')==='ultra'")
+        page.locator('.graphics40 [data-mode="30"]').click()
+        page.get_by_role('button',name='Đổi nhân vật · Tút',exact=True).click()
+        saved=page.evaluate("localStorage.getItem('paradox-chapter10')")
+        page.get_by_role('button',name='Chọn Tút',exact=True).click()
+        assert page.evaluate("localStorage.getItem('paradox-chapter10')")==saved
+        page.locator('#close').click()
+        page.locator('#journal').click()
+        page.get_by_text('Chưa mở · 27',exact=True).click()
+        page.locator('.panel-body').evaluate("(el)=>el.scrollTop=el.scrollHeight")
+        assert page.locator('#close').is_visible()
+        assert page.locator('#close').evaluate("(el)=>{const r=el.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight}")
+        page.locator('#close').click()
+        assert page.locator('#modal').is_hidden()
+        # Extra sectors cannot be bypassed by reaching the goal alone.
+        state=page.evaluate("""()=>{let outcome={};for(const index of [5,6]){beginRoom(index);let before=!canFinish40();if(index===5){echoes=[{...active().plates[0]}];seqPos=active().sequence.length}else syncUntil=tick+360;p={x:850,y:380};tickExtra40();let armed=extra40.armed;for(const i of extraLayouts40[index].order){const n=extraLayouts40[index].nodes[i];p={x:n.x,y:n.y};tickExtra40();p={x:810,y:380};tickExtra40()}outcome[index]=before&&armed&&canFinish40();echoes=[]}beginRoom(0);return outcome}""")
+        assert all(state.values()),state
+        state=page.evaluate("""()=>{beginRoom(7);extra40.armed=true;p={x:840,y:350};tickExtra40();let trap=extra40.mistakes===1&&p.x===788;beginRoom(8);extra40.armed=true;p={x:775,y:210};tickExtra40();let armed=extra40.deadline>0;extra40.clock=extra40.deadline;p={x:830,y:380};tickExtra40();let expired=extra40.mistakes===1&&extra40.seq===0;beginRoom(9);extra40.armed=true;p={x:930,y:245};tickExtra40();let decoy=extra40.mistakes===1&&!canFinish40();beginRoom(0);return {trap,armed,expired,decoy}}""")
+        assert all(state.values()),state
+        print('PASS forest sectors: hazard, local timeout and decoy')
+        # Validate walkable paths through each changing maze phase, not teleport-only geometry.
+        state=page.evaluate("""()=>{const out={};for(const index of [10,12,14,16]){beginRoom(index);extra40.armed=true;const l=extraLayouts40[index];let start={x:800,y:380},ok=true;for(let stepIndex=0;stepIndex<l.order.length;stepIndex++){extra40.seq=stepIndex;const target=l.nodes[l.order[stepIndex]],q=[start],seen=new Set();let found=false;for(let k=0;k<q.length&&k<20000;k++){const a=q[k];if(dist(a,target)<20){found=true;break}for(const [dx,dy] of [[5,0],[-5,0],[0,5],[0,-5]]){const b={x:a.x+dx,y:a.y+dy},key=b.x+','+b.y;if(b.x<800||b.x>956||b.y<95||b.y>665||seen.has(key)||blocked(b.x,b.y))continue;seen.add(key);q.push(b)}}ok=ok&&found;start=target}out[index]=ok}beginRoom(0);return out}""")
+        assert all(state.values()),state
+        print('PASS four dynamic mazes: reachable objectives for each phase')
+
+        print('PASS fixed modal header, grouped menu, roster, graphics selection and extended stages')
+        # The independent platformer cannot change exploration save state.
+        page.locator('#menu').click()
+        page.get_by_role('button',name='Vượt màn Bẫy, nhảy, phản xạ').click()
+        assert page.get_by_role('button',name='01 · Sàn không đáng tin',exact=True).is_enabled()
+        assert page.get_by_role('button',name='02 · Cửa chạy trốn',exact=True).is_disabled()
+        page.get_by_role('button',name='01 · Sàn không đáng tin',exact=True).click()
+        assert page.locator('#trial41').is_visible()
+        state=page.evaluate("""()=>{const save=localStorage.getItem('paradox-chapter10');const before=trial41.totalDeaths;trial41.x=320;trial41.y=500;tickTrial41();const retry=trial41.totalDeaths===before+1&&trial41.x===85;resetTrial41(0);trialInput41('jump',true);tickTrial41();const jump=trial41.vy<0;resetTrial41(1);trial41.x=850;tickTrial41();const fake=trial41.doorMoved&&!trial41.finished;trial41.x=130;trial41.y=310;trial41.vy=0;tickTrial41();const win=trial41.finished&&trial41.unlocked>=2;leaveTrial41();return {retry,jump,fake,win,save:localStorage.getItem('paradox-chapter10')===save}}""")
+        assert all(state.values()),state
+        assert page.locator('#trial41').is_hidden()
+        print('PASS separate platformer mode, jumping, retry, deceptive door and independent progress')
+        # Replay legal keyboard-style movement/jump inputs through the actual game physics.
+        routes=[[[1,9,0],[1,9,0],[1,9,0],[1,49,54],[1,9,0],[1,9,0],[1,49,54],[1,49,54],[1,9,0],[1,3,0]],[[1,9,0],[1,3,0],[1,49,54],[1,49,36],[1,49,54],[1,49,36],[-1,49,54],[-1,49,42],[-1,49,30],[-1,49,54]],[[1,9,0],[1,9,0],[1,9,0],[1,9,0],[1,49,54],[1,49,42],[1,49,30],[1,49,54]],[[1,9,0],[1,9,0],[1,49,54],[1,3,0],[-1,3,0],[-1,49,48],[1,49,48],[1,49,42]],[[1,9,0],[1,9,0],[1,9,0],[1,49,54],[1,3,0],[1,49,42],[1,49,42],[1,49,48],[-1,49,54],[-1,49,54],[-1,49,24],[-1,9,0],[-1,49,54],[-1,9,0],[-1,9,0]],[[1,9,0],[1,9,0],[1,49,54],[1,49,54],[1,49,54],[1,9,0],[1,9,0],[1,9,0],[1,9,0],[1,3,0]],[[1,9,0],[1,9,0],[1,9,0],[1,49,54],[1,49,42],[1,9,0],[1,3,0],[1,3,0],[1,49,48],[1,9,0],[1,9,0],[1,3,0],[-1,9,0],[-1,9,0],[-1,49,54],[-1,49,54],[-1,49,54],[-1,9,0],[-1,9,0],[-1,3,0]],[[1,9,0],[1,9,0],[1,9,0],[1,3,0],[1,3,0],[1,49,36],[1,49,41],[1,12,0],[1,49,42],[1,49,40]],[[1,42,0],[1,49,30],[1,49,45],[1,9,0],[1,49,49],[1,31,0]],[[1,9,0],[1,9,0],[1,9,0],[1,49,54],[1,49,42],[1,9,0],[1,3,0],[1,3,0],[1,49,48],[1,9,0],[1,9,0],[1,3,0],[-1,9,0],[-1,9,0],[-1,49,54],[-1,49,54],[-1,49,54],[-1,9,0],[-1,9,0],[-1,3,0],[1,11,0],[1,49,54],[1,49,42],[1,9,0],[1,3,0],[1,3,0],[1,49,48],[1,9,0],[1,9,0],[1,3,0]]]
+        state=page.evaluate("""routes=>{const save=localStorage.getItem('paradox-chapter10'),before=localStorage.getItem('paradox-trials41');enterTrial41(0);const results=[];for(let i=0;i<routes.length;i++){resetTrial41(i);const deaths=trial41.totalDeaths;for(const [d,n,run] of routes[i]){trialInput41('jump',false);if(run)trialInput41('jump',true);for(let k=0;k<n&&!trial41.finished;k++){trialInput41('left',d<0&&(!run||k<run));trialInput41('right',d>0&&(!run||k<run));tickTrial41();}trialInput41('jump',false);if(trial41.finished||trial41.totalDeaths>deaths)break}results.push({level:i+1,win:trial41.finished,deaths:trial41.totalDeaths-deaths,x:trial41.x,y:trial41.y});}resetTrial41(7);trial41.x=520;tickTrial41();const savedPoint=trial41.checkpoint===520;dieTrial41();const retry=savedPoint&&trial41.x===520;leaveTrial41();if(before===null)localStorage.removeItem('paradox-trials41');else localStorage.setItem('paradox-trials41',before);return {results,retry,save:localStorage.getItem('paradox-chapter10')===save}}""",routes)
+        assert all(x['win'] and x['deaths']==0 for x in state['results']),state
+        assert state['retry'] and state['save'],state
+        print('PASS complete legal input routes across ten platformer stages and checkpoint')
+        # Investigation follow-ups require new evidence and a correct corroboration.
+        for i in range(17,27):
+            page.evaluate("(i)=>{close();beginRoom(i);if(i<23)caseSolved23=true;else if(i<25)solved27=true;else{done28=true;if(i===26)relay35.lit=true}hud();invalidate()}",i)
+            assert page.evaluate("!canFinishFollow42()")
+            page.evaluate("()=>actFollow42(2)")
+            assert page.get_by_text('Hãy kiểm tra cả hai chứng cứ bổ sung trước.',exact=True).is_visible()
+            page.locator('#close').click()
+            for j in range(2):
+                page.evaluate("(j)=>actFollow42(j)",j)
+                page.locator('#close').click()
+            page.evaluate("()=>actFollow42(2)")
+            page.locator('#extra button').nth(page.evaluate("(followup42[stageIndex].correct+1)%3")).click()
+            assert page.evaluate("followState42.errors===1&&!canFinishFollow42()")
+            page.locator('#extra button').nth(page.evaluate("followup42[stageIndex].correct")).click()
+            assert page.evaluate("canFinishFollow42()")
+            page.locator('#close').click()
+        print('PASS ten independent investigation, reflection, balance and delivery follow-up phases')
+
+        # Drive simulation ticks with the same controls and collision code as gameplay.
+        state=page.evaluate("""()=>{close();beginRoom(0);let result={};for(const [key,side] of [['ArrowRight','E'],['ArrowLeft','W']]){p={x:220,y:380};keys={[key]:true};let frames=new Set(),x=p.x;for(let i=0;i<24;i++){simulate();frames.add(anim.frame)}result[side]={frames:frames.size,dx:p.x-x};clearInput()}return result}""")
+        assert state['E']['frames']>=3 and state['E']['dx']>40,state
+        assert state['W']['frames']>=3 and state['W']['dx']<-40,state
+        # Exercise the production hazard rules, including a false plate and checkpoint retry.
+        state=page.evaluate("""()=>{beginRoom(27);function visit(x,y){p={x,y};tickDevil39();p={x:x+35,y};tickDevil39()}visit(220,235);let wrong=devil39.deaths===1&&devil39.checkpoint===0;visit(220,520);visit(220,235);visit(145,535);let first=devil39Gate(active().gates[0]);p={x:380,y:380};tickDevil39();let checkpoint=devil39.checkpoint===1;devil39.grace=0;devil39.clock=0;p={x:420,y:350};tickDevil39();let retry=devil39.deaths===2&&devil39.checkpoint===1&&p.x===380;devil39.grace=100;visit(410,245);visit(485,520);p={x:600,y:380};tickDevil39();visit(620,245);let fake=devil39.deaths===3&&devil39.checkpoint===2;devil39.grace=100;visit(680,520);visit(625,420);p={x:820,y:380};tickDevil39();devil39.grace=100;visit(850,490);visit(850,230);visit(910,530);let complete=devil39Opened();return {wrong,first,checkpoint,retry,fake,complete}}""")
+        assert all(state.values()),state
+        print('PASS v0.39 lateral frame cadence and four-sector trap progression')
+        begin=page.evaluate("()=>{beginRoom(0);backVillage();return true}")
         # Test persistence through the actual browser storage, not a mock.
         page.evaluate("()=>{progress=26;saveProgress()}")
         assert page.evaluate("JSON.parse(localStorage.getItem('paradox-chapter10')).progress") == 26
         page.wait_for_function("typeof idleAssets29!=='undefined' && Object.values(idleAssets29).every(a=>a.ready)",timeout=90000)
         ctx.set_offline(True)
         page.reload(wait_until='domcontentloaded')
-        page.wait_for_function("typeof TOTAL!=='undefined' && TOTAL===27 && progress===26 && pages.every(i=>i.complete&&i.naturalWidth)",timeout=90000)
+        page.wait_for_function("typeof TOTAL!=='undefined' && TOTAL===28 && progress===26 && pages.every(i=>i.complete&&i.naturalWidth)",timeout=90000)
         # A real offline launch must expose the return action on the integrated path.
         if page.locator('#close').is_visible():page.locator('#close').click()
         page.locator('#menu').click()
