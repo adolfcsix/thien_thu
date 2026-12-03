@@ -98,6 +98,12 @@ try:
         assert all(x['win'] and x['deaths']==0 for x in state['results']),state
         assert state['retry'] and state['save'],state
         print('PASS complete legal input routes across ten platformer stages and checkpoint')
+        # Replay all three deterministic variants of the long stage, including deliberate waits.
+        state=page.evaluate("""()=>{const before=localStorage.getItem('paradox-trials41');enterTrial41(10);const l=trialLevels41[10],out=[];for(let v=0;v<3;v++){resetTrial41(10);trial41.deaths=v;resetTrial41(10,true);const deaths=trial41.totalDeaths,choice=[0,58,63][v],positions=[...l.gaps.map(g=>({x:g[0]-25,jump:true})),...l.falling.map((f,i)=>({x:f.trigger+12,wait:i}))].sort((a,b)=>a.x-b.x);function move(d,n,j=false){trialInput41('jump',false);if(j)trialInput41('jump',true);for(let k=0;k<n&&!trial41.finished&&trial41.totalDeaths===deaths;k++){trialInput41('left',d<0);trialInput41('right',d>0);tickTrial41()}trialInput41('jump',false)}for(const a of positions){if(trial41.totalDeaths!==deaths||trial41.finished)break;let n=Math.round((a.x-trial41.x)/(245/60));if(n>0)move(1,n);if(trial41.totalDeaths!==deaths)break;if(a.jump)move(1,49,true);else if(choice&(1<<a.wait))move(0,90)}if(trial41.totalDeaths===deaths&&!trial41.finished)move(1,120);out.push({v,win:trial41.finished,checkpoint:trial41.checkpoint,seconds:trial41.elapsed,deaths:trial41.totalDeaths-deaths})}resetTrial41(10);trial41.x=1560;tickTrial41();dieTrial41();const retry=trial41.x===1560&&trial41.variant===1;resetTrial41(10);trial41.x=2000;tickTrial41();drawTrial41();const camera=trial41.camX>0&&trialCanvas41.width===1000&&trial41.chaseX!==null;leaveTrial41();if(before===null)localStorage.removeItem('paradox-trials41');else localStorage.setItem('paradox-trials41',before);return {out,retry,camera}}""")
+        assert all(v['win'] and v['deaths']==0 and v['checkpoint']==2900 and v['seconds']>15 for v in state['out']),state
+        assert state['retry'] and state['camera'],state
+        print('PASS long scrolling gauntlet: three legal input routes, changing traps, checkpoints and camera')
+
         # Investigation follow-ups require new evidence and a correct corroboration.
         for i in range(17,27):
             page.evaluate("(i)=>{close();beginRoom(i);if(i<23)caseSolved23=true;else if(i<25)solved27=true;else{done28=true;if(i===26)relay35.lit=true}hud();invalidate()}",i)
