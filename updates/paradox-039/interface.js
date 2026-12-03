@@ -42,7 +42,11 @@ function choose40(first=false){
 function arrangeMenu40(){
  const root=$('extra'),buttons=[...root.querySelectorAll('button')];root.replaceChildren();root.className='stack40';$('mp').textContent='Tùy chỉnh trải nghiệm của bạn.';
  const take=(group,pattern)=>{for(const b of buttons)if(pattern.test(b.textContent))group.append(b)};
- const play=group40(root,'Lối chơi');play.append(button40('Hướng dẫn cơ chế',help40));take(play,/^Nhịp chơi:|^Xem gợi ý$|^Bỏ dư ảnh cuối$/);
+ const play=group40(root,'Lối chơi');
+ const modes=document.createElement('div');modes.className='graphics40';
+ const adventure=button40('Khám phá',()=>close());adventure.setAttribute('aria-pressed','true');adventure.append(text40('small','Thế giới, NPC, dư ảnh'));
+ const challenge=button40('Vượt màn',trialMenu41);challenge.setAttribute('aria-pressed','false');challenge.append(text40('small','Bẫy, nhảy, phản xạ'));
+ modes.append(adventure,challenge);play.append(modes,button40('Hướng dẫn cơ chế',help40));take(play,/^Nhịp chơi:|^Xem gợi ý$|^Bỏ dư ảnh cuối$/);
  const sound=group40(root,'Âm thanh');take(sound,/^Âm môi trường:|^Âm phản hồi:/);
  graphics40(root);
  const character=group40(root,'Nhân vật');character.append(button40('Đổi nhân vật · Tút',()=>choose40(false)));
@@ -69,4 +73,11 @@ function installUI40(){
  journal=journal40;$('journal').onclick=journal40;$('menu').onclick=()=>notice('Cài đặt','','menu');
  modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-labelledby','mt');
  weather=false;
+}
+
+function trialMenu41(){
+ notice('Vượt màn','Chọn thử thách. Tiến trình Khám phá được giữ nguyên.');$('modal').dataset.page='trials';
+ const root=$('extra');root.className='stack40';const g=group40(root,'Thử thách · '+trial41.unlocked+'/'+trialLevels41.length);
+ for(const [i,l] of trialLevels41.entries()){const b=button40(String(i+1).padStart(2,'0')+' · '+l.name,()=>enterTrial41(i));b.disabled=i>trial41.unlocked;g.append(b)}
+ root.append(text40('p','Trái / phải · Nhảy. Thất bại hồi sinh ngay tại đầu màn. Tổng số lần thất bại: '+trial41.totalDeaths),button40('Quay lại cài đặt',()=>notice('Cài đặt','','menu')));
 }
