@@ -1,0 +1,5 @@
+#paradox-music{box-sizing:border-box;flex:1 0 100%;min-width:0;margin:0 0 8px;padding:8px 12px;border:1px solid #9e967467;border-radius:12px}
+#paradox-music legend{padding:0 6px}
+#paradox-music label{display:flex;align-items:center;flex-wrap:wrap;gap:0 12px;margin-top:4px}
+#paradox-music input{flex:1;min-width:96px;min-height:44px;accent-color:#f3ce93;touch-action:pan-x}
+#paradox-music small:empty{display:none}
