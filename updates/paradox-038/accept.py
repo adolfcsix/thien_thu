@@ -14,6 +14,28 @@ try:
         page.goto(url,wait_until='domcontentloaded')
         card=page.locator('.xi-paradox-preview a')
         card.wait_for()
+        # The five spotlight entries are permanent, while all new games go into the grid.
+        assert page.locator('#spotDots button').count()==5
+        assert page.locator('#spotDots button').evaluate_all("(nodes)=>nodes.map(n=>n.dataset.slide)")==['legacy','cubiq','block-nova','feather-fury','ky-vien']
+        assert page.locator('#spotIndex').inner_text().endswith(' / 5')
+        assert page.locator('#featured > article').count()==10
+        assert page.locator('#featured > article:last-child').get_attribute('data-game-id')=='paradox'
+        assert page.locator('#discover > .xi-learning').count()==1
+        assert page.locator('#discover > .xi-paradox-preview').count()==0
+        for width in [320,390,430]:
+            page.set_viewport_size({'width':width,'height':844})
+            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+            assert page.locator('#spotDots button').evaluate_all("(nodes)=>new Set(nodes.map(n=>Math.round(n.getBoundingClientRect().top))).size===1")
+        page.locator('#gameSearch').fill('PARADOX')
+        assert page.locator('#featured > article').count()==1
+        assert page.locator('#featured > article').get_attribute('data-game-id')=='paradox'
+        assert page.locator('#noGames').is_hidden()
+        page.locator('#gameSearch').fill('')
+        page.locator('#collections [data-collection=puzzle]').click()
+        assert card.is_visible()
+        page.locator('#collections [data-collection=all]').click()
+        assert page.locator('#featured > article:last-child').get_attribute('data-game-id')=='paradox'
+        page.set_viewport_size({'width':390,'height':844})
         page.wait_for_function("document.querySelector('.paradox-preview-cover')?.naturalWidth===1200")
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
         assert card.get_attribute('href')=='preview/paradox/'
