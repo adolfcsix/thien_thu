@@ -103,6 +103,13 @@ s=once(s,'</head>',"""<style>
 #trial41 button{min-width:56px;min-height:52px;font-size:18px;background:#19383ee0;touch-action:none}
 #trial41 footer div{display:flex;gap:10px}
 #trial41 [data-trial=jump]{min-width:88px}
+#trial41 header>div{min-width:0;max-width:calc(100% - 66px)}
+#trial41 header strong,#trial41 header small{overflow-wrap:anywhere}
+#trial41 footer button{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#trial41 footer{padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (pointer:fine) and (min-width:900px){#trial41 header,#trial41 footer{left:max(24px,env(safe-area-inset-left));right:max(24px,env(safe-area-inset-right))}#trial41 footer button{min-width:64px;min-height:52px}}
+@media (max-width:420px) and (orientation:portrait){#trial41 header strong{font-size:14px}#trial41 header small{font-size:11px}#trial41 footer{gap:6px}#trial41 footer div{gap:6px}#trial41 footer button{min-width:52px;padding-inline:10px}#trial41 [data-trial=jump]{min-width:72px}}
+
 </style></head>""")
 registration="""<script>if('serviceWorker' in navigator&&location.protocol!=='file:'){navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{});}</script>"""
 s=once(s,'</head>','<link rel="stylesheet" href="music.css"></head>')
