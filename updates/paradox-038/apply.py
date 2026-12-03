@@ -44,8 +44,8 @@ s=once(s,'return released.length>1&&!spotPaused','return spotlightGames.length>1
 s=once(s,"(released.indexOf(chosen)+1)+' / '+released.length","(spotlightGames.indexOf(chosen)+1)+' / '+spotlightGames.length")
 s=once(s,"for(const g of released){const b=btn('','spot-dot'","for(const g of spotlightGames){const b=btn('','spot-dot'")
 # Preview stays in the main game grid, not the learning banner or managed game registry.
-s=once(s,"$('noGames').hidden=filtered.length!==0;$('searchResult').textContent=q?"+chr(96)+"\${filtered.length}/\${released.length} trò chơi"+chr(96)+":'';", """const showParadox=(collection==='all'||collection==='puzzle')&&(!q||['paradox','nghịch lý thời gian','giải đố','phiêu lưu'].some(t=>t.includes(q)));if(showParadox)f.append($('paradoxGameTemplate').content.firstElementChild.cloneNode(true));$('noGames').hidden=filtered.length+Number(showParadox)!==0;$('searchResult').textContent=q?(filtered.length+Number(showParadox))+'/'+(released.length+1)+' trò chơi':'';""".replace('\\$','$'))
-s=once(s,"$('gameCount').textContent="+chr(96)+"\${released.length} trò chơi"+chr(96)+";","$('gameCount').textContent=(released.length+1)+' trò chơi';")
+s=once(s,"$('noGames').hidden=filtered.length!==0;$('searchResult').textContent=q?"+chr(96)+"${filtered.length}/${released.length} trò chơi"+chr(96)+":'';", """const showParadox=(collection==='all'||collection==='puzzle')&&(!q||['paradox','nghịch lý thời gian','giải đố','phiêu lưu'].some(t=>t.includes(q)));if(showParadox)f.append($('paradoxGameTemplate').content.firstElementChild.cloneNode(true));$('noGames').hidden=filtered.length+Number(showParadox)!==0;$('searchResult').textContent=q?(filtered.length+Number(showParadox))+'/'+(released.length+1)+' trò chơi':'';""")
+s=once(s,"$('gameCount').textContent="+chr(96)+"${released.length} trò chơi"+chr(96)+";","$('gameCount').textContent=(released.length+1)+' trò chơi';")
 p.write_text(s,encoding='utf-8')
 subprocess.run(['node','--input-type=module','--check','-'],input=s,text=True,check=True)
 with (site/'hub.css').open('a',encoding='utf-8') as f:
