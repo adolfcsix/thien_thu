@@ -81,6 +81,17 @@ try:
         print('PASS four dynamic mazes: reachable objectives for each phase')
 
         print('PASS fixed modal header, grouped menu, roster, graphics selection and extended stages')
+        # The independent platformer cannot change exploration save state.
+        page.locator('#menu').click()
+        page.get_by_role('button',name='Vượt màn Bẫy, nhảy, phản xạ').click()
+        assert page.get_by_role('button',name='01 · Sàn không đáng tin',exact=True).is_enabled()
+        assert page.get_by_role('button',name='02 · Cửa chạy trốn',exact=True).is_disabled()
+        page.get_by_role('button',name='01 · Sàn không đáng tin',exact=True).click()
+        assert page.locator('#trial41').is_visible()
+        state=page.evaluate("""()=>{const save=localStorage.getItem('paradox-chapter10');const before=trial41.totalDeaths;trial41.x=320;trial41.y=500;tickTrial41();const retry=trial41.totalDeaths===before+1&&trial41.x===85;resetTrial41(0);trialInput41('jump',true);tickTrial41();const jump=trial41.vy<0;resetTrial41(1);trial41.x=850;tickTrial41();const fake=trial41.doorMoved&&!trial41.finished;trial41.x=130;trial41.y=310;trial41.vy=0;tickTrial41();const win=trial41.finished&&trial41.unlocked>=2;leaveTrial41();return {retry,jump,fake,win,save:localStorage.getItem('paradox-chapter10')===save}}""")
+        assert all(state.values()),state
+        assert page.locator('#trial41').is_hidden()
+        print('PASS separate platformer mode, jumping, retry, deceptive door and independent progress')
         # Drive simulation ticks with the same controls and collision code as gameplay.
         state=page.evaluate("""()=>{close();beginRoom(0);let result={};for(const [key,side] of [['ArrowRight','E'],['ArrowLeft','W']]){p={x:220,y:380};keys={[key]:true};let frames=new Set(),x=p.x;for(let i=0;i<24;i++){simulate();frames.add(anim.frame)}result[side]={frames:frames.size,dx:p.x-x};clearInput()}return result}""")
         assert state['E']['frames']>=3 and state['E']['dx']>40,state
