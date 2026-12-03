@@ -53,6 +53,7 @@ with tempfile.TemporaryDirectory() as tmp:
    old['garden-through-time']['availableVersion']='1.0.1';old['garden-through-time']['updateAvailable']=True
    old['traffic-loop']={'ready':False,'installedVersion':None,'availableVersion':'1.0.1','updateAvailable':False,'needsRepair':False,'bytes':0,'activeBytes':0,'backupBytes':0}
    old['xivora-world']={'ready':False,'installedVersion':None,'availableVersion':'0.146','updateAvailable':False,'needsRepair':False,'bytes':0,'activeBytes':0,'backupBytes':0}
+   old['paradox']={**old['xivora-world'],'availableVersion':'0.38'}
    assert rpc(page,'DETAILS')['value']==old;assert page.evaluate("async()=> (await caches.keys()).filter(k=>k.includes(':game:')).sort()")==names
    ctx.set_offline(True);assert not rpc(page,'UPDATE','feather-fury')['ok'];assert rpc(page,'DETAILS')['value']==old
    page.goto(gameurl);page.locator('#canvas').wait_for();assert page.locator('#xi-gesture-162').count()==0;assert page.locator('#coins').inner_text()=='12345';page.locator('#menu').click();page.get_by_role('button',name='Về sảnh Xi',exact=True).click();page.get_by_role('button',name='Xác nhận về sảnh',exact=True).click();page.locator('#discover h2').wait_for();preserved=page.evaluate('(k)=>localStorage.getItem(k)',oldkey)
