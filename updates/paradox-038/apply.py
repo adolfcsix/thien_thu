@@ -37,22 +37,26 @@ assert hashlib.sha256(payload).hexdigest() == '875622969f30cdb00040220ed307e6aab
 namespace = 'xi:game:paradox:'
 enums = {
     'paradox-amb34': ['on', 'off'],
+    'paradox-character40': ['tut'],
     'paradox-ch1': ['1'],
     'paradox-intro10': ['1'],
-    'paradox-perf11': ['auto', '30', '60'],
+    'paradox-perf11': ['auto', '30', '60', 'ultra'],
     'paradox-sound27': ['on', 'off'],
     'paradox-time19': ['relaxed', 'challenge'],
 }
 keys = sorted([*enums, 'paradox-butterfly17', 'paradox-chapter10',
-               'paradox-mill18', 'paradox-mystery15', 'paradox-relic14', 'paradox-secrets16'])
-html = payload.decode('utf-8')
+               'paradox-trials41', 'paradox-mill18', 'paradox-mystery15', 'paradox-relic14', 'paradox-secrets16'])
+sys.path.insert(0, str(src.parent / 'paradox-039'))
+from build import upgrade
+
+html = upgrade(payload.decode('utf-8'), src, once)
 storage_keys = set(re.findall(r"""localStorage\.[gs]etItem\(['"](paradox-[\w-]+)['"]""", html))
 assert storage_keys == set(keys), storage_keys
 for key in keys:
     html, count = re.subn(r"(['\"])" + re.escape(key) + r"\1", lambda m: m[1] + namespace + key + m[1], html)
     assert count > 0
 migration = f"""<script>(()=>{{
-  const ns={json.dumps(namespace)},keys={json.dumps(keys)},marker=ns+'preview-migration-v1';
+  const ns={json.dumps(namespace)},keys={json.dumps(keys)},marker=ns+'preview-migration-v2';
   try {{
     if(localStorage.getItem(marker)!==null)return;
     for(const key of keys){{
@@ -65,7 +69,6 @@ migration = f"""<script>(()=>{{
 html = once(html, '</head>', migration + '<link rel="stylesheet" href="music.css"></head>')
 rain = """let b=document.createElement('button');b.textContent=weather?'Tắt mưa':'Bật mưa';b.onclick=()=>{weather=!weather;b.textContent=weather?'Tắt mưa':'Bật mưa';invalidate()};$('extra').append(b);"""
 html = once(html, rain, '')
-html = once(html, "if(kind==='menu'){let ab=", "if(kind==='menu'){window.paradoxMusic?.addSettings($('extra'));let ab=")
 html = once(html, '</body>', '<script src="music.js"></script></body>')
 entry = 'games/paradox/index.html'
 game = site / entry
@@ -113,11 +116,11 @@ shutil.copyfile(cover, site / 'assets/paradox-cover.webp')
 meta = root / 'integration/games.json'
 catalog = json.loads(meta.read_text(encoding='utf-8'))
 assert catalog['hubVersion'] == '1.35.1'
-catalog['hubVersion'] = '1.35.4'
+catalog['hubVersion'] = '1.35.5'
 catalog['games'].append(dict(
     id='paradox', title='PARADOX', subtitle='Nghịch lý thời gian · Early Access',
-    genre='Giải đố · Phiêu lưu', description='Cùng Tút giải 27 thử thách thời gian và tìm 6 bí ẩn ngoài trời.',
-    badge='Early Access', preferLatestOnLaunch=True, status='released', version='0.38.2', offline=True, runtime='static-web', contract=1,
+    genre='Giải đố · Phiêu lưu', description='Cùng Tút qua 28 thử thách Khám phá và 21 màn Vượt màn.',
+    badge='Early Access', preferLatestOnLaunch=True, status='released', version='0.39', offline=True, runtime='static-web', contract=1,
     entry=entry, returnToHub='../../', cover='assets/paradox-cover.webp',
     save=dict(namespace=namespace, keys=[namespace + key for key in [*keys, 'music']]),
     files=[entry, *(f'games/paradox/{name}' for name in audio_files)],
@@ -157,8 +160,8 @@ guides = json.loads(hub[guide_start:guide_end])
 guides['paradox'] = [
     ['Mục tiêu', 'Dẫn Tút qua các thử thách và khám phá bí ẩn ở làng, rừng và bến phà.'],
     ['Điều khiển', 'Dùng cần ảo hoặc phím WASD và phím mũi tên để di chuyển. Chạm nút tương tác khi đứng gần vật thể.'],
+    ['Vượt màn', 'Mở Cài đặt → Vượt màn để chọn thử thách. Di chuyển trái, phải và nhảy. Khi gặp bẫy, bạn hồi sinh tại điểm hồi sinh gần nhất.'],
     ['Vòng thời gian', 'Dùng Quay ngược để bóng vọng lặp lại hành động của lượt trước. Phối hợp với bóng vọng để giữ công tắc và mở lối.'],
-    ['Tiến trình', 'Tiến trình và thiết lập lưu trên thiết bị. Mở menu trong game để về sảnh Xi Universe.'],
 ]
 hub = hub[:guide_start] + json.dumps(guides, ensure_ascii=False, separators=(',', ':')) + hub[guide_end:]
 save_start = hub.index('function validateSaves')
@@ -205,7 +208,7 @@ with zipfile.ZipFile(kit, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=6
 
 p = root / 'tests/browser.py'
 test = p.read_text(encoding='utf-8')
-test = once(test, ":learn-0161-theme3'}", "'}").replace("1.35.1", "1.35.4")
+test = once(test, ":learn-0161-theme3'}", "'}").replace("1.35.1", "1.35.5")
 test = once(test, "'traffic-loop','xivora-world']", "'traffic-loop','xivora-world','paradox']")
 test = once(test, 'XI_CATALOG.games.length===9', 'XI_CATALOG.games.length===10')
 test = once(test, "#featured article').length===9", "#featured article').length===10")
@@ -222,13 +225,13 @@ test = once(p.read_text(encoding='utf-8'), ".length,10)});", ".length,11)});")
 p.write_text(once(test, ".length,9)});", ".length,10)});"), encoding='utf-8')
 
 p = root / 'tools/verify-source.py'
-check = once(p.read_text(encoding='utf-8'), "'xivora-world':'0.146'}", "'xivora-world':'0.146','paradox':'0.38.2'}")
-p.write_text(once(check, "'1.35.1'", "'1.35.4'"), encoding='utf-8')
+check = once(p.read_text(encoding='utf-8'), "'xivora-world':'0.146'}", "'xivora-world':'0.146','paradox':'0.39'}")
+p.write_text(once(check, "'1.35.1'", "'1.35.5'"), encoding='utf-8')
 assert all(sha(path) == digest for path, digest in protected.items()), 'An approved game was changed'
 lock_path = root / 'source-lock.json'
 lock = json.loads(lock_path.read_text(encoding='utf-8'))
 lock['hubVersion'] = catalog['hubVersion']
-lock['games']['paradox'] = '0.38.2'
+lock['games']['paradox'] = '0.39'
 lock['files'] = {path.relative_to(root).as_posix(): sha(path) for path in sorted(root.rglob('*'))
                  if path.is_file() and path != lock_path}
 write_json(lock_path, lock)
