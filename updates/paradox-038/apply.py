@@ -1,6 +1,6 @@
 """Add a separately cached PARADOX Early Access preview without changing the approved game catalog."""
 from pathlib import Path
-import hashlib,json,re,subprocess,sys,zipfile
+import hashlib,json,re,shutil,subprocess,sys,zipfile
 root=Path(sys.argv[1]).resolve()
 site=root/'site';src=Path(__file__).resolve().parent
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
@@ -105,17 +105,48 @@ s=once(s,'</head>',"""<style>
 #trial41 [data-trial=jump]{min-width:88px}
 </style></head>""")
 registration="""<script>if('serviceWorker' in navigator&&location.protocol!=='file:'){navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{});}</script>"""
-s=once(s,'</body>',registration+'</body>')
+s=once(s,'</head>','<link rel="stylesheet" href="music.css"></head>')
+s=once(s,'</body>','<script src="music.js"></script>'+registration+'</body>')
 target=site/'preview/paradox';target.mkdir(parents=True,exist_ok=False)
 app=target/'index.html';app.write_text(s,encoding='utf-8')
 for js in re.findall(r'<script[^>]*>(.*?)</script>',s,re.S):
     subprocess.run(['node','--check','-'],input=js,text=True,check=True)
 worker=target/'sw.js'
-worker.write_text("""const scope=self.registration.scope,cache='xi:paradox-preview:'+scope+':0.39-ea1',entry=new URL('index.html',scope).href,expected='"""+sha(app)+"""';
+audio_files=['music.js','music.css','paradox-theme.mp3']
+for name in audio_files:
+    shutil.copyfile(src/'audio'/name,target/name)
+files={name:sha(target/name) for name in ['index.html',*audio_files]}
+worker.write_text("""const scope=self.registration.scope;
+const prefix='xi:paradox-preview:'+scope+':';
+const cache=prefix+'0.39-music1';
+const entry=new URL('index.html',scope).href;
+const files="""+json.dumps(files)+""";
+const urls=new Set(Object.keys(files).map(name=>new URL(name,scope).href));
 async function digest(b){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b)),x=>x.toString(16).padStart(2,'0')).join('')}
-self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(cache);try{const r=await fetch(entry,{cache:'reload'});if(!r.ok||await digest(await r.clone().arrayBuffer())!==expected)throw Error('PARADOX integrity mismatch');await c.put(entry,r);await self.skipWaiting()}catch(err){await caches.delete(cache);throw err}})()));
-self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('xi:paradox-preview:'+scope+':')&&k!==cache)await caches.delete(k);await self.clients.claim()})()));
-self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||e.request.mode!=='navigate'||!(u.origin+u.pathname===entry||u.origin+u.pathname===scope))return;e.respondWith((async()=>{const c=await caches.open(cache);return await c.match(entry)||fetch(e.request)})())});
+self.addEventListener('install',event=>event.waitUntil((async()=>{
+  const saved=await caches.open(cache);
+  try {
+    for(const [name,expected] of Object.entries(files)){
+      const url=new URL(name,scope).href;
+      const response=await fetch(url,{cache:'reload'});
+      if(!response.ok||await digest(await response.clone().arrayBuffer())!==expected)throw Error('PARADOX integrity mismatch: '+name);
+      await saved.put(url,response);
+    }
+    await self.skipWaiting();
+  }catch(error){await caches.delete(cache);throw error}
+})()));
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
+  for(const name of await caches.keys())if(name.startsWith(prefix)&&name!==cache)await caches.delete(name);
+  await self.clients.claim();
+})()));
+self.addEventListener('fetch',event=>{
+  if(event.request.method!=='GET')return;
+  const requested=new URL(event.request.url);
+  const path=requested.origin+requested.pathname;
+  const url=path===scope?entry:path;
+  if(!urls.has(url))return;
+  event.respondWith((async()=>await (await caches.open(cache)).match(url)||fetch(event.request))());
+});
 """,encoding='utf-8')
 subprocess.run(['node','--check',str(worker)],check=True)
 cover=src/'cover.webp'

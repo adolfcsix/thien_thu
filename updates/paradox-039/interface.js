@@ -47,7 +47,7 @@ function arrangeMenu40(){
  const adventure=button40('Khám phá',()=>close());adventure.setAttribute('aria-pressed','true');adventure.append(text40('small','Thế giới, NPC, dư ảnh'));
  const challenge=button40('Vượt màn',trialMenu41);challenge.setAttribute('aria-pressed','false');challenge.append(text40('small','Bẫy, nhảy, phản xạ'));
  modes.append(adventure,challenge);play.append(modes,button40('Hướng dẫn cơ chế',help40));take(play,/^Nhịp chơi:|^Xem gợi ý$|^Bỏ dư ảnh cuối$/);
- const sound=group40(root,'Âm thanh');take(sound,/^Âm môi trường:|^Âm phản hồi:/);
+ const sound=group40(root,'Âm thanh');window.paradoxMusic?.addSettings(sound);take(sound,/^Âm môi trường:|^Âm phản hồi:/);
  graphics40(root);
  const character=group40(root,'Nhân vật');character.append(button40('Đổi nhân vật · Tút',()=>choose40(false)));
  const system=group40(root,'Thế giới & hệ thống');take(system,/^Chuyển sang|^Về làng$|^Về sảnh Xi Universe$/);

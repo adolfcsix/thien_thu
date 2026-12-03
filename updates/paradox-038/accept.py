@@ -1,5 +1,5 @@
 """Real browser gate for PARADOX Early Access, without changing main catalog."""
-import argparse,functools,http.server,threading
+import argparse,functools,http.server,os,threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 ap=argparse.ArgumentParser();ap.add_argument('--engine',required=True);ap.add_argument('--site',required=True);args=ap.parse_args()
@@ -8,8 +8,17 @@ threading.Thread(target=server.serve_forever,daemon=True).start()
 url=f'http://127.0.0.1:{server.server_port}/'
 try:
     with sync_playwright() as pw:
-        browser=getattr(pw,args.engine).launch()
+        browser=getattr(pw,args.engine).launch(**({'executable_path':os.environ['XI_TEST_BROWSER']} if os.environ.get('XI_TEST_BROWSER') else {}))
         ctx=browser.new_context(viewport={'width':390,'height':844},has_touch=True)
+        ctx.add_init_script("""if(window.AudioBufferSourceNode){
+          const original=AudioBufferSourceNode.prototype.start;
+          window.paradoxLoops=[];
+          AudioBufferSourceNode.prototype.start=function(...args){
+            const result=original.apply(this,args);
+            if(this.loop&&this.buffer?.duration>150)window.paradoxLoops.push(this);
+            return result;
+          };
+        }""")
         page=ctx.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
         page.goto(url,wait_until='domcontentloaded')
         card=page.locator('.xi-paradox-preview a')
@@ -51,6 +60,12 @@ try:
         assert page.locator('.settings-group40').count()==5
         assert not page.get_by_text('Early Access · V0.34',exact=True).is_visible()
         assert not page.get_by_text('Bật mưa',exact=True).is_visible()
+        assert not page.get_by_text('Tắt mưa',exact=True).is_visible()
+        music=page.locator('#paradox-music')
+        assert music.get_by_role('button',name='Nhạc nền: Bật',exact=True).is_visible()
+        page.wait_for_function("paradoxLoops.length===1&&paradoxLoops[0].context.state==='running'")
+        music.get_by_role('slider').fill('31')
+        assert page.evaluate("JSON.parse(localStorage.getItem('xi:game:paradox:music')).volume") == .31
         page.get_by_role('button',name='Hướng dẫn cơ chế',exact=True).click()
         assert page.get_by_text('Dư ảnh & Quay ngược',exact=True).is_visible()
         page.get_by_role('button',name='Quay lại cài đặt',exact=True).click()
@@ -92,9 +107,11 @@ try:
         assert page.get_by_role('button',name='02 · Cửa chạy trốn',exact=True).is_disabled()
         page.get_by_role('button',name='01 · Sàn không đáng tin',exact=True).click()
         assert page.locator('#trial41').is_visible()
+        assert page.evaluate("paradoxLoops.length===1&&paradoxLoops[0].context.state==='running'")
         state=page.evaluate("""()=>{const save=localStorage.getItem('paradox-chapter10');const before=trial41.totalDeaths;trial41.x=320;trial41.y=500;tickTrial41();const retry=trial41.totalDeaths===before+1&&trial41.x===85;resetTrial41(0);trialInput41('jump',true);tickTrial41();const jump=trial41.vy<0;resetTrial41(1);trial41.x=850;tickTrial41();const fake=trial41.doorMoved&&!trial41.finished;trial41.x=130;trial41.y=310;trial41.vy=0;tickTrial41();const win=trial41.finished&&trial41.unlocked>=2;leaveTrial41();return {retry,jump,fake,win,save:localStorage.getItem('paradox-chapter10')===save}}""")
         assert all(state.values()),state
         assert page.locator('#trial41').is_hidden()
+        assert page.evaluate("paradoxLoops.length===1&&paradoxLoops[0].context.state==='running'")
         print('PASS separate platformer mode, jumping, retry, deceptive door and independent progress')
         # Replay legal keyboard-style movement/jump inputs through the actual game physics.
         routes=[[[1,9,0],[1,9,0],[1,9,0],[1,49,54],[1,9,0],[1,9,0],[1,49,54],[1,49,54],[1,9,0],[1,3,0],[1,64,0],[1,49,34],[0,24,0],[1,32,0],[1,49,49],[1,35,0],[1,49,49],[1,75,0]],[[1,9,0],[1,3,0],[1,49,54],[1,49,36],[1,49,54],[1,49,36],[-1,49,54],[-1,49,42],[-1,49,30],[-1,49,54]],[[1,9,0],[1,9,0],[1,9,0],[1,9,0],[1,49,54],[1,49,42],[1,49,30],[1,49,54],[1,44,0],[1,49,49],[1,32,0],[1,49,49],[1,16,0],[1,49,49],[1,24,0],[1,54,0],[1,49,49],[1,83,0]],[[1,9,0],[1,9,0],[1,49,54],[1,3,0],[-1,3,0],[-1,49,48],[1,49,48],[1,49,42],[1,68,0],[1,49,33],[0,28,0],[1,180,0],[1,49,33],[0,28,0],[1,73,0],[1,49,33],[0,28,0],[1,101,0]],[[1,9,0],[1,9,0],[1,9,0],[1,49,54],[1,3,0],[1,49,42],[1,49,42],[1,49,48],[-1,49,54],[-1,49,54],[-1,49,24],[-1,9,0],[-1,49,54],[-1,9,0],[-1,9,0]],[[1,9,0],[1,9,0],[1,49,54],[1,49,54],[1,49,54],[1,9,0],[1,9,0],[1,9,0],[1,9,0],[1,3,0],[1,53,0],[1,49,49],[1,18,0],[1,49,49],[1,63,0],[1,49,49],[1,13,0],[1,49,49],[1,26,0],[1,49,49],[1,58,0]],[[1,9,0],[1,9,0],[1,9,0],[1,49,54],[1,49,42],[1,9,0],[1,3,0],[1,3,0],[1,49,48],[1,9,0],[1,9,0],[1,3,0],[-1,9,0],[-1,9,0],[-1,49,54],[-1,49,54],[-1,49,54],[-1,9,0],[-1,9,0],[-1,3,0]],[[1,9,0],[1,9,0],[1,9,0],[1,3,0],[1,3,0],[1,49,36],[1,49,41],[1,12,0],[1,49,42],[1,49,40]],[[1,42,0],[1,49,30],[1,49,45],[1,9,0],[1,49,49],[1,31,0],[1,61,0],[1,49,49],[1,49,49],[1,49,0],[1,49,49],[1,36,0],[1,71,0],[1,49,49],[1,109,0]],[[1,9,0],[1,9,0],[1,9,0],[1,49,54],[1,49,42],[1,9,0],[1,3,0],[1,3,0],[1,49,48],[1,9,0],[1,9,0],[1,3,0],[-1,9,0],[-1,9,0],[-1,49,54],[-1,49,54],[-1,49,54],[-1,9,0],[-1,9,0],[-1,3,0],[1,11,0],[1,49,54],[1,49,42],[1,9,0],[1,3,0],[1,3,0],[1,49,48],[1,9,0],[1,9,0],[1,3,0]]]
