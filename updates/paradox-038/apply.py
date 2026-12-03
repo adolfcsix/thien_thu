@@ -31,24 +31,46 @@ cover=src/'cover.webp'
 assert sha(cover)=='9c8baa97ba1b39e7ebad545e2bd815c2b04c7e44231dda51cf6565b6c81cd29e','PARADOX cover checksum mismatch'
 (site/'assets/paradox-cover.webp').write_bytes(cover.read_bytes())
 p=site/'index.html';s=p.read_text(encoding='utf-8')
-card='<section class="xi-paradox-preview" aria-labelledby="paradoxPreviewTitle"><article class="panel"><img class="paradox-preview-cover" src="assets/paradox-cover.webp" width="1200" height="675" alt="" decoding="async"><div class="paradox-preview-copy"><span>EARLY ACCESS · V0.38</span><h4 id="paradoxPreviewTitle">PARADOX</h4><p>Nghịch lý thời gian · 27 thử thách, 6 bí ẩn ngoài trời</p></div><a href="preview/paradox/">Chơi thử PARADOX <span aria-hidden="true">→</span></a></article></section>'
-p.write_text(once(s,'<div class="browse-tools">',card+'<div class="browse-tools">'),encoding='utf-8')
+card='<template id="paradoxGameTemplate"><article class="featured xi-paradox-preview" data-game-id="paradox" aria-label="PARADOX"><div class="cover"><img class="cover-art paradox-preview-cover" src="assets/paradox-cover.webp" width="1200" height="675" alt="" decoding="async"><span class="cover-label">Early Access</span></div><div class="detail"><div class="sub">Giải đố · Phiêu lưu</div><h3>PARADOX</h3><div class="subtitle">Nghịch lý thời gian</div><p>27 thử thách, 6 bí ẩn ngoài trời</p><div class="status">V0.38 · Early Access</div><div class="actions"><a class="primary" href="preview/paradox/">Chơi thử PARADOX <span aria-hidden="true">→</span></a></div></div></article></template>'
+p.write_text(once(s,'<div id="featured"></div>', '<div id="featured"></div>'+card),encoding='utf-8')
+p=site/'hub.js';s=p.read_text(encoding='utf-8')
+# Pin the original five titles rather than slicing a mutable catalog.
+s=once(s,'let featuredId=null,spotPaused=false,spotTimer=null;',"""const spotlightIds=['legacy','cubiq','block-nova','feather-fury','ky-vien'];
+const spotlightGames=spotlightIds.map(id=>released.find(g=>g.id===id)).filter(Boolean);
+let featuredId=null,spotPaused=false,spotTimer=null;""")
+s=once(s,'return released.find(g=>g.id===featuredId)||released.find(g=>g.id===recent[0])||released[0]','return spotlightGames.find(g=>g.id===featuredId)||spotlightGames.find(g=>g.id===recent[0])||spotlightGames[0]')
+s=once(s,'const i=released.indexOf(featuredGame());if(i<0)return;featuredId=released[(i+delta+released.length)%released.length].id','const i=spotlightGames.indexOf(featuredGame());if(i<0)return;featuredId=spotlightGames[(i+delta+spotlightGames.length)%spotlightGames.length].id')
+s=once(s,'return released.length>1&&!spotPaused','return spotlightGames.length>1&&!spotPaused')
+s=once(s,"(released.indexOf(chosen)+1)+' / '+released.length","(spotlightGames.indexOf(chosen)+1)+' / '+spotlightGames.length")
+s=once(s,"for(const g of released){const b=btn('','spot-dot'","for(const g of spotlightGames){const b=btn('','spot-dot'")
+# Preview stays in the main game grid, not the learning banner or managed game registry.
+s=once(s,"$('noGames').hidden=filtered.length!==0;$('searchResult').textContent=q?"+chr(96)+"\${filtered.length}/\${released.length} trò chơi"+chr(96)+":'';", """const showParadox=(collection==='all'||collection==='puzzle')&&(!q||['paradox','nghịch lý thời gian','giải đố','phiêu lưu'].some(t=>t.includes(q)));if(showParadox)f.append($('paradoxGameTemplate').content.firstElementChild.cloneNode(true));$('noGames').hidden=filtered.length+Number(showParadox)!==0;$('searchResult').textContent=q?(filtered.length+Number(showParadox))+'/'+(released.length+1)+' trò chơi':'';""".replace('\\$','$'))
+s=once(s,"$('gameCount').textContent="+chr(96)+"\${released.length} trò chơi"+chr(96)+";","$('gameCount').textContent=(released.length+1)+' trò chơi';")
+p.write_text(s,encoding='utf-8')
+subprocess.run(['node','--input-type=module','--check','-'],input=s,text=True,check=True)
 with (site/'hub.css').open('a',encoding='utf-8') as f:
     f.write("""
-.xi-paradox-preview{margin:14px 0 20px;min-width:0}
-.xi-paradox-preview article{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(125deg,var(--surface-raised),var(--surface));color:var(--ink)}
-.paradox-preview-cover{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;border-radius:14px;background:var(--surface)}
-.paradox-preview-copy{min-width:0}.paradox-preview-copy>span{font:650 10px system-ui,sans-serif;letter-spacing:1px;color:var(--gold)}.paradox-preview-copy h4{font:650 23px/1.1 Georgia,serif;margin:5px 0;color:var(--ink)}.paradox-preview-copy p{font:500 12px/1.4 system-ui,sans-serif;margin:0;color:var(--muted)}
-.xi-paradox-preview a{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:12px;min-height:48px;padding:10px 14px;border-radius:14px;background:var(--gold);color:var(--accent-ink);font:750 15px system-ui,sans-serif;text-decoration:none}.xi-paradox-preview a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
-@media(min-width:700px){.xi-paradox-preview article{grid-template-columns:minmax(220px,1fr) minmax(0,1fr) auto}.xi-paradox-preview a{grid-column:auto;min-width:170px}}
+/* Fixed five-item carousel: deliberate rows, never random flex wrapping. */
+#spotlightControls.spot-controls:not([hidden]){display:grid;grid-template-columns:44px auto 44px auto;justify-content:center;align-items:center;gap:4px 8px;margin:8px 0 16px}
+#spotlightControls #spotDots{grid-column:1/-1;grid-row:1;flex-wrap:nowrap;justify-self:center;display:flex;gap:0}
+#spotlightControls #spotPrev{grid-column:1;grid-row:2}
+#spotlightControls #spotIndex{grid-column:2;grid-row:2;text-align:center;white-space:nowrap}
+#spotlightControls #spotNext{grid-column:3;grid-row:2}
+#spotlightControls #spotPause{grid-column:4;grid-row:2;white-space:nowrap}
+#spotDots .spot-dot{width:44px;min-width:44px;min-height:44px}
+@media(min-width:700px){#spotlightControls.spot-controls:not([hidden]){grid-template-columns:44px auto auto 44px auto}#spotlightControls #spotPrev{grid-row:1;grid-column:1}#spotlightControls #spotDots{grid-row:1;grid-column:2}#spotlightControls #spotIndex{grid-row:1;grid-column:3}#spotlightControls #spotNext{grid-row:1;grid-column:4}#spotlightControls #spotPause{grid-row:1;grid-column:5}}
+#featured .xi-paradox-preview .actions a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;min-width:0;padding:9px 8px;border-radius:12px;text-decoration:none;text-align:center;font:750 13px/1.25 system-ui,sans-serif;background:var(--gold);color:var(--accent-ink)}
+#featured .xi-paradox-preview .actions a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 """)
 p=site/'sw.js';s=p.read_text(encoding='utf-8')
-s=once(s,":learn-0161-theme3';",":learn-0161-theme3:paradox-038-ea2';")
+s=once(s,":learn-0161-theme3';",":learn-0161-theme3:paradox-038-lobby3';")
 s=once(s,"'assets/xi-learn-cover.png','xi-offline-kit.zip'","'assets/xi-learn-cover.png','assets/paradox-cover.webp','xi-offline-kit.zip'")
 p.write_text(s,encoding='utf-8')
 subprocess.run([sys.executable,str(src.parent/'shell-stability'/'guard.py'),str(site)],check=True)
 p=root/'tests/browser.py';s=p.read_text(encoding='utf-8')
-p.write_text(once(s,":learn-0161-theme3'}",":learn-0161-theme3:paradox-038-ea2'}"),encoding='utf-8')
+p.write_text(once(s,":learn-0161-theme3'}",":learn-0161-theme3:paradox-038-lobby3'}"),encoding='utf-8')
+p=root/'tests/browser.py';s=p.read_text(encoding='utf-8')
+p.write_text(once(s,"#featured article').length===9", "#featured article').length===10"),encoding='utf-8')
 assert all(sha(p)==v for p,v in protected.items()),'An approved game was changed'
 lockpath=root/'source-lock.json';lock=json.loads(lockpath.read_text(encoding='utf-8'))
 lock['files']={p.relative_to(root).as_posix():sha(p) for p in sorted(root.rglob('*')) if p.is_file() and p.name!='source-lock.json'}
