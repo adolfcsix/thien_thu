@@ -116,9 +116,10 @@ audio_files=['music.js','music.css','paradox-theme.mp3']
 for name in audio_files:
     shutil.copyfile(src/'audio'/name,target/name)
 files={name:sha(target/name) for name in ['index.html',*audio_files]}
+asset_revision=hashlib.sha256(json.dumps(files,sort_keys=True).encode()).hexdigest()[:16]
 worker.write_text("""const scope=self.registration.scope;
 const prefix='xi:paradox-preview:'+scope+':';
-const cache=prefix+'0.39-music1';
+const cache=prefix+"""+json.dumps(asset_revision)+""";
 const entry=new URL('index.html',scope).href;
 const files="""+json.dumps(files)+""";
 const urls=new Set(Object.keys(files).map(name=>new URL(name,scope).href));
