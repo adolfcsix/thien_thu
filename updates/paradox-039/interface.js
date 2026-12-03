@@ -78,6 +78,6 @@ function installUI40(){
 function trialMenu41(){
  notice('Vượt màn','Chọn thử thách. Tiến trình Khám phá được giữ nguyên.');$('modal').dataset.page='trials';
  const root=$('extra');root.className='stack40';const g=group40(root,'Thử thách · '+trial41.unlocked+'/'+trialLevels41.length);
- for(const [i,l] of trialLevels41.entries()){const b=button40(String(i+1).padStart(2,'0')+' · '+l.name,()=>enterTrial41(i));b.disabled=i>trial41.unlocked;g.append(b)}
- root.append(text40('p','Trái / phải · Nhảy. Thất bại hồi sinh ngay tại đầu màn. Tổng số lần thất bại: '+trial41.totalDeaths),button40('Quay lại cài đặt',()=>notice('Cài đặt','','menu')));
+ for(const [i,l] of trialLevels41.entries()){const b=button40(String(i+1).padStart(2,'0')+' · '+l.name,()=>enterTrial41(i));b.disabled=i>trial41.unlocked;const stat=trial41.best[i];b.append(text40('small',(l.long?'Màn dài · ':'')+(stat&&Number.isFinite(stat.seconds)?'Kỷ lục '+stat.seconds.toFixed(2)+' giây · '+stat.deaths+' lần thất bại':i>trial41.unlocked?'Chưa mở':'Chưa có kỷ lục')));g.append(b)}
+ root.append(text40('p','Trái / phải · Nhảy. Thất bại hồi sinh tại điểm gần nhất đã kích hoạt; nếu chưa có, trở về đầu màn. Tổng số lần thất bại: '+trial41.totalDeaths),button40('Quay lại cài đặt',()=>notice('Cài đặt','','menu')));
 }
