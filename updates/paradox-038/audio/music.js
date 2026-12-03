@@ -15,20 +15,48 @@
   let loading;
   let loadFailed = false;
   let status;
+  const unlock = document.createElement('button');
+  unlock.id = 'paradox-music-unlock';
+  unlock.type = 'button';
+  unlock.textContent = '♪ Phát nhạc nền';
+  unlock.hidden = true;
+  unlock.addEventListener('click', start);
+  document.body.append(unlock);
+
+  function configureAudioSession() {
+    // iOS defaults Web Audio to the ambient category, which the silent switch mutes.
+    const session = navigator.audioSession;
+    if (!session) return;
+    const type = enabled && volume > 0 ? 'playback' : 'auto';
+    try {
+      if (session.type !== type) session.type = type;
+    } catch {}
+  }
 
   function updateStatus() {
+    const playing = Boolean(source && context?.state === 'running');
+    unlock.hidden = !enabled || volume === 0 || playing || (Boolean(loading) && context?.state === 'running');
     if (!status?.isConnected) return;
-    status.textContent = !enabled ? '' : loadFailed ? 'Chưa tải được nhạc. Chạm để thử lại.'
-      : context?.state !== 'running' ? 'Chạm màn hình để phát nhạc.' : '';
+    status.textContent = !enabled || volume === 0 || playing ? ''
+      : loadFailed ? 'Chưa tải được nhạc. Bấm Phát nhạc nền để thử lại.'
+      : loading && context?.state === 'running' ? 'Đang tải nhạc nền…' : 'Bấm Phát nhạc nền để nghe.';
   }
 
   function start() {
     if (!enabled || document.hidden) return;
+    configureAudioSession();
     const Audio = window.AudioContext || window.webkitAudioContext;
     if (!Audio) return;
     if (!context) {
       try { context = new Audio({sampleRate: 32000}); }
-      catch { context = new Audio(); }
+      catch {
+        try { context = new Audio(); }
+        catch {
+          loadFailed = true;
+          updateStatus();
+          return;
+        }
+      }
       context.addEventListener('statechange', updateStatus);
       gain = context.createGain();
       gain.gain.value = volume;
@@ -36,26 +64,31 @@
     }
     // Resume synchronously in the input handler, before fetching or decoding.
     if (context.state !== 'running') context.resume().catch(updateStatus);
-    if (source || loading) return;
+    if (source || loading) {
+      updateStatus();
+      return;
+    }
     loadFailed = false;
     loading = fetch(track).then(response => {
       if (!response.ok) throw Error('PARADOX music unavailable');
       return response.arrayBuffer();
     }).then(bytes => context.decodeAudioData(bytes)).then(buffer => {
-      source = context.createBufferSource();
-      source.buffer = buffer;
-      source.loop = true;
+      const player = context.createBufferSource();
+      player.buffer = buffer;
+      player.loop = true;
       // The MP3 includes guard samples on both sides of the crossfaded loop.
-      source.loopStart = 0.25;
-      source.loopEnd = 156.69;
-      source.connect(gain);
-      source.start(0, source.loopStart);
+      player.loopStart = 0.25;
+      player.loopEnd = 156.69;
+      player.connect(gain);
+      player.start(0, player.loopStart);
+      source = player;
     }).catch(() => {
       loadFailed = true;
     }).finally(() => {
       loading = null;
       updateStatus();
     });
+    updateStatus();
   }
 
   function commit() {
@@ -64,6 +97,7 @@
       gain.gain.cancelScheduledValues(context.currentTime);
       gain.gain.setTargetAtTime(enabled ? volume : 0, context.currentTime, 0.015);
     }
+    configureAudioSession();
     if (enabled) start();
     updateStatus();
   }
@@ -110,10 +144,12 @@
 
   // One player per document. Scene/mode changes only change game state.
   window.paradoxMusic = {addSettings};
-  for (const event of ['pointerdown', 'touchend', 'keydown', 'click']) {
+  for (const event of ['pointerdown', 'pointerup', 'touchend', 'keydown', 'click']) {
     document.addEventListener(event, start, {capture: true, passive: true});
   }
   window.addEventListener('pageshow', start);
+  window.addEventListener('focus', start);
   document.addEventListener('visibilitychange', start);
   start();
+  updateStatus();
 })();

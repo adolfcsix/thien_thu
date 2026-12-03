@@ -10,7 +10,10 @@ try:
     with sync_playwright() as pw:
         browser=getattr(pw,args.engine).launch(**({'executable_path':os.environ['XI_TEST_BROWSER']} if os.environ.get('XI_TEST_BROWSER') else {}))
         ctx=browser.new_context(viewport={'width':390,'height':844},has_touch=True)
-        ctx.add_init_script("""if(window.AudioBufferSourceNode){
+        ctx.add_init_script("""if(!navigator.audioSession){
+          Object.defineProperty(navigator,'audioSession',{value:{type:'auto'}});
+        }
+        if(window.AudioBufferSourceNode){
           const original=AudioBufferSourceNode.prototype.start;
           window.paradoxLoops=[];
           AudioBufferSourceNode.prototype.start=function(...args){
@@ -74,6 +77,8 @@ try:
         music=page.locator('#paradox-music')
         assert music.get_by_role('button',name='Nhạc nền: Bật',exact=True).is_visible()
         page.wait_for_function("paradoxLoops.length===1&&paradoxLoops[0].context.state==='running'")
+        assert page.evaluate("navigator.audioSession.type==='playback'")
+        expect(page.locator('#paradox-music-unlock')).to_be_hidden()
         music.get_by_role('slider').fill('31')
         assert page.evaluate("JSON.parse(localStorage.getItem('xi:game:paradox:music')).volume") == .31
         page.get_by_role('button',name='Hướng dẫn cơ chế',exact=True).click()
