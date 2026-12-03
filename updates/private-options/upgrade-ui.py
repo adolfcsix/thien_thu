@@ -63,8 +63,8 @@ with tempfile.TemporaryDirectory() as tmp:
    page.evaluate('(s)=>Object.entries(s).forEach(([k,v])=>localStorage.setItem(k,v))',saves)
    def check_saves():assert page.evaluate('(keys)=>Object.fromEntries(keys.map(k=>[k,localStorage.getItem(k)]))',list(saves))==saves
    shutil.rmtree(target);shutil.copytree(args.site,target);page.evaluate('async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update()}');wait_for_worker(page,'async()=>!!(await navigator.serviceWorker.getRegistration()).waiting',timeout=60000)
-   probe=ctx.new_page();probe.goto(f'http://127.0.0.1:{server.server_port}/probe.html');assert probe.evaluate('navigator.serviceWorker.controller===null');page.close()
-   wait_for_worker(probe,"""async url=>{const r=await navigator.serviceWorker.getRegistration(url),k=await caches.keys();return r?.active?.state==='activated'&&!r.waiting&&!r.installing&&k.includes('xi:'+url+':shell:1.20.0')&&!k.includes('xi:'+url+':shell:1.7.0')}""",arg=url,timeout=60000)
+   probe=ctx.new_page();probe.bring_to_front();probe.goto(f'http://127.0.0.1:{server.server_port}/probe.html');assert probe.evaluate('navigator.serviceWorker.controller===null');page.close()
+   wait_for_worker(probe,"""async url=>{const r=await navigator.serviceWorker.getRegistration(url),k=await caches.keys();return r?.active?.state==='activated'&&!r.waiting&&!r.installing&&k.includes('xi:'+url+':shell:1.20.0')&&!k.includes('xi:'+url+':shell:1.7.0')}""",arg=url,timeout=120000)
    page=ctx.new_page();page.goto(url);probe.close();page.wait_for_function('navigator.serviceWorker.controller?.state==="activated"');page.locator('#discover h2').wait_for();check_saves();d=rpc(page,'DETAILS')['value']
    assert all(d[g]['ready'] and d[g]['installedVersion']==o and d[g]['availableVersion']==n and d[g]['updateAvailable'] for g,o,n in zip(ids,old,new)),d
    # Failure while offline must not discard previous playable resources.

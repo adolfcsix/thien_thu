@@ -34,6 +34,7 @@ try:
         print('PASS XI LEARN banner responds to all six Xi Universe themes')
         page.locator('#discover .browse-heading ~ .xi-learning').get_by_role('link',name='Mở XI LEARN').click()
         page.wait_for_function("document.querySelector('#status').textContent.includes('Đã lưu')",timeout=120000)
+        page.wait_for_function("navigator.serviceWorker.controller?.scriptURL.endsWith('/learn/xi-learn/sw.js') && navigator.serviceWorker.controller.state==='activated'",timeout=120000)
         page.get_by_text('Bắt đầu học',exact=True).click()
         page.wait_for_function("typeof offset161!=='undefined' && !!document.querySelector('main')",timeout=60000)
         assert page.evaluate("LANG80.reduce((a,c)=>a+total48(c),0)===1280")
