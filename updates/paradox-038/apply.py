@@ -29,7 +29,7 @@ s=once(s,"anim.play(mag>.08?(keys.Shift?'run':'walk'):'idle',dir);anim.update(st
 if(dir==='E'||dir==='W'){
   // Reuse approved directional run poses for a visibly stronger lateral stride.
   // Advance by distance, not joystick state; no skating against a wall.
-  if(moved39>.03){anim.play('run',dir);const a39=M.animations['run_'+dir];anim.elapsed+=moved39*a39.frames.length/(a39.fps*(keys.Shift?86:72));anim.effectTime+=step;}
+  if(moved39>.03){const old39=M.animations[anim.action+'_'+anim.dir],phase39=old39&&['walk','run'].includes(anim.action)?(anim.elapsed*old39.fps/old39.frames.length)%1:0;anim.play('run',dir);const a39=M.animations['run_'+dir];anim.elapsed=(phase39+moved39/(keys.Shift?86:72))*a39.frames.length/a39.fps;anim.effectTime+=step;}
   else {anim.play('idle',dir);anim.update(step);}
 }else{anim.play(mag>.08?(keys.Shift?'run':'walk'):'idle',dir);anim.update(step);}
 if(scene==='room'){tickDevil39();updatePulse();""")
@@ -41,8 +41,9 @@ extra40=(src.parent/'paradox-039'/'extra-stages.js').read_text(encoding='utf-8')
 s=once(s,'resize();hud();try{if(!localStorage.getItem',extra40+'\n'+ui40+'\ninstallUI40();\nresize();hud();try{if(!localStorage.getItem')
 s=once(s,"for(let im of pages)if(!im.complete)im.addEventListener('load',invalidate,{once:true});invalidate();window.__test=", "if(!chosen40)choose40(true);for(let im of pages)if(!im.complete)im.addEventListener('load',invalidate,{once:true});invalidate();window.__test=")
 s=once(s,'function resetLogic(){reset28();','function resetLogic(){resetExtra40();reset28();')
+s=once(s,'if(x<84||x>956||y<95||y>665)return true;if(is28()', 'if(x<84||x>956||y<95||y>665)return true;if(blockedExtra40(x,y))return true;if(is28()')
 s=once(s,'updateLogic();tick28();if(usesReplay())','updateLogic();tickExtra40();tick28();if(usesReplay())')
-s=once(s,'dist(p,roomGoal)<32&&(!active().mechanic||opened())','dist(p,roomGoal)<32&&canFinish40()&&(!active().mechanic||opened())')
+s=once(s,'dist(p,roomGoal)<32&&(!active().mechanic||opened())','dist(p,roomGoal)<32&&canFinish40()&&((extraLayouts40[stageIndex]&&extra40.armed)||!active().mechanic||opened())')
 s=once(s,'specialDraw();if(active().reality)','specialDraw();drawExtra40();if(active().reality)')
 s=once(s,'guideHUD();$(\x27interact\x27).disabled','guideHUD();extraHUD40();$(\x27interact\x27).disabled')
 s=once(s,"['auto','30','60'].includes(v)","['auto','30','60','ultra'].includes(v)")
@@ -104,7 +105,7 @@ cover=src/'cover.webp'
 assert sha(cover)=='9c8baa97ba1b39e7ebad545e2bd815c2b04c7e44231dda51cf6565b6c81cd29e','PARADOX cover checksum mismatch'
 (site/'assets/paradox-cover.webp').write_bytes(cover.read_bytes())
 p=site/'index.html';s=p.read_text(encoding='utf-8')
-card='<template id="paradoxGameTemplate"><article class="featured xi-paradox-preview" data-game-id="paradox" aria-label="PARADOX"><div class="cover"><img class="cover-art paradox-preview-cover" src="assets/paradox-cover.webp" width="1200" height="675" alt="" decoding="async"><span class="cover-label">Early Access</span></div><div class="detail"><div class="sub">Giải đố · Phiêu lưu</div><h3>PARADOX</h3><div class="subtitle">Nghịch lý thời gian</div><p>28 thử thách · 4 chặng bẫy mới</p><div class="status">V0.39 · Early Access</div><div class="actions"><a class="primary" href="preview/paradox/">Chơi thử PARADOX <span aria-hidden="true">→</span></a></div></div></article></template>'
+card='<template id="paradoxGameTemplate"><article class="featured xi-paradox-preview" data-game-id="paradox" aria-label="PARADOX"><div class="cover"><img class="cover-art paradox-preview-cover" src="assets/paradox-cover.webp" width="1200" height="675" alt="" decoding="async"><span class="cover-label">Early Access</span></div><div class="detail"><div class="sub">Giải đố · Phiêu lưu</div><h3>PARADOX</h3><div class="subtitle">Nghịch lý thời gian</div><p>28 thử thách · 12 màn mở rộng</p><div class="status">V0.39 · Early Access</div><div class="actions"><a class="primary" href="preview/paradox/">Chơi thử PARADOX <span aria-hidden="true">→</span></a></div></div></article></template>'
 p.write_text(once(s,'<div id="featured"></div>', '<div id="featured"></div>'+card),encoding='utf-8')
 p=site/'hub.js';s=p.read_text(encoding='utf-8')
 # Pin the original five titles rather than slicing a mutable catalog.
