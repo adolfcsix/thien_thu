@@ -16,36 +16,62 @@ with zipfile.ZipFile(payload) as z:
 # Reconstruct the verified v0.161 HTML from the pinned previous public package.
 (site/'assets/xi-learn-cover.png').write_bytes((target/'icon-192.png').read_bytes())
 app=target/'app.html'
-base=app.read_bytes().decode('utf-8').splitlines(keepends=True)
-edits=json.loads(gzip.decompress((src/'app-0161.patch.gz').read_bytes()))
-parts=[]
-cursor=0
-for start,end,replacement in edits:
-    assert cursor<=start<=end<=len(base)
-    parts.extend(base[cursor:start])
-    parts.extend(replacement)
-    cursor=end
-parts.extend(base[cursor:])
-app.write_bytes(''.join(parts).encode('utf-8'))
-assert sha(app)=='4c95d04c3757a85e01facdd90d8102794098fb7b92c9a901d11c2ed78e6b63b7'
+def apply_html_patch(source, patch):
+    lines=source.decode('utf-8').splitlines(keepends=True)
+    edits=json.loads(gzip.decompress(patch.read_bytes()))
+    parts=[]
+    cursor=0
+    for start,end,replacement in edits:
+        assert cursor<=start<=end<=len(lines)
+        parts.extend(lines[cursor:start])
+        parts.extend(replacement)
+        cursor=end
+    parts.extend(lines[cursor:])
+    return ''.join(parts).encode('utf-8')
+
+base=apply_html_patch(app.read_bytes(), src/'app-0161.patch.gz')
+assert hashlib.sha256(base).hexdigest()=='4c95d04c3757a85e01facdd90d8102794098fb7b92c9a901d11c2ed78e6b63b7'
+latest=apply_html_patch(base, src/'app-0185.patch.gz')
+assert hashlib.sha256(latest).hexdigest()=='841528b171f2d990a94916586eb3353007c591f82ef6802781737ba4a545e7bc'
+# Use the public utility navigation inside the standalone lesson source.
+app_html=latest.decode('utf-8')
+assert app_html.count('</script></body></html>')==1
+hub_return="""
+const renderHub185=render;
+render=function(){
+    renderHub185();
+    if(tab!=='home'||run||guide!==null||extra48)return;
+    const heading=app.querySelector('main .head');
+    if(!heading||app.querySelector('.xi-release-return'))return;
+    const link=document.createElement('a');
+    link.className='xi-release-return';
+    link.href='./';
+    link.textContent='← Trung tâm XI LEARN';
+    heading.before(link);
+};
+render();
+"""
+app_html=app_html.replace('</script></body></html>',hub_return+'</script></body></html>')
+app_html=app_html.replace('</head>', '<style>.xi-release-return{display:inline-flex;align-items:center;min-height:44px;color:inherit;font-weight:700}</style></head>',1)
+app.write_bytes(app_html.encode('utf-8'))
 
 landing=target/'index.html'
 # Keep the original offline registration/status logic; remove release copy from the visible entry.
 old=landing.read_text(encoding='utf-8')
 scripts=re.findall(r'<script[^>]*>(.*?)</script>',old,re.S)
 assert len(scripts)==1
-script=scripts[0].replace('0.151.1','0.161-ui2')
-assert 'xi-learn-public-0.161-ui2:' in script
+script=scripts[0].replace('0.151.1','0.185')
+assert 'xi-learn-public-0.185:' in script
 # The landing may be destroyed during navigation while ready is still pending.
 # Consume the lifecycle rejection; report errors if the document remains active.
 script=script.replace('navigator.serviceWorker.ready.then(update)', "navigator.serviceWorker.ready.then(update).catch(()=>{if(document.visibilityState==='visible')statusEl.textContent='Chưa xác minh được tài nguyên ngoại tuyến.'})")
 landing.write_text("""<!doctype html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#eff8dc"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><title>XI LEARN</title><style>
-*{box-sizing:border-box}body{margin:0;font:16px system-ui,sans-serif;color:#203d24;background:#eff8dc;background:radial-gradient(ellipse at 100% 0%,#d4ef9d 0,transparent 55%),#eff8dc;min-height:100vh;min-height:100dvh}main{max-width:460px;margin:auto;padding:max(22px,env(safe-area-inset-top)) 20px max(28px,env(safe-area-inset-bottom));display:grid;gap:24px}.back{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;width:max-content;max-width:100%;padding:0 17px;color:#315b32;background:#fff;border:1px solid #d8e7c8;border-radius:15px;box-shadow:0 3px 0 #d8e7c8;font-size:14px;font-weight:750;text-decoration:none}.back svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.panel{position:relative;overflow:hidden;border:1px solid #dce8c8;border-radius:30px;padding:34px 24px 28px;background:#fff;box-shadow:0 10px 30px #45632b13;text-align:center}.mascot{position:relative;isolation:isolate;display:grid;place-items:center;width:176px;height:176px;margin:0 auto 16px;border-radius:50%;background:#eaf7cb}.mascot:before,.mascot:after{content:'';position:absolute;z-index:-1;border-radius:50%;background:#d2ee91}.mascot:before{width:24px;height:24px;top:8px;right:2px}.mascot:after{width:15px;height:15px;bottom:14px;left:0}.mascot img{width:126px;height:126px;border-radius:32px;display:block;box-shadow:0 6px 0 #b4d85f}h1{font-size:clamp(28px,9vw,38px);letter-spacing:-1px;margin:0 0 26px;font-weight:850;color:#23462a}.action{display:flex;justify-content:center;align-items:center;gap:12px;min-height:58px;padding:12px;border-radius:17px;background:#397b29;color:#fff;text-decoration:none;font-weight:800;font-size:18px;box-shadow:0 5px 0 #265b1c}.action:active,.back:active{transform:translateY(2px);box-shadow:none}.action:focus-visible,.back:focus-visible,summary:focus-visible{outline:3px solid #2365a1;outline-offset:4px}.offline-help{margin-top:22px;text-align:left;color:#53674a;font-size:13px;line-height:1.55}.offline-help summary{min-height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#42613a;font-weight:650}.offline-help summary::after{content:'+';margin-left:8px}.offline-help[open] summary::after{content:'−'}.offline-help p{margin:8px 0}.offline-help small{font-size:12px}@media(max-width:340px){main{padding-inline:14px}.panel{padding-inline:18px}.mascot{width:148px;height:148px}.mascot img{width:110px;height:110px}}
-</style></head><body><main><a class="back" href="../../"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>Về sảnh Xi Universe</a><section class="panel" aria-labelledby="learn-title"><div class="mascot"><img src="icon-192.png" alt="Linh vật XI LEARN" width="126" height="126"></div><h1 id="learn-title">XI LEARN</h1><a class="action" href="app.html">Bắt đầu học</a><details class="offline-help"><summary>Hỗ trợ ngoại tuyến</summary><p id="status" role="status">Đang kiểm tra khả năng học ngoại tuyến…</p><small>Chỉ tắt mạng khi tài nguyên đã sẵn sàng. Xuất bản sao lưu trong XI LEARN trước khi đổi thiết bị.</small></details></section></main><script>"""+script+"</script></body></html>",encoding='utf-8')
+*{box-sizing:border-box}body{margin:0;font:16px system-ui,sans-serif;color:#203d24;background:#eff8dc;background:radial-gradient(ellipse at 100% 0%,#d4ef9d 0,transparent 55%),#eff8dc;min-height:100vh;min-height:100dvh}main{max-width:460px;margin:auto;padding:max(22px,env(safe-area-inset-top)) 20px max(28px,env(safe-area-inset-bottom));display:grid;gap:24px}.back{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;width:max-content;max-width:100%;padding:0 17px;color:#315b32;background:#fff;border:1px solid #d8e7c8;border-radius:15px;box-shadow:0 3px 0 #d8e7c8;font-size:14px;font-weight:750;text-decoration:none}.back svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.panel{position:relative;overflow:hidden;border:1px solid #dce8c8;border-radius:30px;padding:34px 24px 28px;background:#fff;box-shadow:0 10px 30px #45632b13;text-align:center}.mascot{position:relative;isolation:isolate;display:grid;place-items:center;width:176px;height:176px;margin:0 auto 16px;border-radius:50%;background:#eaf7cb}.mascot:before,.mascot:after{content:'';position:absolute;z-index:-1;border-radius:50%;background:#d2ee91}.mascot:before{width:24px;height:24px;top:8px;right:2px}.mascot:after{width:15px;height:15px;bottom:14px;left:0}.mascot img{width:126px;height:126px;border-radius:32px;display:block;box-shadow:0 6px 0 #b4d85f}.version{margin:-18px 0 22px;color:#53674a;font-size:13px}h1{font-size:clamp(28px,9vw,38px);letter-spacing:-1px;margin:0 0 26px;font-weight:850;color:#23462a}.action{display:flex;justify-content:center;align-items:center;gap:12px;min-height:58px;padding:12px;border-radius:17px;background:#397b29;color:#fff;text-decoration:none;font-weight:800;font-size:18px;box-shadow:0 5px 0 #265b1c}.action:active,.back:active{transform:translateY(2px);box-shadow:none}.action:focus-visible,.back:focus-visible,summary:focus-visible{outline:3px solid #2365a1;outline-offset:4px}.offline-help{margin-top:22px;text-align:left;color:#53674a;font-size:13px;line-height:1.55}.offline-help summary{min-height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#42613a;font-weight:650}.offline-help summary::after{content:'+';margin-left:8px}.offline-help[open] summary::after{content:'−'}.offline-help p{margin:8px 0}.offline-help small{font-size:12px}@media(max-width:340px){main{padding-inline:14px}.panel{padding-inline:18px}.mascot{width:148px;height:148px}.mascot img{width:110px;height:110px}}
+</style></head><body><main><a class="back" href="../../"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>Về sảnh Xi Universe</a><section class="panel" aria-labelledby="learn-title"><div class="mascot"><img src="icon-192.png" alt="Linh vật XI LEARN" width="126" height="126"></div><h1 id="learn-title">XI LEARN</h1><p class="version">Bản 0.185</p><a class="action" href="app.html">Bắt đầu học</a><details class="offline-help"><summary>Hỗ trợ ngoại tuyến</summary><p id="status" role="status">Đang kiểm tra khả năng học ngoại tuyến…</p><small>Chỉ tắt mạng khi tài nguyên đã sẵn sàng. Xuất bản sao lưu trong XI LEARN trước khi đổi thiết bị.</small></details></section></main><script>"""+script+"</script></body></html>",encoding='utf-8')
 worker=target/'sw.js'
 hashes={name:sha(target/name) for name in sorted(names-{'sw.js'})}
-worker_text=worker.read_text(encoding='utf-8').replace('0.151.1','0.161-ui2')
+worker_text=worker.read_text(encoding='utf-8').replace('0.151.1','0.185')
 worker_text,count=re.subn(r'const HASHES=\{[^}]*\}',lambda _: 'const HASHES='+json.dumps(hashes),worker_text,count=1)
 assert count==1
 worker.write_text(worker_text,encoding='utf-8')

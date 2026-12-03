@@ -117,7 +117,7 @@ shutil.copyfile(cover, site / 'assets/paradox-cover.webp')
 meta = root / 'integration/games.json'
 catalog = json.loads(meta.read_text(encoding='utf-8'))
 assert catalog['hubVersion'] == '1.35.1'
-catalog['hubVersion'] = '1.35.6'
+catalog['hubVersion'] = '1.35.7'
 catalog['games'].append(dict(
     id='paradox', title='PARADOX', subtitle='Nghịch lý thời gian · Early Access',
     genre='Giải đố · Phiêu lưu', description='Cùng Tút qua 28 thử thách Khám phá và 21 màn Vượt màn.',
@@ -209,7 +209,7 @@ with zipfile.ZipFile(kit, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=6
 
 p = root / 'tests/browser.py'
 test = p.read_text(encoding='utf-8')
-test = once(test, ":learn-0161-theme3'}", "'}").replace("1.35.1", "1.35.6")
+test = once(test, ":learn-0161-theme3'}", "'}").replace("1.35.1", "1.35.7")
 test = once(test, "'traffic-loop','xivora-world']", "'traffic-loop','xivora-world','paradox']")
 test = once(test, 'XI_CATALOG.games.length===9', 'XI_CATALOG.games.length===10')
 test = once(test, "#featured article').length===9", "#featured article').length===10")
@@ -227,7 +227,7 @@ p.write_text(once(test, ".length,9)});", ".length,10)});"), encoding='utf-8')
 
 p = root / 'tools/verify-source.py'
 check = once(p.read_text(encoding='utf-8'), "'xivora-world':'0.146'}", "'xivora-world':'0.146','paradox':'0.39.1'}")
-p.write_text(once(check, "'1.35.1'", "'1.35.6'"), encoding='utf-8')
+p.write_text(once(check, "'1.35.1'", "'1.35.7'"), encoding='utf-8')
 assert all(sha(path) == digest for path, digest in protected.items()), 'An approved game was changed'
 lock_path = root / 'source-lock.json'
 lock = json.loads(lock_path.read_text(encoding='utf-8'))
