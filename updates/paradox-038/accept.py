@@ -75,6 +75,11 @@ try:
         state=page.evaluate("""()=>{beginRoom(7);extra40.armed=true;p={x:840,y:350};tickExtra40();let trap=extra40.mistakes===1&&p.x===788;beginRoom(8);extra40.armed=true;p={x:775,y:210};tickExtra40();let armed=extra40.deadline>0;extra40.clock=extra40.deadline;p={x:830,y:380};tickExtra40();let expired=extra40.mistakes===1&&extra40.seq===0;beginRoom(9);extra40.armed=true;p={x:930,y:245};tickExtra40();let decoy=extra40.mistakes===1&&!canFinish40();beginRoom(0);return {trap,armed,expired,decoy}}""")
         assert all(state.values()),state
         print('PASS forest sectors: hazard, local timeout and decoy')
+        # Validate walkable paths through each changing maze phase, not teleport-only geometry.
+        state=page.evaluate("""()=>{const out={};for(const index of [10,12,14,16]){beginRoom(index);extra40.armed=true;const l=extraLayouts40[index];let start={x:800,y:380},ok=true;for(let stepIndex=0;stepIndex<l.order.length;stepIndex++){extra40.seq=stepIndex;const target=l.nodes[l.order[stepIndex]],q=[start],seen=new Set();let found=false;for(let k=0;k<q.length&&k<20000;k++){const a=q[k];if(dist(a,target)<20){found=true;break}for(const [dx,dy] of [[5,0],[-5,0],[0,5],[0,-5]]){const b={x:a.x+dx,y:a.y+dy},key=b.x+','+b.y;if(b.x<800||b.x>956||b.y<95||b.y>665||seen.has(key)||blocked(b.x,b.y))continue;seen.add(key);q.push(b)}}ok=ok&&found;start=target}out[index]=ok}beginRoom(0);return out}""")
+        assert all(state.values()),state
+        print('PASS four dynamic mazes: reachable objectives for each phase')
+
         print('PASS fixed modal header, grouped menu, roster, graphics selection and extended stages')
         # Drive simulation ticks with the same controls and collision code as gameplay.
         state=page.evaluate("""()=>{close();beginRoom(0);let result={};for(const [key,side] of [['ArrowRight','E'],['ArrowLeft','W']]){p={x:220,y:380};keys={[key]:true};let frames=new Set(),x=p.x;for(let i=0;i<24;i++){simulate();frames.add(anim.frame)}result[side]={frames:frames.size,dx:p.x-x};clearInput()}return result}""")
