@@ -14,6 +14,8 @@ try:
         page.goto(url,wait_until='domcontentloaded')
         card=page.locator('.xi-paradox-preview a')
         card.wait_for()
+        page.wait_for_function("document.querySelector('.paradox-preview-cover')?.naturalWidth===1200")
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
         assert card.get_attribute('href')=='preview/paradox/'
         page.wait_for_function("navigator.serviceWorker.controller && navigator.serviceWorker.controller.scriptURL.endsWith('/sw.js')",timeout=120000)
         page.set_viewport_size({'width':926,'height':428})
@@ -32,6 +34,7 @@ try:
         page.locator('#menu').click()
         page.get_by_role('button',name='Về sảnh Xi Universe',exact=True).click()
         page.locator('.xi-paradox-preview a').wait_for()
+        page.wait_for_function("document.querySelector('.paradox-preview-cover')?.naturalWidth===1200")
         assert not errors,errors
         browser.close()
 finally:server.shutdown()
