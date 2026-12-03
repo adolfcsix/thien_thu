@@ -35,6 +35,57 @@ if(dir==='E'||dir==='W'){
 if(scene==='room'){tickDevil39();updatePulse();""")
 s=once(s,'resize();hud();try{if(!localStorage.getItem',devil+"\ndifficulty20.push(5);hintTiers20.push(['Quan sát thứ tự các dấu và màu cảnh báo trên sàn.','Mỗi chặng có điểm hồi sinh; không cần làm lại phần trước.']);\nresize();hud();try{if(!localStorage.getItem")
 s=once(s,'PARADOX · V0.38 · Early Access Stability','PARADOX · V0.39 · Devil’s Paradox')
+# UI and extended existing challenges; do not mutate the verified source archive.
+ui40=(src.parent/'paradox-039'/'interface.js').read_text(encoding='utf-8')
+extra40=(src.parent/'paradox-039'/'extra-stages.js').read_text(encoding='utf-8')
+s=once(s,'resize();hud();try{if(!localStorage.getItem',extra40+'\n'+ui40+'\ninstallUI40();\nresize();hud();try{if(!localStorage.getItem')
+s=once(s,"for(let im of pages)if(!im.complete)im.addEventListener('load',invalidate,{once:true});invalidate();window.__test=", "if(!chosen40)choose40(true);for(let im of pages)if(!im.complete)im.addEventListener('load',invalidate,{once:true});invalidate();window.__test=")
+s=once(s,'function resetLogic(){reset28();','function resetLogic(){resetExtra40();reset28();')
+s=once(s,'updateLogic();tick28();if(usesReplay())','updateLogic();tickExtra40();tick28();if(usesReplay())')
+s=once(s,'dist(p,roomGoal)<32&&(!active().mechanic||opened())','dist(p,roomGoal)<32&&canFinish40()&&(!active().mechanic||opened())')
+s=once(s,'specialDraw();if(active().reality)','specialDraw();drawExtra40();if(active().reality)')
+s=once(s,'guideHUD();$(\x27interact\x27).disabled','guideHUD();extraHUD40();$(\x27interact\x27).disabled')
+s=once(s,"['auto','30','60'].includes(v)","['auto','30','60','ultra'].includes(v)")
+s=once(s,"quality=perfMode==='60'?60:30;try{completed","quality=perfMode==='ultra'?120:perfMode==='60'?60:30;try{completed")
+s=once(s,'const nw=Math.round(vw*(quality===30?.8:1)),nh=Math.round(vh*(quality===30?.8:1));','const scale40=quality===120?1.15:quality===30?.8:1;const nw=Math.round(vw*scale40),nh=Math.round(vh*scale40);')
+s=once(s,'if(o.tree&&quality===60)','if(o.tree&&quality>=60)')
+s=once(s,"if(!paused&&!idle&&perfMode==='auto'){if(quality===60){","if(!paused&&!idle&&(perfMode==='auto'||perfMode==='ultra')){if(quality===120){perfBad=cost>7.5||dt>.0145?perfBad+1:Math.max(0,perfBad-1);if(perfBad>=24){quality=60;perfBad=0;perfGood=0;resize()}}else if(quality===60){")
+# Clear version-copy from the visible game menu; retain the original callbacks that are regrouped.
+s=once(s,'</head>',"""<style>
+#modal .panel{display:flex;flex-direction:column;overflow:hidden;gap:8px;padding:12px;box-sizing:border-box}
+#modal:not(.planning) .panel{width:min(440px,54vw);max-height:calc(100dvh - 16px)}
+#modal .panel-head40{display:flex;align-items:center;justify-content:space-between;flex:none;gap:8px;border-bottom:1px solid #bba67b40;padding-bottom:6px}
+#modal .panel-head40 #mt{position:static;min-width:0;flex:1;margin:0;padding:0;background:none;font-size:clamp(16px,2.3vw,22px)}
+#modal .panel-head40 #close{position:static;display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;min-width:44px;min-height:44px;font-size:0;padding:0;margin:0;background:#243c40;border-color:#bba67b66}
+#modal .panel-head40 #close::after{content:'×';font:28px/1 system-ui;color:#eadbbd}
+#modal .panel-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;padding-inline-end:3px}
+#modal .panel-actions{flex:none;display:block;padding:0;margin:0}
+#modal .panel-actions:has(#caseSubmitSlot:empty){display:none}
+#modal .panel-actions #caseSubmitSlot:empty{display:none}
+#modal #mp:empty{display:none}
+#modal #extra.stack40{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+#modal .settings-group40{display:grid;gap:5px;border:1px solid #c1b08a35;border-radius:10px;background:#10272b80;padding:9px}
+#modal .settings-group40 h3{margin:0 0 3px;font:600 12px/1.3 system-ui;color:#e1c48e}
+#modal .stack40 button{margin:0;min-width:0;width:100%;min-height:44px;text-align:left;padding:8px 10px;font-size:13px}
+#modal .graphics40{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+#modal .graphics40 button[aria-pressed=true]{background:#3e5f59;border-color:#d6bc83}
+#modal .graphics40 button small,#modal .journal-row40 small{display:block;font-size:10px;line-height:1.4;color:#b8cec4;margin-top:3px}
+#modal .character40{display:grid;justify-items:center;border:1px solid #d2b78066;border-radius:12px;padding:8px;background:#20383c}
+#modal .character40 canvas{width:112px;height:112px;object-fit:contain}
+#modal .character40 h3{margin:3px 0;color:#e5cea0}
+#modal .journal-summary40{display:grid;gap:6px;color:#e7d2a5}
+#modal .journal-summary40 progress{width:100%;height:8px;accent-color:#a4c9ac}
+#modal .journal-group40{border:1px solid #bba67b35;border-radius:10px;padding:5px 8px}
+#modal .journal-group40 summary{cursor:pointer;min-height:44px;line-height:44px;font-size:13px;color:#e7c98e;touch-action:manipulation}
+#modal .journal-row40{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:7px;padding:7px 0;border-top:1px solid #bba67b25}
+#modal .journal-row40 strong{font:600 13px/1.3 system-ui;color:#eee2c7}
+#modal .journal-row40 button{width:auto;font-size:12px;white-space:nowrap}
+#modal .journal-current40,#modal .journal-locked40{font-size:10px;color:#b4c9b6;white-space:nowrap}
+#modal .journal-locked40{color:#97a9a6}
+#modal.room-cover:not(.planning){background:#08121860;place-items:center end;padding:8px max(12px,env(safe-area-inset-right))}
+#modal.planning .panel{width:min(400px,80%);max-height:calc(100dvh - 64px)}
+@media(max-width:650px){#modal:not(.planning) .panel{width:min(94vw,360px)}}
+</style></head>""")
 registration="""<script>if('serviceWorker' in navigator&&location.protocol!=='file:'){navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{});}</script>"""
 s=once(s,'</body>',registration+'</body>')
 target=site/'preview/paradox';target.mkdir(parents=True,exist_ok=False)
