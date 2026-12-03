@@ -45,8 +45,11 @@
       source = context.createBufferSource();
       source.buffer = buffer;
       source.loop = true;
+      // The MP3 includes guard samples on both sides of the crossfaded loop.
+      source.loopStart = 0.25;
+      source.loopEnd = 156.69;
       source.connect(gain);
-      source.start();
+      source.start(0, source.loopStart);
     }).catch(() => {
       loadFailed = true;
     }).finally(() => {

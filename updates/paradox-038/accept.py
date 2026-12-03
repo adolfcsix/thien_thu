@@ -99,7 +99,7 @@ try:
         expect(page.get_by_role('button',name='Tắt mưa',exact=True)).to_have_count(0)
         page.wait_for_function("paradoxLoops.length===1 && paradoxLoops[0].context.state==='running'",timeout=30000)
         page.get_by_role('button',name='Nhịp chơi: Tự do',exact=True).click()
-        assert page.evaluate("paradoxLoops.length===1")
+        assert page.evaluate("paradoxLoops.length===1 && paradoxLoops[0].loopStart===0.25 && paradoxLoops[0].loopEnd===156.69")
         slider=music.get_by_role('slider')
         slider.fill('28')
         music.get_by_role('button',name='Nhạc nền: Bật',exact=True).click()

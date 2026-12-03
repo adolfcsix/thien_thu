@@ -74,7 +74,7 @@ game.write_text(html, encoding='utf-8')
 audio_files = ['music.js', 'music.css', 'paradox-theme.mp3']
 for name in audio_files:
     shutil.copyfile(src / 'audio' / name, game.parent / name)
-assert sha(game.parent / 'paradox-theme.mp3') == '8b83e9cec2aaffd40b8de9753ec6def49c30abee1058ba2a139fcd0334598be3'
+assert sha(game.parent / 'paradox-theme.mp3') == '71ad9ec667f27a4ea1d4c2a9e2b5816bceeb6d8901d8cc3286a7181ab4c4f576'
 subprocess.run(['node', '--check', str(game.parent / 'music.js')], check=True)
 for script in re.findall(r'<script[^>]*>(.*?)</script>', html, re.S):
     subprocess.run(['node', '--check', '-'], input=script, text=True, check=True)
@@ -113,11 +113,11 @@ shutil.copyfile(cover, site / 'assets/paradox-cover.webp')
 meta = root / 'integration/games.json'
 catalog = json.loads(meta.read_text(encoding='utf-8'))
 assert catalog['hubVersion'] == '1.35.1'
-catalog['hubVersion'] = '1.35.3'
+catalog['hubVersion'] = '1.35.4'
 catalog['games'].append(dict(
     id='paradox', title='PARADOX', subtitle='Nghịch lý thời gian · Early Access',
     genre='Giải đố · Phiêu lưu', description='Cùng Tút giải 27 thử thách thời gian và tìm 6 bí ẩn ngoài trời.',
-    badge='Early Access', preferLatestOnLaunch=True, status='released', version='0.38.1', offline=True, runtime='static-web', contract=1,
+    badge='Early Access', preferLatestOnLaunch=True, status='released', version='0.38.2', offline=True, runtime='static-web', contract=1,
     entry=entry, returnToHub='../../', cover='assets/paradox-cover.webp',
     save=dict(namespace=namespace, keys=[namespace + key for key in [*keys, 'music']]),
     files=[entry, *(f'games/paradox/{name}' for name in audio_files)],
@@ -205,7 +205,7 @@ with zipfile.ZipFile(kit, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=6
 
 p = root / 'tests/browser.py'
 test = p.read_text(encoding='utf-8')
-test = once(test, ":learn-0161-theme3'}", "'}").replace("1.35.1", "1.35.3")
+test = once(test, ":learn-0161-theme3'}", "'}").replace("1.35.1", "1.35.4")
 test = once(test, "'traffic-loop','xivora-world']", "'traffic-loop','xivora-world','paradox']")
 test = once(test, 'XI_CATALOG.games.length===9', 'XI_CATALOG.games.length===10')
 test = once(test, "#featured article').length===9", "#featured article').length===10")
@@ -222,13 +222,13 @@ test = once(p.read_text(encoding='utf-8'), ".length,10)});", ".length,11)});")
 p.write_text(once(test, ".length,9)});", ".length,10)});"), encoding='utf-8')
 
 p = root / 'tools/verify-source.py'
-check = once(p.read_text(encoding='utf-8'), "'xivora-world':'0.146'}", "'xivora-world':'0.146','paradox':'0.38.1'}")
-p.write_text(once(check, "'1.35.1'", "'1.35.3'"), encoding='utf-8')
+check = once(p.read_text(encoding='utf-8'), "'xivora-world':'0.146'}", "'xivora-world':'0.146','paradox':'0.38.2'}")
+p.write_text(once(check, "'1.35.1'", "'1.35.4'"), encoding='utf-8')
 assert all(sha(path) == digest for path, digest in protected.items()), 'An approved game was changed'
 lock_path = root / 'source-lock.json'
 lock = json.loads(lock_path.read_text(encoding='utf-8'))
 lock['hubVersion'] = catalog['hubVersion']
-lock['games']['paradox'] = '0.38.1'
+lock['games']['paradox'] = '0.38.2'
 lock['files'] = {path.relative_to(root).as_posix(): sha(path) for path in sorted(root.rglob('*'))
                  if path.is_file() and path != lock_path}
 write_json(lock_path, lock)
