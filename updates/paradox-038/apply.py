@@ -13,6 +13,28 @@ payload=(src/'prefix.txt').read_bytes()+b''.join((src.parent/'paradox-023'/f'atl
 assert len(payload)==9298663
 assert hashlib.sha256(payload).hexdigest()=='875622969f30cdb00040220ed307e6aabb0386c80cacea6ac189b9a89c3c5c60','PARADOX v0.38 payload hash mismatch'
 s=payload.decode('utf-8')
+# v0.39 is applied only after verifying the untouched v0.38 source payload.
+devil=(src.parent/'paradox-039'/'devil.js').read_text(encoding='utf-8')
+s=once(s,'];const TOTAL=stages.length;',""", {name:'Hành lang phản bội',site:'Vườn đá cổ',region:'forest',at:{x:470,y:500},secs:180,max:0,untimed:true,mechanic:'devil39',plates:[],gates:[{x:330,y:380,needs:[],devil39:0},{x:550,y:380,needs:[],devil39:1},{x:770,y:380,needs:[],devil39:2}],story:'Bốn chặng nối tiếp. Các dấu trên sàn mở cổng; gai và cửa giả sẽ thử sự kiên nhẫn của TUT. Khi qua cổng, bạn được một điểm hồi sinh.',hint:'Đọc thứ tự trên bảng nhiệm vụ, tránh bẫy đỏ, quan sát dấu hiệu vàng. Không mất tiến trình các chặng đã qua.'}
+];const TOTAL=stages.length;""")
+s=once(s,'function gateOpen(g){','function gateOpen(g){if(g.devil39!==undefined)return devil39Gate(g);')
+s=once(s,'function gateLabel(g){','function gateLabel(g){if(g.devil39!==undefined)return "CHẶNG "+(g.devil39+1);')
+s=once(s,'function opened(){return','function opened(){if(active().mechanic==="devil39")return devil39Opened();return')
+s=once(s,'function specialNear(){','function specialNear(){if(isDevil39())return null;')
+s=once(s,'function specialDraw(){','function specialDraw(){if(isDevil39()){drawDevil39();return;}')
+s=once(s,'function guideHUD(){','function guideHUD(){if(isDevil39()){devil39HUD();return;}')
+s=once(s,'attempt=newAttempt?attempt+1:1;bakePuzzle();','attempt=newAttempt?attempt+1:1;if(isDevil39())resetDevil39();bakePuzzle();')
+s=once(s,'let mag=Math.hypot(dx,dy);if(mag>1)','let oldX39=p.x,oldY39=p.y;let mag=Math.hypot(dx,dy);if(mag>1)')
+s=once(s,"anim.play(mag>.08?(keys.Shift?'run':'walk'):'idle',dir);anim.update(step);if(scene==='room'){updatePulse();","""const moved39=Math.hypot(p.x-oldX39,p.y-oldY39);
+if(dir==='E'||dir==='W'){
+  // Reuse approved directional run poses for a visibly stronger lateral stride.
+  // Advance by distance, not joystick state; no skating against a wall.
+  if(moved39>.03){anim.play('run',dir);const a39=M.animations['run_'+dir];anim.elapsed+=moved39*a39.frames.length/(a39.fps*(keys.Shift?86:72));anim.effectTime+=step;}
+  else {anim.play('idle',dir);anim.update(step);}
+}else{anim.play(mag>.08?(keys.Shift?'run':'walk'):'idle',dir);anim.update(step);}
+if(scene==='room'){tickDevil39();updatePulse();""")
+s=once(s,'resize();hud();try{if(!localStorage.getItem',devil+"\ndifficulty20.push(5);hintTiers20.push(['Quan sát thứ tự các dấu và màu cảnh báo trên sàn.','Mỗi chặng có điểm hồi sinh; không cần làm lại phần trước.']);\nresize();hud();try{if(!localStorage.getItem")
+s=once(s,'PARADOX · V0.38 · Early Access Stability','PARADOX · V0.39 · Devil’s Paradox')
 registration="""<script>if('serviceWorker' in navigator&&location.protocol!=='file:'){navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{});}</script>"""
 s=once(s,'</body>',registration+'</body>')
 target=site/'preview/paradox';target.mkdir(parents=True,exist_ok=False)
@@ -20,7 +42,7 @@ app=target/'index.html';app.write_text(s,encoding='utf-8')
 for js in re.findall(r'<script[^>]*>(.*?)</script>',s,re.S):
     subprocess.run(['node','--check','-'],input=js,text=True,check=True)
 worker=target/'sw.js'
-worker.write_text("""const scope=self.registration.scope,cache='xi:paradox-preview:'+scope+':0.38-ea1',entry=new URL('index.html',scope).href,expected='"""+sha(app)+"""';
+worker.write_text("""const scope=self.registration.scope,cache='xi:paradox-preview:'+scope+':0.39-ea1',entry=new URL('index.html',scope).href,expected='"""+sha(app)+"""';
 async function digest(b){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b)),x=>x.toString(16).padStart(2,'0')).join('')}
 self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(cache);try{const r=await fetch(entry,{cache:'reload'});if(!r.ok||await digest(await r.clone().arrayBuffer())!==expected)throw Error('PARADOX integrity mismatch');await c.put(entry,r);await self.skipWaiting()}catch(err){await caches.delete(cache);throw err}})()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('xi:paradox-preview:'+scope+':')&&k!==cache)await caches.delete(k);await self.clients.claim()})()));
@@ -31,7 +53,7 @@ cover=src/'cover.webp'
 assert sha(cover)=='9c8baa97ba1b39e7ebad545e2bd815c2b04c7e44231dda51cf6565b6c81cd29e','PARADOX cover checksum mismatch'
 (site/'assets/paradox-cover.webp').write_bytes(cover.read_bytes())
 p=site/'index.html';s=p.read_text(encoding='utf-8')
-card='<template id="paradoxGameTemplate"><article class="featured xi-paradox-preview" data-game-id="paradox" aria-label="PARADOX"><div class="cover"><img class="cover-art paradox-preview-cover" src="assets/paradox-cover.webp" width="1200" height="675" alt="" decoding="async"><span class="cover-label">Early Access</span></div><div class="detail"><div class="sub">Giải đố · Phiêu lưu</div><h3>PARADOX</h3><div class="subtitle">Nghịch lý thời gian</div><p>27 thử thách, 6 bí ẩn ngoài trời</p><div class="status">V0.38 · Early Access</div><div class="actions"><a class="primary" href="preview/paradox/">Chơi thử PARADOX <span aria-hidden="true">→</span></a></div></div></article></template>'
+card='<template id="paradoxGameTemplate"><article class="featured xi-paradox-preview" data-game-id="paradox" aria-label="PARADOX"><div class="cover"><img class="cover-art paradox-preview-cover" src="assets/paradox-cover.webp" width="1200" height="675" alt="" decoding="async"><span class="cover-label">Early Access</span></div><div class="detail"><div class="sub">Giải đố · Phiêu lưu</div><h3>PARADOX</h3><div class="subtitle">Nghịch lý thời gian</div><p>28 thử thách · 4 chặng bẫy mới</p><div class="status">V0.39 · Early Access</div><div class="actions"><a class="primary" href="preview/paradox/">Chơi thử PARADOX <span aria-hidden="true">→</span></a></div></div></article></template>'
 p.write_text(once(s,'<div id="featured"></div>', '<div id="featured"></div>'+card),encoding='utf-8')
 p=site/'hub.js';s=p.read_text(encoding='utf-8')
 # Pin the original five titles rather than slicing a mutable catalog.
@@ -63,12 +85,12 @@ with (site/'hub.css').open('a',encoding='utf-8') as f:
 #featured .xi-paradox-preview .actions a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 """)
 p=site/'sw.js';s=p.read_text(encoding='utf-8')
-s=once(s,":learn-0161-theme3';",":learn-0161-theme3:paradox-038-lobby3';")
+s=once(s,":learn-0161-theme3';",":learn-0161-theme3:paradox-039-devil1';")
 s=once(s,"'assets/xi-learn-cover.png','xi-offline-kit.zip'","'assets/xi-learn-cover.png','assets/paradox-cover.webp','xi-offline-kit.zip'")
 p.write_text(s,encoding='utf-8')
 subprocess.run([sys.executable,str(src.parent/'shell-stability'/'guard.py'),str(site)],check=True)
 p=root/'tests/browser.py';s=p.read_text(encoding='utf-8')
-p.write_text(once(s,":learn-0161-theme3'}",":learn-0161-theme3:paradox-038-lobby3'}"),encoding='utf-8')
+p.write_text(once(s,":learn-0161-theme3'}",":learn-0161-theme3:paradox-039-devil1'}"),encoding='utf-8')
 p=root/'tests/browser.py';s=p.read_text(encoding='utf-8')
 p.write_text(once(s,"#featured article').length===9", "#featured article').length===10"),encoding='utf-8')
 assert all(sha(p)==v for p,v in protected.items()),'An approved game was changed'
