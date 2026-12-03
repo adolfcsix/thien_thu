@@ -82,10 +82,11 @@ function tickTrial41(dt=1/60){
  if(l.pursuit){const a=l.pursuit;if(t.x>a.start&&t.x<a.end&&t.chaseX===null)t.chaseX=t.x-230;if(t.chaseX!==null){t.chaseX+=a.speed*dt;if(t.x>=a.end)t.chaseX=null;else if(t.x<t.chaseX+18){dieTrial41();return}}}
  for(const a of l.ceilingSpikes||[])if(t.x>a.trigger&&t.x>a.x-10&&t.x<a.x+a.w+10&&t.y<roof41+26&&t.y>roof41-10){dieTrial41();return}
  if(t.y>trialH41+80||t.y< -80){dieTrial41();return}
- for(const point of l.checkpoints||[l.checkpoint])if(point&&t.ground&&Math.abs(t.y-floor41)<1&&Math.abs(t.x-point)<18&&point>t.checkpoint){t.checkpoint=point;syncTrial41()}
+ if(l.memory){const sec=memorySection41(l,t),next=(l.checkpoints||[]).find(x=>x>t.checkpoint);if(next&&t.x>=next){if(!sec||!sec.gates.every(x=>t.memoryPassed.has(x))){dieTrial41();return}if(t.ground&&Math.abs(t.y-floor41)<1){t.checkpoint=next;t.memoryPassed.clear();syncTrial41()}else t.x=next-1}}else for(const point of l.checkpoints||[l.checkpoint])if(point&&t.ground&&Math.abs(t.y-floor41)<1&&Math.abs(t.x-point)<18&&point>t.checkpoint){t.checkpoint=point;syncTrial41()}
  if(l.key&&t.ground&&Math.abs(t.x-l.key)<22)t.keyFound=true;
  const exit=exitTrial41(l,t);
  if(Math.abs(t.x-exit)<22&&t.ground){
+  if(l.memory&&(!memorySection41(l,t)?.gates.every(x=>t.memoryPassed.has(x))||t.checkpoint!==l.checkpoints.at(-1))){dieTrial41();return}
   if(l.key&&!t.keyFound){trialTitle41.textContent='Cửa đã khóa';return}
   if(l.doorRoute&&t.doorStep<l.doorRoute.length-1){t.doorStep++;trialTitle41.textContent='Cánh cửa lại đổi vị trí…';return}
   if(l.fakeExit&&!t.doorMoved){t.doorMoved=true;trialTitle41.textContent='Cánh cửa không ở nơi bạn nghĩ…'}
