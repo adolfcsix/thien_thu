@@ -11,7 +11,7 @@ function graphics40(parent){
  for(const [mode,name,desc] of [['auto','Tự động','Cân bằng theo tải'],['30','Tiết kiệm','30 FPS'],['60','Mượt','60 FPS'],['ultra','Cao','Tối đa 120 FPS · tự giảm khi quá tải']]){
   const b=button40(name,()=>{setPerf40(mode);for(const el of choices.children)el.setAttribute('aria-pressed',String(el.dataset.mode===mode))});b.dataset.mode=mode;b.setAttribute('aria-pressed',String(perfMode===mode));b.append(text40('small',desc));choices.append(b);
  }
- g.append(choices,text40('p','Tốc độ thực phụ thuộc màn hình và tải xử lý. Chế độ Cao ưu tiên độ nét, không thay đổi tốc độ game.'));
+ g.append(choices,text40('p','Tốc độ thực phụ thuộc màn hình và tải xử lý. Khám phá hỗ trợ tối đa 120 FPS; Vượt màn ưu tiên tối đa 60 FPS với độ nét thích ứng. Không thay đổi tốc độ vật lý.'));
 }
 function help40(){
  notice('Hướng dẫn chơi','');$('modal').dataset.page='help';
@@ -22,7 +22,7 @@ function help40(){
  ['Khoảng lặng','Dừng thời gian trong số giây và lượt hiển thị. Hết giờ game tự chạy; quay ngược không hoàn lại lượt đã sử dụng.'],
  ['Phiến đá & Cổng','Các ký hiệu A, B, C, D cho biết điều kiện. Một số phiến cần giữ, một số phát xung, một số phải tránh hoặc kích hoạt theo thứ tự.'],
  ['Nhịp chơi','Tự do không áp đặt thời hạn vòng ghi. Tính giờ thêm giới hạn tại các phòng hỗ trợ; cơ quan vẫn có chu kỳ riêng. Chọn nhịp bên ngoài phòng.'],
- ['Điểm hồi sinh & Bẫy','Trong Hành lang phản bội, quan sát dấu hiệu cảnh báo, tránh gai đỏ và cửa giả. Vượt một chặng sẽ mở điểm hồi sinh; thất bại không làm mất chặng trước.'],
+ ['Điểm hồi sinh & Bẫy','Trong Hành lang phản bội, quan sát dấu hiệu cảnh báo, tránh gai đỏ và cửa giả. Quy tắc Vượt màn: dưới 6 chặng không có đích hồi sinh; từ 6 chặng chỉ có một đích hồi sinh tạm, không lưu từng chặng.'],
  ['Tiến trình','Hoàn thành mảnh thời gian để mở nhiệm vụ tiếp theo. Nhật ký cho phép xem và chơi lại các màn đã qua. Tiến trình được lưu trên thiết bị.']
  ];
  for(const [name,body] of rows)group40(root,name).append(text40('p',body));
