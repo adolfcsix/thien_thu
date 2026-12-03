@@ -75,6 +75,10 @@ try:
         state=page.evaluate("""()=>{beginRoom(7);extra40.armed=true;p={x:840,y:350};tickExtra40();let trap=extra40.mistakes===1&&p.x===788;beginRoom(8);extra40.armed=true;p={x:775,y:210};tickExtra40();let armed=extra40.deadline>0;extra40.clock=extra40.deadline;p={x:830,y:380};tickExtra40();let expired=extra40.mistakes===1&&extra40.seq===0;beginRoom(9);extra40.armed=true;p={x:930,y:245};tickExtra40();let decoy=extra40.mistakes===1&&!canFinish40();beginRoom(0);return {trap,armed,expired,decoy}}""")
         assert all(state.values()),state
         print('PASS forest sectors: hazard, local timeout and decoy')
+        state=page.evaluate("""()=>{const out=[];for(const [index,branch] of [[0,0],[1,0],[1,1],[2,0],[3,0],[4,0]]){beginRoom(index);extra40.armed=true;const l=extraLayouts40[index],seq=branch?l.alternate:l.order;let early=true;for(const i of seq){let n=l.nodes[i];p={x:n.x,y:n.y};if(l.holdTicks){const old=extra40.seq;for(let k=0;k<l.holdTicks-1;k++)tickExtra40();early=early&&extra40.seq===old;tickExtra40()}else tickExtra40();p={x:950,y:645};tickExtra40()}out.push({index,branch,ok:canFinish40()&&early})}beginRoom(0);return out}""")
+        assert all(x['ok'] for x in state),state
+        print('PASS early exploration sectors including both routes and charged seals')
+
         # Validate walkable paths through each changing maze phase, not teleport-only geometry.
         state=page.evaluate("""()=>{const out={};for(const index of [10,12,14,16]){beginRoom(index);extra40.armed=true;const l=extraLayouts40[index];let start={x:800,y:380},ok=true;for(let stepIndex=0;stepIndex<l.order.length;stepIndex++){extra40.seq=stepIndex;const target=l.nodes[l.order[stepIndex]],q=[start],seen=new Set();let found=false;for(let k=0;k<q.length&&k<20000;k++){const a=q[k];if(dist(a,target)<20){found=true;break}for(const [dx,dy] of [[5,0],[-5,0],[0,5],[0,-5]]){const b={x:a.x+dx,y:a.y+dy},key=b.x+','+b.y;if(b.x<800||b.x>956||b.y<95||b.y>665||seen.has(key)||blocked(b.x,b.y))continue;seen.add(key);q.push(b)}}ok=ok&&found;start=target}out[index]=ok}beginRoom(0);return out}""")
         assert all(state.values()),state
