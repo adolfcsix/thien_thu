@@ -152,6 +152,10 @@ try:
         state=page.evaluate("""()=>{enterTrial41(0);const policy=trialLevels41.every(l=>l.checkpoints.length===(l.sectors.length<6?0:1)&&(!l.checkpoints.length||l.checkpoints[0]===l.sectors[respawnIndex44(l.sectors.length)]));const placement=respawnIndex44(6)===2&&respawnIndex44(7)===3;resetTrial41(10);trial41.x=1560;tickTrial41();const captured=trial41.checkpoint===1560;trial41.x=2900;tickTrial41();const single=trial41.checkpoint===1560;const variant=trial41.variant;dieTrial41();const retry=trial41.x===1560&&trial41.variant===variant;leaveTrial41();return {policy,placement,captured,single,retry}}""")
         assert all(state.values()),state
         print('PASS one-checkpoint rule, correct stage placement and stable retry pattern')
+        state=page.evaluate("""route=>{const old=localStorage.getItem('paradox-trials41');enterTrial41(16);const l=trialLevels41[16],death=trial41.totalDeaths;let ridden=false;for(const [d,n,r] of route){trialInput41('jump',false);if(r)trialInput41('jump',true);for(let k=0;k<n&&!trial41.finished;k++){trialInput41('right',d>0&&(!r||k<r));tickTrial41();ridden=ridden||trial41.ride>=0}if(trial41.totalDeaths!==death||trial41.finished)break}const win=trial41.finished&&trial41.totalDeaths===death&&trial41.checkpoint===1730&&ridden;resetTrial41(16);trial41.x=480;trial41.y=242;trial41.ride=0;trial41.ground=true;for(let k=0;k<12;k++)tickTrial41();const carry=trial41.ride===0&&trial41.x>485;resetTrial41(16);trial41.x=375;trial41.y=206;trial41.vy=10;tickTrial41();const armed=trial41.fakeSince[6]!==undefined;for(let k=0;k<14;k++)tickTrial41();const fake=armed&&platformGone45(l.platforms[6],trial41,6);leaveTrial41();if(old===null)localStorage.removeItem('paradox-trials41');else localStorage.setItem('paradox-trials41',old);return {win,carry,fake}}""",[[1,54,0],[1,49,38],[1,75,49],[1,116,0],[1,49,38],[1,75,49],[1,115,0],[1,49,38],[1,75,49],[1,109,0],[1,49,38],[1,75,49],[1,118,0],[1,49,38],[1,75,49],[1,113,0],[1,49,38],[1,75,49],[1,74,0]])
+        assert all(state.values()),state
+        print('PASS moving-platform ride, deceptive platform collapse and complete six-sector route')
+
 
 
 
