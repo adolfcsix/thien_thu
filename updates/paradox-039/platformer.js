@@ -4,24 +4,28 @@ const trialLevels41=[
  {name:'Cửa chạy trốn',gaps:[[245,330],[495,585]],spikes:[{x:390,w:40,trigger:355},{x:705,w:45,trigger:650}],exit:850,fakeExit:850,realExit:130},
  {name:'Đừng tin khoảng trống',gaps:[[305,410],[625,720]],collapse:[{x:460,w:90,trigger:430}],spikes:[{x:770,w:42,trigger:735}],ceiling:[{x:510,w:55,trigger:470}],exit:930},
  {name:'Trái thành phải',gaps:[[260,340],[590,690]],spikes:[{x:455,w:38,trigger:410},{x:780,w:38,trigger:735}],reverse:[360,545],exit:930},
- {name:'Bẫy của bẫy',gaps:[[275,385],[590,710]],collapse:[{x:455,w:85,trigger:420}],spikes:[{x:770,w:45,trigger:720}],ceiling:[{x:510,w:50,trigger:470}],fakeExit:930,realExit:120,exit:930}
+ {name:'Bẫy của bẫy',gaps:[[275,385],[590,710]],collapse:[{x:455,w:85,trigger:420}],spikes:[{x:770,w:45,trigger:720}],ceiling:[{x:510,w:50,trigger:470}],fakeExit:930,realExit:120,exit:930},
+ {name:'Đếm nhịp tuyệt vọng',gaps:[[265,355],[590,690]],spikes:[{x:440,w:45,trigger:390,period:2.1,on:1.15},{x:770,w:42,trigger:720,period:1.7,on:.9}],exit:930},
+ {name:'Cánh cửa có khóa',gaps:[[275,375],[640,745]],spikes:[{x:470,w:38,trigger:410}],key:550,exit:930,fakeExit:930,realExit:130},
+ {name:'Thử thách liên hoàn',gaps:[[245,335],[615,725]],collapse:[{x:385,w:75,trigger:355}],spikes:[{x:770,w:45,trigger:730,period:1.85,on:1.1}],checkpoint:520,exit:930}
 ];
-const trial41={active:false,level:0,unlocked:0,deaths:0,totalDeaths:0,clock:0,x:85,y:310,vx:0,vy:0,ground:false,coyote:0,jumpBuffer:0,dir:'E',walk:0,trapClock:[],collapsed:[],doorMoved:false,finished:false,acc:0,last:0,raf:0,keys:{},touch:new Map()};
+const trial41={active:false,level:0,unlocked:0,deaths:0,totalDeaths:0,clock:0,elapsed:0,checkpoint:0,best:{},keyFound:false,reverseOn:false,frameCount:0,lastDraw:0,x:85,y:310,vx:0,vy:0,ground:false,coyote:0,jumpBuffer:0,dir:'E',walk:0,trapClock:[],collapsed:[],doorMoved:false,finished:false,acc:0,last:0,raf:0,keys:{},touch:new Map()};
 const trialW41=1000,trialH41=400,floor41=310;
 let trialLayer41,trialCanvas41,trialCtx41,trialStatus41,trialTitle41;
-try{const z=JSON.parse(localStorage.getItem('paradox-trials41')||'{}');trial41.unlocked=Math.min(trialLevels41.length,Math.max(0,Number(z.unlocked)||0));trial41.totalDeaths=Math.max(0,Number(z.deaths)||0)}catch{}
-function saveTrial41(){try{localStorage.setItem('paradox-trials41',JSON.stringify({unlocked:trial41.unlocked,deaths:trial41.totalDeaths}))}catch{}}
-function resetTrial41(i=trial41.level){
- const t=trial41;t.level=Math.max(0,Math.min(trialLevels41.length-1,i));t.x=85;t.y=floor41;t.vx=0;t.vy=0;t.ground=true;t.coyote=.09;t.jumpBuffer=0;t.clock=0;t.dir='E';t.walk=0;t.trapClock=[];t.collapsed=[];t.doorMoved=false;t.finished=false;t.acc=0;t.last=0;t.keys={};t.touch.clear();trialTitle41.textContent=String(t.level+1).padStart(2,'0')+' · '+trialLevels41[t.level].name;syncTrial41();
+try{const z=JSON.parse(localStorage.getItem('paradox-trials41')||'{}');trial41.unlocked=Math.min(trialLevels41.length,Math.max(0,Number(z.unlocked)||0));trial41.totalDeaths=Math.max(0,Number(z.deaths)||0);if(z.best&&typeof z.best==='object')trial41.best=z.best}catch{}
+function saveTrial41(){try{localStorage.setItem('paradox-trials41',JSON.stringify({unlocked:trial41.unlocked,deaths:trial41.totalDeaths,best:trial41.best}))}catch{}}
+function resetTrial41(i=trial41.level,keepCheckpoint=false){
+ const t=trial41;t.level=Math.max(0,Math.min(trialLevels41.length-1,i));if(!keepCheckpoint){t.checkpoint=0;t.elapsed=0}t.x=t.checkpoint||85;t.y=floor41;t.vx=0;t.vy=0;t.ground=true;t.coyote=.09;t.jumpBuffer=0;t.clock=0;t.dir='E';t.walk=0;t.trapClock=[];t.collapsed=[];t.doorMoved=false;t.keyFound=false;t.reverseOn=false;t.finished=false;t.acc=0;t.last=0;t.lastDraw=0;t.keys={};t.touch.clear();trialLayer41.querySelector('[data-trial=next]').hidden=true;trialTitle41.textContent=String(t.level+1).padStart(2,'0')+' · '+trialLevels41[t.level].name;syncTrial41();
 }
-function syncTrial41(){trialStatus41.textContent='Thất bại '+trial41.deaths+' · Hoàn thành '+trial41.unlocked+'/'+trialLevels41.length}
-function dieTrial41(){trial41.deaths++;trial41.totalDeaths++;saveTrial41();resetTrial41()}
-function winTrial41(){const t=trial41;t.finished=true;t.unlocked=Math.max(t.unlocked,t.level+1);saveTrial41();syncTrial41();trialTitle41.textContent=t.level===trialLevels41.length-1?'Đã vượt toàn bộ thử thách':'Đã vượt màn '+(t.level+1);trialLayer41.querySelector('[data-trial=next]').hidden=false}
+function syncTrial41(){trialStatus41.textContent='Thất bại '+trial41.deaths+' · Hoàn thành '+trial41.unlocked+'/'+trialLevels41.length+(trial41.checkpoint?' · Đã lưu điểm hồi sinh':'')}
+function dieTrial41(){trial41.deaths++;trial41.totalDeaths++;saveTrial41();resetTrial41(trial41.level,true)}
+function winTrial41(){const t=trial41;t.finished=true;t.unlocked=Math.max(t.unlocked,t.level+1);let seconds=Math.round(t.elapsed*100)/100;let old=t.best[t.level];if(!old||seconds<old.seconds)t.best[t.level]={seconds,deaths:t.deaths};saveTrial41();syncTrial41();trialTitle41.textContent=t.level===trialLevels41.length-1?'Đã vượt toàn bộ thử thách':'Đã vượt màn '+(t.level+1);trialLayer41.querySelector('[data-trial=next]').hidden=false}
 function solidTrial41(x,l){return !l.gaps.some(([a,b])=>x>a&&x<b)&&!(l.collapse||[]).some((a,i)=>trial41.collapsed[i]&&x>a.x&&x<a.x+a.w)}
 function trialInput41(key,down){if(!trial41.active)return;const t=trial41;if(key==='jump'&&down&&!t.keys.jump)t.jumpBuffer=.12;t.keys[key]=down}
+function spikeActive41(a,t){return t.x>a.trigger&&(!a.period||t.clock%a.period<a.on)}
 function tickTrial41(dt=1/60){
- const t=trial41;if(t.finished)return;const l=trialLevels41[t.level];t.clock+=dt;
- let d=Number(!!t.keys.right)-Number(!!t.keys.left);if(l.reverse&&t.x>l.reverse[0]&&t.x<l.reverse[1])d=-d;
+ const t=trial41;if(t.finished)return;const l=trialLevels41[t.level];t.clock+=dt;t.elapsed+=dt;
+ let d=Number(!!t.keys.right)-Number(!!t.keys.left);if(l.reverse){if(!t.reverseOn&&t.x>=l.reverse[0]&&t.x<l.reverse[1])t.reverseOn=true;if(t.reverseOn&&t.x>l.reverse[1]+14)t.reverseOn=false;if(t.reverseOn)d=-d;}
  t.vx=d*245;if(d){t.dir=d>0?'E':'W';t.walk+=Math.abs(t.vx)*dt}
  if(t.ground)t.coyote=.09;else t.coyote=Math.max(0,t.coyote-dt);
  if(t.jumpBuffer>0&&t.coyote>0){t.vy=-580;t.ground=false;t.coyote=0;t.jumpBuffer=0}
@@ -30,11 +34,14 @@ function tickTrial41(dt=1/60){
  if(t.vy>=0&&t.y<=floor41&&ny>=floor41&&solidTrial41(nx,l)){ny=floor41;t.vy=0;t.ground=true}else t.ground=false;
  t.x=nx;t.y=ny;
  for(const [i,a] of (l.collapse||[]).entries()){if(t.x>a.trigger&&t.trapClock[i]===undefined)t.trapClock[i]=t.clock;if(t.trapClock[i]!==undefined&&t.clock-t.trapClock[i]>.28)t.collapsed[i]=true}
- for(const a of l.spikes||[]){if(t.x>a.trigger&&t.x>a.x-10&&t.x<a.x+a.w+10&&t.y>floor41-26&&t.y<floor41+10){dieTrial41();return}}
+ for(const a of l.spikes||[]){if(spikeActive41(a,t)&&t.x>a.x-10&&t.x<a.x+a.w+10&&t.y>floor41-26&&t.y<floor41+10){dieTrial41();return}}
  for(const a of l.ceiling||[]){if(t.x>a.trigger&&t.x>a.x-10&&t.x<a.x+a.w+10&&t.y<floor41-72&&t.y>floor41-145){dieTrial41();return}}
  if(t.y>trialH41+80){dieTrial41();return}
+ if(l.checkpoint&&t.ground&&Math.abs(t.x-l.checkpoint)<18&&t.checkpoint!==l.checkpoint){t.checkpoint=l.checkpoint;syncTrial41()}
+ if(l.key&&t.ground&&Math.abs(t.x-l.key)<22)t.keyFound=true;
  const exit=t.doorMoved?l.realExit:l.exit;
  if(Math.abs(t.x-exit)<22&&t.ground){
+  if(l.key&&!t.keyFound){trialTitle41.textContent='Cửa đã khóa';return}
   if(l.fakeExit&&!t.doorMoved){t.doorMoved=true;trialTitle41.textContent='Cánh cửa không ở nơi bạn nghĩ…'}
   else winTrial41();
  }
@@ -46,12 +53,13 @@ function drawTrial41(){
  g.fillStyle='#243c3c';for(let i=0;i<10;i++){g.fillRect(i*113,80+(i%3)*24,3,230)}
  g.fillStyle='#b19b72';let start=0;const gaps=[...l.gaps,...(l.collapse||[]).filter((a,i)=>t.collapsed[i]).map(a=>[a.x,a.x+a.w])].sort((a,b)=>a[0]-b[0]);
  for(const [a,b] of [...gaps,[trialW41,trialW41]]){if(a>start){g.fillStyle='#3e514b';g.fillRect(start,floor41,a-start,trialH41-floor41);g.fillStyle='#ab9872';g.fillRect(start,floor41,a-start,5)}start=Math.max(start,b)}
- for(const a of l.spikes||[]){if(t.x>a.trigger){g.fillStyle='#dc9277';for(let x=a.x;x<a.x+a.w;x+=12){g.beginPath();g.moveTo(x,floor41);g.lineTo(x+6,floor41-24);g.lineTo(x+12,floor41);g.fill()}}}
+ for(const a of l.spikes||[]){if(spikeActive41(a,t)){g.fillStyle='#dc9277';for(let x=a.x;x<a.x+a.w;x+=12){g.beginPath();g.moveTo(x,floor41);g.lineTo(x+6,floor41-24);g.lineTo(x+12,floor41);g.fill()}}}
  for(const a of l.ceiling||[]){if(t.x>a.trigger){g.fillStyle='#8e594d';g.fillRect(a.x,floor41-145,a.w,73);g.fillStyle='#e2a18b';g.fillRect(a.x,floor41-77,a.w,5)}}
+ if(l.checkpoint){g.fillStyle=t.checkpoint?'#9be1a1':'#8f9b92';g.fillRect(l.checkpoint-2,floor41-45,4,45);g.fillRect(l.checkpoint,floor41-45,20,14)}if(l.key&&!t.keyFound){g.fillStyle='#e7c67e';g.fillRect(l.key-7,floor41-20,14,10);g.fillRect(l.key+3,floor41-16,16,4)}
  const exit=t.doorMoved?l.realExit:l.exit;g.fillStyle='#6f9d83';g.fillRect(exit-15,floor41-52,30,52);g.strokeStyle='#c9c39b';g.strokeRect(exit-15,floor41-52,30,52);
- if(pages.every(im=>im.complete&&im.naturalWidth)){const a=M.animations[(t.ground?(Math.abs(t.vx)>0?'run':'idle'):'jump')+'_'+t.dir];const frame=a.frames[Math.floor(t.walk/18)%a.frames.length];anim.drawFrame(g,frame,t.x,t.y,.30)}
+ if(pages.every(im=>im.complete&&im.naturalWidth)){const a=M.animations[(t.ground?(Math.abs(t.vx)>0?'run':'idle'):'jump')+'_'+t.dir];const pose=t.ground?Math.floor(t.walk/18)%a.frames.length:t.vy< -130?0:t.vy<120?Math.min(1,a.frames.length-1):Math.min(3,a.frames.length-1);const frame=a.frames[pose];anim.drawFrame(g,frame,t.x,t.y,.30)}
 }
-function frameTrial41(now){const t=trial41;t.raf=0;if(!t.active||document.hidden){t.last=0;return}const delta=t.last?Math.min(.08,(now-t.last)/1000):0;t.last=now;t.acc+=delta;let n=0;while(t.acc>=1/60&&n<4){tickTrial41();t.acc-=1/60;n++}if(n===4)t.acc=0;drawTrial41();t.raf=requestAnimationFrame(frameTrial41)}
+function frameTrial41(now){const t=trial41;t.raf=0;if(!t.active||document.hidden){t.last=0;return}const delta=t.last?Math.min(.08,(now-t.last)/1000):0;t.last=now;t.acc+=delta;let n=0;while(t.acc>=1/60&&n<4){t.acc-=1/60;tickTrial41();n++}if(n===4)t.acc=0;const rate=quality===30?30:60;if(!t.lastDraw||now-t.lastDraw>=1000/rate-2){drawTrial41();t.lastDraw=now;t.frameCount++}t.raf=requestAnimationFrame(frameTrial41)}
 function leaveTrial41(){const t=trial41;t.active=false;if(t.raf)cancelAnimationFrame(t.raf);t.raf=0;t.touch.clear();t.keys={};trialLayer41.hidden=true;close();invalidate()}
 function enterTrial41(i=Math.min(trial41.unlocked,trialLevels41.length-1)){if(trial41.active)return;close();paused=true;clearInput();stopAmbient34();trial41.active=true;trial41.deaths=0;trialLayer41.hidden=false;trialLayer41.querySelector('[data-trial=next]').hidden=true;resetTrial41(i);trial41.raf=requestAnimationFrame(frameTrial41)}
 function installTrial41(){
