@@ -1,6 +1,6 @@
 /* PARADOX: independent side-view challenge mode. Uses the original TUT atlas. */
 const trialLevels41=[
- {name:'Sàn không đáng tin',gaps:[[290,390],[570,660]],collapse:[{x:445,w:100,trigger:415}],spikes:[{x:725,w:44,trigger:680}],exit:928},
+ {name:'Sàn không đáng tin',width:2350,gaps:[[290,390],[570,660],[1190,1305],[1815,1935]],collapse:[{x:445,w:100,trigger:415}],spikes:[{x:725,w:44,trigger:680}],checkpoints:[1010],landing:[{start:1110,end:1195,min:1305,max:1460}],moving:[{x:1550,range:42,w:30,trigger:1490,period:2.4}],exit:2275,long:true},
  {name:'Cửa chạy trốn',gaps:[[245,330],[495,585]],spikes:[{x:390,w:40,trigger:355},{x:705,w:45,trigger:650}],exit:850,fakeExit:850,realExit:130},
  {name:'Đừng tin khoảng trống',gaps:[[305,410],[625,720]],collapse:[{x:460,w:90,trigger:430}],spikes:[{x:770,w:42,trigger:735}],ceiling:[{x:405,w:45,trigger:380}],exit:930},
  {name:'Trái thành phải',gaps:[[260,340],[590,690]],spikes:[{x:455,w:38,trigger:410},{x:780,w:38,trigger:735}],reverse:[360,545],exit:930},
