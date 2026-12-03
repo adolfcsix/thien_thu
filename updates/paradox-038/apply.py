@@ -37,8 +37,9 @@ s=once(s,'resize();hud();try{if(!localStorage.getItem',devil+"\ndifficulty20.pus
 s=once(s,'PARADOX · V0.38 · Early Access Stability','PARADOX · V0.39 · Devil’s Paradox')
 # UI and extended existing challenges; do not mutate the verified source archive.
 ui40=(src.parent/'paradox-039'/'interface.js').read_text(encoding='utf-8')
+trial41=(src.parent/'paradox-039'/'platformer.js').read_text(encoding='utf-8')
 extra40=(src.parent/'paradox-039'/'extra-stages.js').read_text(encoding='utf-8')
-s=once(s,'resize();hud();try{if(!localStorage.getItem',extra40+'\n'+ui40+'\ninstallUI40();\nresize();hud();try{if(!localStorage.getItem')
+s=once(s,'resize();hud();try{if(!localStorage.getItem',extra40+'\n'+ui40+'\n'+trial41+'\ninstallUI40();installTrial41();\nresize();hud();try{if(!localStorage.getItem')
 s=once(s,"for(let im of pages)if(!im.complete)im.addEventListener('load',invalidate,{once:true});invalidate();window.__test=", "if(!chosen40)choose40(true);for(let im of pages)if(!im.complete)im.addEventListener('load',invalidate,{once:true});invalidate();window.__test=")
 s=once(s,'function resetLogic(){reset28();','function resetLogic(){resetExtra40();reset28();')
 s=once(s,'if(x<84||x>956||y<95||y>665)return true;if(is28()', 'if(x<84||x>956||y<95||y>665)return true;if(blockedExtra40(x,y))return true;if(is28()')
@@ -86,6 +87,17 @@ s=once(s,'</head>',"""<style>
 #modal.room-cover:not(.planning){background:#08121860;place-items:center end;padding:8px max(12px,env(safe-area-inset-right))}
 #modal.planning .panel{width:min(400px,80%);max-height:calc(100dvh - 64px)}
 @media(max-width:650px){#modal:not(.planning) .panel{width:min(94vw,360px)}}
+#trial41{position:fixed;inset:0;z-index:9;background:#14292e;display:grid;place-items:center;overflow:hidden;touch-action:none}
+#trial41[hidden],#trial41 [hidden]{display:none!important}
+#trial41 canvas{width:100%;height:100%;object-fit:contain}
+#trial41 header,#trial41 footer{position:absolute;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));display:flex;align-items:center;justify-content:space-between;gap:10px}
+#trial41 header{top:max(10px,env(safe-area-inset-top))}
+#trial41 footer{bottom:max(10px,env(safe-area-inset-bottom))}
+#trial41 header strong,#trial41 header small{display:block;text-shadow:0 2px 3px #000}
+#trial41 header small{color:#d5b98d;margin-top:3px}
+#trial41 button{min-width:56px;min-height:52px;font-size:18px;background:#19383ee0;touch-action:none}
+#trial41 footer div{display:flex;gap:10px}
+#trial41 [data-trial=jump]{min-width:88px}
 </style></head>""")
 registration="""<script>if('serviceWorker' in navigator&&location.protocol!=='file:'){navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{});}</script>"""
 s=once(s,'</body>',registration+'</body>')
