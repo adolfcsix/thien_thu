@@ -191,6 +191,10 @@ try:
         assert all(state.values()),state
         page.set_viewport_size({'width':926,'height':428})
         print('PASS responsive desktop and mobile challenge viewport, keyboard/touch merging and adaptive rendering budget')
+        state=page.evaluate("""route=>{const old=localStorage.getItem('paradox-trials41');enterTrial41(22);const l=trialLevels41[22],death=trial41.totalDeaths;let ridden=false;for(const [d,n,r] of route){trialInput41('jump',false);if(r)trialInput41('jump',true);for(let k=0;k<n&&!trial41.finished;k++){trialInput41('right',d>0&&(!r||k<r));tickTrial41();ridden=ridden||trial41.ride>=0}if(trial41.totalDeaths!==death||trial41.finished)break}const win=trial41.finished&&trial41.totalDeaths===death&&trial41.checkpoint===3000&&trial41.mazePassed===3&&ridden&&trial41.shiftOpen[0]&&l.checkpoints.length===1;resetTrial41(22);trial41.x=3000;tickTrial41();trial41.x=3210;tickTrial41();const armed=trial41.chainTimers[0]!==undefined;dieTrial41('spike');const retry=trial41.x===3000&&trial41.mazePassed===1&&trial41.chainTimers.length===0;leaveTrial41();if(old===null)localStorage.removeItem('paradox-trials41');else localStorage.setItem('paradox-trials41',old);return {win,armed,retry}}""",[[1,40,0],[1,49,49],[1,64,0],[1,49,49],[1,74,0],[1,49,49],[1,56,0],[1,49,49],[1,154,0],[1,49,49],[1,32,0],[1,49,49],[1,72,0],[1,49,38],[1,14,0],[0,24,0],[1,49,49],[1,73,0],[1,180,0],[1,49,49],[1,94,0],[1,55,38],[1,78,54],[1,159,0],[1,36,0],[1,49,49],[1,27,0],[1,49,49],[1,22,0],[1,49,49],[1,15,0]])
+        assert all(state.values()),state
+        print('PASS mixed-mechanic gauntlet, moving platform traversal, maze progression and deterministic single-checkpoint restart')
+
 
 
 
