@@ -62,11 +62,20 @@ migration = f"""<script>(()=>{{
     localStorage.setItem(marker,'1');
   }}catch{{}}
 }})();</script>"""
-html = once(html, '</head>', migration + '</head>')
+html = once(html, '</head>', migration + '<link rel="stylesheet" href="music.css"></head>')
+rain = """let b=document.createElement('button');b.textContent=weather?'Tắt mưa':'Bật mưa';b.onclick=()=>{weather=!weather;b.textContent=weather?'Tắt mưa':'Bật mưa';invalidate()};$('extra').append(b);"""
+html = once(html, rain, '')
+html = once(html, "if(kind==='menu'){let ab=", "if(kind==='menu'){window.paradoxMusic?.addSettings($('extra'));let ab=")
+html = once(html, '</body>', '<script src="music.js"></script></body>')
 entry = 'games/paradox/index.html'
 game = site / entry
 game.parent.mkdir()
 game.write_text(html, encoding='utf-8')
+audio_files = ['music.js', 'music.css', 'paradox-theme.mp3']
+for name in audio_files:
+    shutil.copyfile(src / 'audio' / name, game.parent / name)
+assert sha(game.parent / 'paradox-theme.mp3') == '8b83e9cec2aaffd40b8de9753ec6def49c30abee1058ba2a139fcd0334598be3'
+subprocess.run(['node', '--check', str(game.parent / 'music.js')], check=True)
 for script in re.findall(r'<script[^>]*>(.*?)</script>', html, re.S):
     subprocess.run(['node', '--check', '-'], input=script, text=True, check=True)
 
@@ -104,13 +113,14 @@ shutil.copyfile(cover, site / 'assets/paradox-cover.webp')
 meta = root / 'integration/games.json'
 catalog = json.loads(meta.read_text(encoding='utf-8'))
 assert catalog['hubVersion'] == '1.35.1'
-catalog['hubVersion'] = '1.35.2'
+catalog['hubVersion'] = '1.35.3'
 catalog['games'].append(dict(
     id='paradox', title='PARADOX', subtitle='Nghịch lý thời gian · Early Access',
     genre='Giải đố · Phiêu lưu', description='Cùng Tút giải 27 thử thách thời gian và tìm 6 bí ẩn ngoài trời.',
-    badge='Early Access', status='released', version='0.38', offline=True, runtime='static-web', contract=1,
+    badge='Early Access', preferLatestOnLaunch=True, status='released', version='0.38.1', offline=True, runtime='static-web', contract=1,
     entry=entry, returnToHub='../../', cover='assets/paradox-cover.webp',
-    save=dict(namespace=namespace, keys=[namespace + key for key in keys]), files=[entry],
+    save=dict(namespace=namespace, keys=[namespace + key for key in [*keys, 'music']]),
+    files=[entry, *(f'games/paradox/{name}' for name in audio_files)],
 ))
 write_json(meta, catalog)
 subprocess.run(['npm', 'run', 'catalog:build'], cwd=root, check=True)
@@ -124,6 +134,10 @@ write_json(baseline, json.loads(subprocess.check_output(
 p = site / 'hub.js'
 hub = p.read_text(encoding='utf-8')
 hub = once(hub, "e('span','cover-label','Đang phát hành')", "e('span','cover-label',g.badge||'Đang phát hành')")
+hub = once(hub, "if(states[g.id]){enterGame(g);return}",
+           "if(states[g.id]){if(g.preferLatestOnLaunch&&details[g.id]?.updateAvailable&&canDownload()&&workerReady)"
+           "await task('UPDATE',g);if(states[g.id])enterGame(g);return}")
+
 # PARADOX participates in the normal grid and library, while the carousel stays at five.
 hub = once(hub, 'let featuredId=null,spotPaused=false,spotTimer=null;', """const spotlightIds=['legacy','cubiq','block-nova','feather-fury','ky-vien'];
 const spotlightGames=spotlightIds.map(id=>released.find(g=>g.id===id)).filter(Boolean);
@@ -149,6 +163,8 @@ guides['paradox'] = [
 hub = hub[:guide_start] + json.dumps(guides, ensure_ascii=False, separators=(',', ':')) + hub[guide_end:]
 save_start = hub.index('function validateSaves')
 hub = hub[:save_start] + once(hub[save_start:], "const enums={",
+    "if(k==='xi:game:paradox:music'){let m;try{m=JSON.parse(v)}catch{}"
+    "if(typeof m?.enabled!=='boolean'||!Number.isFinite(m?.volume)||m.volume<0||m.volume>1)throw Error('Cài đặt nhạc PARADOX không hợp lệ');continue}"
     "if(k==='xi:game:paradox:paradox-relic14'){let relics;try{relics=JSON.parse(v)}catch{}"
     "if(!Array.isArray(relics)||relics.some(i=>!Number.isInteger(i)||i<0))throw Error('Bản lưu di vật PARADOX không hợp lệ');continue}"
     "const enums={" + ','.join(json.dumps(namespace + k) + ':' + json.dumps(v) for k, v in enums.items()) + ",")
@@ -189,7 +205,7 @@ with zipfile.ZipFile(kit, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=6
 
 p = root / 'tests/browser.py'
 test = p.read_text(encoding='utf-8')
-test = once(test, ":learn-0161-theme3'}", "'}").replace("1.35.1", "1.35.2")
+test = once(test, ":learn-0161-theme3'}", "'}").replace("1.35.1", "1.35.3")
 test = once(test, "'traffic-loop','xivora-world']", "'traffic-loop','xivora-world','paradox']")
 test = once(test, 'XI_CATALOG.games.length===9', 'XI_CATALOG.games.length===10')
 test = once(test, "#featured article').length===9", "#featured article').length===10")
@@ -206,13 +222,13 @@ test = once(p.read_text(encoding='utf-8'), ".length,10)});", ".length,11)});")
 p.write_text(once(test, ".length,9)});", ".length,10)});"), encoding='utf-8')
 
 p = root / 'tools/verify-source.py'
-check = once(p.read_text(encoding='utf-8'), "'xivora-world':'0.146'}", "'xivora-world':'0.146','paradox':'0.38'}")
-p.write_text(once(check, "'1.35.1'", "'1.35.2'"), encoding='utf-8')
+check = once(p.read_text(encoding='utf-8'), "'xivora-world':'0.146'}", "'xivora-world':'0.146','paradox':'0.38.1'}")
+p.write_text(once(check, "'1.35.1'", "'1.35.3'"), encoding='utf-8')
 assert all(sha(path) == digest for path, digest in protected.items()), 'An approved game was changed'
 lock_path = root / 'source-lock.json'
 lock = json.loads(lock_path.read_text(encoding='utf-8'))
 lock['hubVersion'] = catalog['hubVersion']
-lock['games']['paradox'] = '0.38'
+lock['games']['paradox'] = '0.38.1'
 lock['files'] = {path.relative_to(root).as_posix(): sha(path) for path in sorted(root.rglob('*'))
                  if path.is_file() and path != lock_path}
 write_json(lock_path, lock)

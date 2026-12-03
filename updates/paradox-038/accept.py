@@ -29,6 +29,15 @@ try:
             options['executable_path'] = executable
         browser = getattr(pw, args.engine).launch(**options)
         ctx = browser.new_context(viewport={'width':390,'height':844}, has_touch=True, reduced_motion='reduce')
+        ctx.add_init_script("""if(window.AudioBufferSourceNode){
+          const original = AudioBufferSourceNode.prototype.start;
+          window.paradoxLoops = [];
+          AudioBufferSourceNode.prototype.start = function(...args) {
+            const result = original.apply(this,args);
+            if (this.loop && this.buffer?.duration>150) window.paradoxLoops.push(this);
+            return result;
+          };
+        }""")
         page = ctx.new_page()
         errors = []
         page.on('pageerror', lambda error: errors.append(str(error)))
@@ -81,6 +90,21 @@ try:
         page.wait_for_function("""typeof TOTAL!=='undefined' && TOTAL===27 && progress===25
           && pages.every(image=>image.complete&&image.naturalWidth)""",timeout=90000)
         assert page.evaluate("navigator.serviceWorker.controller.scriptURL.endsWith('/sw.js')")
+        if page.locator('#close').is_visible():
+            page.locator('#close').click()
+        page.locator('#menu').click()
+        music = page.locator('#paradox-music')
+        expect(music).to_be_visible()
+        expect(page.get_by_role('button',name='Bật mưa',exact=True)).to_have_count(0)
+        expect(page.get_by_role('button',name='Tắt mưa',exact=True)).to_have_count(0)
+        page.wait_for_function("paradoxLoops.length===1 && paradoxLoops[0].context.state==='running'",timeout=30000)
+        page.get_by_role('button',name='Nhịp chơi: Tự do',exact=True).click()
+        assert page.evaluate("paradoxLoops.length===1")
+        slider=music.get_by_role('slider')
+        slider.fill('28')
+        music.get_by_role('button',name='Nhạc nền: Bật',exact=True).click()
+        assert page.evaluate("JSON.parse(localStorage.getItem('xi:game:paradox:music'))")=={'enabled':False,'volume':0.28}
+        page.locator('#close').click()
         page.evaluate('()=>{progress=26;saveProgress()}')
         key = 'xi:game:paradox:paradox-chapter10'
         assert page.evaluate("key=>JSON.parse(localStorage.getItem(key)).progress",key) == 26
@@ -90,6 +114,9 @@ try:
         if page.locator('#close').is_visible():
             page.locator('#close').click()
         page.locator('#menu').click()
+        expect(music.get_by_role('button',name='Nhạc nền: Tắt',exact=True)).to_be_visible()
+        expect(music.get_by_role('slider')).to_have_value('28')
+        assert page.evaluate("paradoxLoops.length===0")
         page.get_by_role('button',name='Về sảnh Xi Universe',exact=True).click()
         expect(card).to_be_visible()
         expect(card.locator('.status')).to_contain_text('Sẵn sàng offline')
