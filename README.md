@@ -4,8 +4,6 @@ Nền tảng trò chơi web cài đặt được (PWA). Không cần tài khoả
 
 **[Mở game tại đây](https://adolfcsix.github.io/thien_thu/)**
 
-https://adolfcsix.github.io/thien_thu/learn/xi-learn/
-
 
 > Bản công khai: Xi F1.7 (bốn trò chơi). F1.8 — cá nhân hóa và tùy chỉnh game đang nghiệm thu.
 
