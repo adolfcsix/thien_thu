@@ -70,30 +70,30 @@ css=site/'hub.css'
 with css.open('a',encoding='utf-8') as styles:
     styles.write("""
 .xi-learning{margin:14px 0 20px;min-width:0}
-.xi-learning .xi-learn-card{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:16px 12px;padding:18px;border:1px solid #d2ef8b;border-radius:22px;overflow:hidden;background:radial-gradient(circle at 100% 0%,#efffc2 0,transparent 55%),linear-gradient(125deg,#c4e97c,#a6d85a);color:#243a19;box-shadow:0 5px 0 #57762c,0 9px 18px #0002;text-align:left}
+.xi-learning .xi-learn-card{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px 12px;padding:18px;border:1px solid var(--gold);border-radius:20px;overflow:hidden;background:linear-gradient(118deg,var(--surface-raised),var(--surface) 78%);color:var(--ink);box-shadow:0 8px 22px #0003;text-align:left}
 .xi-learn-copy{min-width:0;z-index:1}
-.xi-learn-kicker{font:750 10px system-ui,sans-serif;letter-spacing:1.6px;color:#3c5726}
-.xi-learning .xi-learn-card h4{font:850 clamp(24px,6vw,32px)/1.1 system-ui,sans-serif;letter-spacing:-.6px;margin:6px 0;color:#233b1a}
-.xi-learning .xi-learn-card p{font:600 13px/1.4 system-ui,sans-serif;margin:0;color:#3b5425}
-.xi-learn-art{display:grid;place-items:center;width:108px;height:108px;border-radius:50%;background:#e7f7b8;position:relative}
-.xi-learn-art:before{content:'';position:absolute;width:15px;height:15px;right:-3px;top:3px;background:#fff7d4;border-radius:50%}
-.xi-learning .xi-learn-card img{display:block;width:80px;height:80px;object-fit:contain;border-radius:21px;box-shadow:0 4px 0 #9fc84d}
-.xi-learning .xi-learn-card a{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:12px;min-height:48px;padding:10px 14px;border:1px solid #315c24;border-radius:14px;background:#315c24;color:#fff;text-decoration:none;font:750 15px system-ui,sans-serif;box-shadow:0 3px 0 #23471b}
-.xi-learning .xi-learn-card a:focus-visible{outline:3px solid #183c86;outline-offset:3px}
+.xi-learn-kicker{font:650 10px system-ui,sans-serif;letter-spacing:1.6px;color:var(--gold)}
+.xi-learning .xi-learn-card h4{font:650 clamp(24px,6vw,32px)/1.1 Georgia,serif;letter-spacing:-.5px;margin:7px 0;color:var(--ink)}
+.xi-learning .xi-learn-card p{font:500 13px/1.4 system-ui,sans-serif;margin:0;color:var(--muted)}
+.xi-learn-art{display:grid;place-items:center;width:100px;height:100px;border-radius:24px;background:var(--surface);border:1px solid var(--line);position:relative}
+.xi-learn-art:before{content:none}
+.xi-learning .xi-learn-card img{display:block;width:78px;height:78px;object-fit:contain;border-radius:19px;box-shadow:0 3px 10px #0003}
+.xi-learning .xi-learn-card a{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:12px;min-height:48px;padding:10px 14px;border:1px solid var(--gold);border-radius:14px;background:var(--gold);color:var(--accent-ink);text-decoration:none;font:750 15px system-ui,sans-serif;box-shadow:inset 0 1px 0 #fff3}
+.xi-learning .xi-learn-card a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .xi-learning .xi-learn-card a:active{transform:translateY(2px);box-shadow:none}
 @media(min-width:700px){.xi-learning .xi-learn-card{grid-template-columns:minmax(0,1fr) auto auto;padding:20px 24px}.xi-learning .xi-learn-card a{grid-column:auto;min-width:160px}}
-@media(max-width:360px){.xi-learning .xi-learn-card{padding:14px;gap:12px}.xi-learn-art{width:88px;height:88px}.xi-learning .xi-learn-card img{width:66px;height:66px}}
+@media(max-width:360px){.xi-learning .xi-learn-card{padding:14px;gap:12px}.xi-learn-art{width:84px;height:84px}.xi-learning .xi-learn-card img{width:66px;height:66px}}
 """)
 # Isolate the new shell cache from an active old worker. Do not change game cache names.
 p=site/'sw.js';s=p.read_text(encoding='utf-8')
-s=once(s,'shell=shellName(scope);',"shell=shellName(scope)+':learn-0161-ui2';")
+s=once(s,'shell=shellName(scope);',"shell=shellName(scope)+':learn-0161-theme3';")
 s=once(s,"'assets/legacy-cover.webp','xi-offline-kit.zip'","'assets/legacy-cover.webp','assets/xi-learn-cover.png','xi-offline-kit.zip'")
 p.write_text(s,encoding='utf-8')
 subprocess.run([sys.executable,str(src.parent/'shell-stability'/'guard.py'),str(site)],check=True)
 # Keep the existing offline game kit unchanged: XI LEARN downloads in its own scope.
 # Adjust only the exact shell-cache expectation in the existing acceptance test.
 p=root/'tests/browser.py';s=p.read_text(encoding='utf-8')
-s,n=re.subn(r"('shell':'xi:'\+url\+':shell:[^']+)(')",r'\1:learn-0161-ui2\2',s,count=1)
+s,n=re.subn(r"('shell':'xi:'\+url\+':shell:[^']+)(')",r'\1:learn-0161-theme3\2',s,count=1)
 assert n==1,'Unknown shell test contract'
 p.write_text(s,encoding='utf-8')
 assert all(sha(p)==v for p,v in protected.items()),'Game bytes changed'

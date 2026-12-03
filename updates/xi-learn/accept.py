@@ -13,6 +13,25 @@ try:
         page=ctx.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
         page.goto(url);page.locator('.xi-learn-card a').wait_for(state='attached')
         assert page.locator('.xi-learn-card a').get_attribute('href')=='learn/xi-learn/'
+        # Verify actual settings controls recolor the lobby banner without touching the lesson UI.
+        page.locator('#discover h2').wait_for()
+        colors=[]
+        for theme in ['autumn','jade','midnight','amethyst','ember','pearl']:
+            page.locator('nav [data-view=settings]').click()
+            page.locator('#themeChoices button[data-theme='+theme+']').click()
+            page.locator('nav [data-view=discover]').click()
+            assert page.locator('html').get_attribute('data-theme')==theme
+            values=page.evaluate("""()=>{const c=document.querySelector('.xi-learn-card'),a=c.querySelector('a'),probe=document.createElement('span');probe.style.color='var(--gold)';c.append(probe);const expected=getComputedStyle(probe).color;probe.remove();return [getComputedStyle(a).backgroundColor,expected,getComputedStyle(c).backgroundImage]}""")
+            assert values[0]==values[1],(theme,values)
+            colors.append((values[0],values[2]))
+            for width in [320,390]:
+                page.set_viewport_size({'width':width,'height':844})
+                assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        assert len(set(colors))==6,colors
+        page.locator('nav [data-view=settings]').click()
+        page.locator('#themeChoices button[data-theme=autumn]').click()
+        page.locator('nav [data-view=discover]').click()
+        print('PASS XI LEARN banner responds to all six Xi Universe themes')
         page.locator('#discover .browse-heading ~ .xi-learning').get_by_role('link',name='Mở XI LEARN').click()
         page.wait_for_function("document.querySelector('#status').textContent.includes('Đã lưu')",timeout=120000)
         page.get_by_text('Bắt đầu học',exact=True).click()
