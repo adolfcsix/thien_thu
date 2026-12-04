@@ -82,3 +82,40 @@ function answerArchive60(i){const r=archiveRooms60[archive60.phase];if(!r||archi
 function actArchive60(i){const r=archiveRooms60[archive60.phase];if(!r)return;if(i<2){archive60.mask|=1<<i;notice('Bản ghi '+(i+1),r.notes[i]);hud();invalidate();return}if(archive60.mask!==3){notice(r.name,'Cần kiểm tra cả hai bản ghi trước khi đối chiếu.');return}notice(r.name,r.question,'case');const root=$('extra');root.className='stack40';const msg=text40('p','');msg.setAttribute('role','status');for(const [j,a] of r.answers.entries())root.append(button40(a,()=>{if(!answerArchive60(j)){msg.textContent='Chưa khớp với hai bản ghi. Hãy đối chiếu lại.';return}notice('Bản ghi đã khôi phục',r.explain+(archiveOpened60()?' Hãy đến mảnh thời gian.':' Cổng tiếp theo đã mở.'));hud();invalidate()}));root.append(msg)}
 function drawArchive60(){for(let j=0;j<archiveRooms60.length;j++){const r=archiveRooms60[j];for(let i=0;i<3;i++){const a=r.points[i],lit=j<archive60.phase||(j===archive60.phase&&i<2&&!!(archive60.mask&(1<<i)));ellipse(ctx,a.x,a.y+12,26,10,'#182a2d');rect(ctx,a.x-21,a.y-23,42,32,lit?'#83a98b':'#897d61');rect(ctx,a.x-14,a.y-27,28,24,'#ded2ac');for(let k=0;k<3;k++)rect(ctx,a.x-9,a.y-22+k*5,18,1,'#7b7059');label(a.x,a.y+27,i===2?'ĐỐI CHIẾU':(lit?'✓ ':'')+'BẢN GHI '+(i+1))}}}
 function archiveHUD60(){const r=archiveRooms60[archive60.phase];$('objective').textContent='29 · Kho lưu trữ giờ thất lạc';$('hint').textContent=r?r.name+' · Đọc hai bản ghi rồi đến bàn đối chiếu.':'Đã khôi phục cả ba hồ sơ. Đến mảnh thời gian.';$('route').textContent='Hồ sơ '+archive60.phase+'/3 · Bản ghi '+(Number(!!(archive60.mask&1))+Number(!!(archive60.mask&2)))+'/2 · Sai '+archive60.errors}
+
+
+/* Restore the irrigation network: rotate real network segments, then route water. */
+const water61={phase:0,turns:0,layouts:[]};
+const waterRooms61=[
+ {name:'Mạch dẫn từ suối',x:170,y:260,cols:3,rows:3,source:3,target:5,tiles:[0,0,0,10,10,10,0,0,0],start:[0,0,0,0,1,0,0,0,0]},
+ {name:'Đường vòng qua đá',x:460,y:260,cols:3,rows:3,source:3,target:5,tiles:[6,10,12,9,0,3,0,0,0],start:[1,0,1,0,0,1,0,0,0]},
+ {name:'Mạch nước cổ',x:750,y:260,cols:3,rows:3,source:3,target:5,tiles:[0,0,0,12,6,12,3,9,0],start:[0,0,0,2,1,0,0,3,0]}
+];
+// Ports N/E/S/W = 1/2/4/8; the left inlet enters row two from the west.
+function waterMask61(mask,turn){const n=turn&3;return ((mask<<n)|(mask>>(4-n)))&15}
+function waterFlow61(r,turns){
+ const q=[],seen=new Set(),mask=i=>waterMask61(r.tiles[i],turns[i]);
+ if(!(mask(r.source)&8))return {wet:seen,ok:false};
+ q.push(r.source);seen.add(r.source);
+ for(let head=0;head<q.length;head++){const i=q[head],x=i%r.cols,y=Math.floor(i/r.cols),m=mask(i);for(const [dx,dy,out,back] of [[0,-1,1,4],[1,0,2,8],[0,1,4,1],[-1,0,8,2]]){if(!(m&out))continue;const nx=x+dx,ny=y+dy;if(nx<0||nx>=r.cols||ny<0||ny>=r.rows)continue;const j=ny*r.cols+nx;if(!seen.has(j)&&(mask(j)&back)){seen.add(j);q.push(j)}}}
+ return {wet:seen,ok:seen.has(r.target)&&!!(mask(r.target)&2)}
+}
+const isWater61=()=>scene==='room'&&active().mechanic==='water61';
+function resetWater61(){water61.phase=0;water61.turns=0;water61.layouts=waterRooms61.map(r=>r.start.slice())}
+function waterGate61(g){return water61.phase>g.water61}
+function waterOpened61(){return water61.phase===waterRooms61.length}
+function waterPoint61(r,i){return {x:r.x+(i%r.cols)*58,y:r.y+Math.floor(i/r.cols)*58}}
+function nearWater61(){const r=waterRooms61[water61.phase];if(!r)return null;let best=-1,d=37;for(let i=0;i<r.tiles.length;i++){if(!r.tiles[i])continue;const a=dist(p,waterPoint61(r,i));if(a<d){d=a;best=i}}return best<0?null:{type:'water61',index:best,name:'Xoay đoạn dẫn nước'}}
+function turnWater61(i){
+ const r=waterRooms61[water61.phase];if(!r||!Number.isInteger(i)||!r.tiles[i])return false;
+ const t=water61.layouts[water61.phase];t[i]=(t[i]+1)&3;water61.turns++;
+ if(waterFlow61(r,t).ok){water61.phase++;return true}return false
+}
+function actWater61(i){const done=turnWater61(i);if(done)notice('Dòng nước đã nối',waterOpened61()?'Cả ba mạch đã phục hồi. Đi đến mảnh thời gian.':'Cửa ngăn tiếp theo đã mở.');hud();invalidate()}
+function drawWater61(){
+ for(let j=0;j<waterRooms61.length;j++){const r=waterRooms61[j],t=water61.layouts[j]||r.start,flow=waterFlow61(r,t);
+ for(let i=0;i<r.tiles.length;i++){const a=waterPoint61(r,i),m=waterMask61(r.tiles[i],t[i]),wet=flow.wet.has(i);rect(ctx,a.x-27,a.y-27,54,54,'#263e40');rect(ctx,a.x-25,a.y-25,50,50,'#4e635d');if(!m)continue;const segments=[[0,-27,1],[27,0,2],[0,27,4],[-27,0,8]];for(const [dx,dy,b] of segments)if(m&b){path(ctx,[[a.x,a.y],[a.x+dx,a.y+dy]],15,'#233637');path(ctx,[[a.x,a.y],[a.x+dx,a.y+dy]],9,wet?'#86c4bd':'#9d997a')}ellipse(ctx,a.x,a.y,8,8,wet?'#a3dbce':'#b6ad8c')}
+ const a=waterPoint61(r,r.source),b=waterPoint61(r,r.target);label(a.x-15,a.y+39,'NGUỒN');label(b.x+15,b.y+39,'ĐÍCH');
+ }
+}
+function waterHUD61(){const r=waterRooms61[water61.phase];$('objective').textContent='30 · Mạch nước bị lãng quên';$('hint').textContent=r?r.name+' · Đến gần ống và chạm Tương tác để xoay. Nối nguồn bên trái với đích bên phải.':'Dòng nước đã hồi sinh. Đến mảnh thời gian.';$('route').textContent='Mạch '+water61.phase+'/3 · Lượt xoay '+water61.turns}
