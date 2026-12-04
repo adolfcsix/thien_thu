@@ -324,7 +324,7 @@ function trialRate52(t){return perfMode==='30'?30:perfMode==='60'?60:t.rate52}
 function resizeTrial52(){
  if(!trialCanvas41||!trial41.active)return;
  const r=trialLayer41.getBoundingClientRect(),size=trialResolution52(r.width,r.height,window.devicePixelRatio,perfMode,trialRate52(trial41));
- if(trialCanvas41.width!==size.width||trialCanvas41.height!==size.height){trialCanvas41.width=size.width;trialCanvas41.height=size.height;trial41.renderTime=0;trial41.drawBudget=0}
+ if(trialCanvas41.width!==size.width||trialCanvas41.height!==size.height){trialCanvas41.width=size.width;trialCanvas41.height=size.height;trial41.renderTime=0;trial41.drawBudget=0;if(trial41.finished&&!document.hidden)drawTrial41(1);else if(deathFX46&&!document.hidden)drawTrial41(1,1/60,deathFX46)}
 }
 function adaptTrial52(t,cost,delta){
  if(perfMode==='30'||perfMode==='60')return false;
@@ -349,7 +349,7 @@ function frameTrial41(now){
  if(!t.renderTime||t.drawBudget+1e-6>=interval||t.finished){
   const start=performance.now(),visualDt=t.renderTime?Math.min(.1,(now-t.renderTime)/1000):interval;
   drawTrial41(t.finished?1:t.acc*60,visualDt);t.renderTime=now;t.drawCost=t.drawCost*.94+(performance.now()-start)*.06;t.lastDraw=now;t.frameCount++;
-  t.drawBudget=Math.max(0,t.drawBudget-interval);if(adaptTrial52(t,t.drawCost,delta))resizeTrial52();
+  t.drawBudget=Math.max(0,t.drawBudget-interval);if(!t.finished&&adaptTrial52(t,t.drawCost,delta))resizeTrial52();
  }
  if(t.finished){t.last=0;t.acc=0;return}t.raf=requestAnimationFrame(frameTrial41)
 }
