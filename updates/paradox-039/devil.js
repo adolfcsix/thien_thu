@@ -85,7 +85,7 @@ function archiveHUD60(){const r=archiveRooms60[archive60.phase];$('objective').t
 
 
 /* Restore the irrigation network: rotate real network segments, then route water. */
-const water61={phase:0,turns:0,layouts:[]};
+const water61={phase:0,turns:0,layouts:[],flows:[]};
 const waterRooms61=[
  {name:'Mạch dẫn từ suối',x:170,y:260,cols:3,rows:3,source:3,target:5,tiles:[0,0,0,10,10,10,0,0,0],start:[0,0,0,0,1,0,0,0,0]},
  {name:'Đường vòng qua đá',x:460,y:260,cols:3,rows:3,source:3,target:5,tiles:[6,10,12,9,0,3,0,0,0],start:[1,0,1,0,0,1,0,0,0]},
@@ -101,7 +101,7 @@ function waterFlow61(r,turns){
  return {wet:seen,ok:seen.has(r.target)&&!!(mask(r.target)&2)}
 }
 const isWater61=()=>scene==='room'&&active().mechanic==='water61';
-function resetWater61(){water61.phase=0;water61.turns=0;water61.layouts=waterRooms61.map(r=>r.start.slice())}
+function resetWater61(){water61.phase=0;water61.turns=0;water61.layouts=waterRooms61.map(r=>r.start.slice());water61.flows=waterRooms61.map((r,i)=>waterFlow61(r,water61.layouts[i]))}
 function waterGate61(g){return water61.phase>g.water61}
 function waterOpened61(){return water61.phase===waterRooms61.length}
 function waterPoint61(r,i){return {x:r.x+(i%r.cols)*58,y:r.y+Math.floor(i/r.cols)*58}}
@@ -109,13 +109,41 @@ function nearWater61(){const r=waterRooms61[water61.phase];if(!r)return null;let
 function turnWater61(i){
  const r=waterRooms61[water61.phase];if(!r||!Number.isInteger(i)||!r.tiles[i])return false;
  const t=water61.layouts[water61.phase];t[i]=(t[i]+1)&3;water61.turns++;
- if(waterFlow61(r,t).ok){water61.phase++;return true}return false
+ const flow=waterFlow61(r,t);water61.flows[water61.phase]=flow;if(flow.ok){water61.phase++;return true}return false
 }
 function actWater61(i){const done=turnWater61(i);if(done)notice('Dòng nước đã nối',waterOpened61()?'Cả ba mạch đã phục hồi. Đi đến mảnh thời gian.':'Cửa ngăn tiếp theo đã mở.');hud();invalidate()}
 function drawWater61(){
- for(let j=0;j<waterRooms61.length;j++){const r=waterRooms61[j],t=water61.layouts[j]||r.start,flow=waterFlow61(r,t);
+ for(let j=0;j<waterRooms61.length;j++){const r=waterRooms61[j],t=water61.layouts[j]||r.start,flow=water61.flows[j]||waterFlow61(r,t);
  for(let i=0;i<r.tiles.length;i++){const a=waterPoint61(r,i),m=waterMask61(r.tiles[i],t[i]),wet=flow.wet.has(i);rect(ctx,a.x-27,a.y-27,54,54,'#263e40');rect(ctx,a.x-25,a.y-25,50,50,'#4e635d');if(!m)continue;const segments=[[0,-27,1],[27,0,2],[0,27,4],[-27,0,8]];for(const [dx,dy,b] of segments)if(m&b){path(ctx,[[a.x,a.y],[a.x+dx,a.y+dy]],15,'#233637');path(ctx,[[a.x,a.y],[a.x+dx,a.y+dy]],9,wet?'#86c4bd':'#9d997a')}ellipse(ctx,a.x,a.y,8,8,wet?'#a3dbce':'#b6ad8c')}
  const a=waterPoint61(r,r.source),b=waterPoint61(r,r.target);label(a.x-15,a.y+39,'NGUỒN');label(b.x+15,b.y+39,'ĐÍCH');
  }
 }
 function waterHUD61(){const r=waterRooms61[water61.phase];$('objective').textContent='30 · Mạch nước bị lãng quên';$('hint').textContent=r?r.name+' · Đến gần ống và chạm Tương tác để xoay. Nối nguồn bên trái với đích bên phải.':'Dòng nước đã hồi sinh. Đến mảnh thời gian.';$('route').textContent='Mạch '+water61.phase+'/3 · Lượt xoay '+water61.turns}
+
+/* Lantern repair: a physical item collection and handoff quest using the approved NPC atlas. */
+const lantern62={briefed:false,bag:0,phase:0,turns:0};
+const lanternStations62=[
+ {x:210,y:235,role:1,name:'Mira',type:'npc'},
+ {x:160,y:535,name:'Bình dầu',type:'oil'},
+ {x:280,y:535,name:'Bấc đèn',type:'wick'},
+ {x:500,y:250,role:3,name:'Người lái phà',type:'npc'},
+ {x:825,y:510,role:2,name:'Người gác đèn',type:'npc'}
+];
+const isLantern62=()=>scene==='room'&&active().mechanic==='lantern62';
+function resetLantern62(){Object.assign(lantern62,{briefed:false,bag:0,phase:0,turns:0})}
+function lanternGate62(g){return lantern62.phase>g.lantern62}
+function lanternOpened62(){return lantern62.phase===3}
+function nearLantern62(){let best=-1,d=52;for(let i=0;i<lanternStations62.length;i++){if(i===1&&(lantern62.bag&1)||i===2&&(lantern62.bag&2)||i===3&&lantern62.phase>=2||i===4&&lanternOpened62())continue;const n=dist(p,lanternStations62[i]);if(n<d){best=i;d=n}}return best<0?null:{type:'lantern62',index:best,name:lanternStations62[best].name}}
+function stepLantern62(i){
+ if(i===0){lantern62.briefed=true;return 'Mira: Hãy lấy bình dầu và bấc đèn ở kho phía nam. Bác lái phà giữ kính bảo vệ.'}
+ if(i===1||i===2){if(!lantern62.briefed)return 'Hãy nhận nhiệm vụ từ Mira trước.';const bit=1<<(i-1);if(lantern62.bag&bit)return 'Vật phẩm đã được lấy.';lantern62.bag|=bit;lantern62.turns++;if(lantern62.bag===3)lantern62.phase=1;return 'Đã lấy '+lanternStations62[i].name.toLowerCase()+(lantern62.phase===1?'. Cổng kho đã mở.':'.')}
+ if(i===3){if(lantern62.phase!==1)return 'Cần có đủ dầu và bấc trước khi nhận kính.';lantern62.bag|=4;lantern62.phase=2;return 'Người lái phà: Đây là kính đèn. Mang cả ba vật đến người gác đèn.'}
+ if(i===4){if(lantern62.phase!==2||lantern62.bag!==7)return 'Người gác đèn: Đèn cần đủ dầu, bấc và kính.';lantern62.phase=3;lantern62.bag=0;return 'Người gác đèn: Đèn đã sáng trở lại. Cảm ơn Tút! Hãy đến mảnh thời gian.'}
+ return ''
+}
+function actLantern62(i){const msg=stepLantern62(i);if(msg)notice(lanternStations62[i].name,msg);hud();invalidate()}
+function drawLantern62(){
+ for(let i=0;i<lanternStations62.length;i++){const a=lanternStations62[i];if(a.role!==undefined){drawNpc34(a,a.role,false);if(dist(p,a)<180)npcName36(a,a.name.toUpperCase());continue}if(lantern62.bag&(1<<(i-1))||lantern62.phase===3)continue;ellipse(ctx,a.x,a.y+8,19,8,'#203438');rect(ctx,a.x-13,a.y-19,26,25,i===1?'#b89b65':'#ded0ac');rect(ctx,a.x-7,a.y-25,14,7,'#796c58');label(a.x,a.y+23,a.name)}
+ if(lanternOpened62()){ellipse(ctx,875,490,22,16,'#bba775');ctx.drawImage(softTex,831,446,88,88);rect(ctx,870,472,10,23,'#f2d58e')}
+}
+function lanternHUD62(){$('objective').textContent='31 · Ánh đèn bên bến vắng';$('hint').textContent=!lantern62.briefed?'Gặp Mira để nhận nhiệm vụ.':lantern62.phase===0?'Thu thập bình dầu và bấc đèn.':lantern62.phase===1?'Đến gặp người lái phà để nhận kính.':lantern62.phase===2?'Mang đủ ba vật phẩm đến người gác đèn.':'Đèn đã sáng. Đến mảnh thời gian.';$('route').textContent='Tiếp sức '+lantern62.phase+'/3 · '+(lantern62.phase===3?'Đã bàn giao':('Vật phẩm '+(Number(!!(lantern62.bag&1))+Number(!!(lantern62.bag&2))+Number(!!(lantern62.bag&4)))+'/3'))}
