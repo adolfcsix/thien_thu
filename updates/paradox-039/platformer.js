@@ -37,7 +37,7 @@ for(const [i,l] of trialLevels41.entries()){
  l.sectors=sectorStarts44[i];delete l.checkpoint;
  const k=respawnIndex44(l.sectors.length);l.checkpoints=k<0?[]:[l.sectors[k]];
 }
-const trial41={active:false,level:0,unlocked:0,deaths:0,totalDeaths:0,clock:0,elapsed:0,checkpoint:0,best:{},keyFound:false,doorStep:0,reverseOn:false,frameCount:0,lastDraw:0,drawCost:0,drawBudget:0,variant:0,fallTimers:{},reactiveTimers:{},landingTimers:{},counterTimers:{},lastMove:0,gravity:1,memoryPassed:new Set(),memoryPart:0,sector:0,ride:-1,fakeSince:{},bridgeHold:[],bridgeUntil:[],bridgeOpen:[],pulseTimers:[],pressureTimers:[],sweepTimers:[],decoyTimers:[],chainTimers:[],shiftTimers:[],shiftOpen:[],mazePassed:0,mazeFlash:0,terrainVersion:0,terrainCache:null,shadowTrack:[],shadowSegment:-1,shadowNext:0,shadowHead:0,chaseX:null,jumps:0,prevX:85,prevY:310,prevWalk:0,prevPoseTime:0,visualSX:1,visualSY:1,visualLean:0,renderTime:0,poseTime:0,airTime:0,landTime:1,landImpact:0,launchTime:1,camX:0,x:85,y:310,vx:0,vy:0,ground:false,coyote:0,jumpBuffer:0,dir:'E',walk:0,trapClock:[],collapsed:[],doorMoved:false,finished:false,acc:0,last:0,raf:0,keys:{},touch:new Map(),keyboard:new Set(),rate52:60,perfLoad52:0,perfCool52:0};
+const trial41={active:false,level:0,unlocked:0,deaths:0,totalDeaths:0,clock:0,elapsed:0,checkpoint:0,best:{},keyFound:false,doorStep:0,reverseOn:false,frameCount:0,lastDraw:0,drawCost:0,drawBudget:0,variant:0,fallTimers:{},reactiveTimers:{},landingTimers:{},counterTimers:{},lastMove:0,gravity:1,memoryPassed:new Set(),memoryPart:0,sector:0,ride:-1,fakeSince:{},bridgeHold:[],bridgeUntil:[],bridgeOpen:[],pulseTimers:[],pressureTimers:[],sweepTimers:[],decoyTimers:[],chainTimers:[],shiftTimers:[],shiftOpen:[],mazePassed:0,mazeFlash:0,terrainVersion:0,terrainCache:null,shadowTrack:[],shadowSegment:-1,shadowNext:0,shadowHead:0,chaseX:null,jumps:0,prevX:85,prevY:310,prevWalk:0,prevPoseTime:0,visualSX:1,visualSY:1,visualLean:0,renderTime:0,poseTime:0,airTime:0,landTime:1,landImpact:0,launchTime:1,camX:0,x:85,y:310,vx:0,vy:0,ground:false,coyote:0,jumpBuffer:0,dir:'E',walk:0,trapClock:[],collapsed:[],doorMoved:false,finished:false,acc:0,last:0,raf:0,keys:{},touch:new Map(),keyboard:new Set(),rate52:60,perfLoad52:0,perfCool52:0,perfBackoff67:1};
 const trialW41=1000,trialH41=400,floor41=310,roof41=92;
 let trialLayer41,trialCanvas41,trialCtx41,trialStatus41,trialTitle41,deathFX46=null;
 try{const z=JSON.parse(localStorage.getItem('paradox-trials41')||'{}');trial41.unlocked=Math.min(trialLevels41.length,Math.max(0,Number(z.unlocked)||0));trial41.totalDeaths=Math.max(0,Number(z.deaths)||0);if(z.best&&typeof z.best==='object')trial41.best=z.best}catch{}
@@ -55,9 +55,9 @@ function dieTrial41(kind='retry'){
  deathFX46={kind,scene:snap,elapsed:0,last:null,lastPaint:null,duration:type.duration};trialTitle41.textContent=type.label;
 }
 function finishDeath46(){deathFX46=null;const t=trial41;t.last=0;t.acc=0;t.drawBudget=0;t.renderTime=0;t.keys={};t.touch.clear();t.keyboard.clear();t.jumpBuffer=0;trialTitle41.textContent=String(t.level+1).padStart(2,'0')+' · '+trialLevels41[t.level].name;syncTrial41()}
-function winTrial41(){const t=trial41;t.finished=true;t.unlocked=Math.max(t.unlocked,t.level+1);let seconds=Math.round(t.elapsed*100)/100;let old=t.best[t.level];if(!old||seconds<old.seconds)t.best[t.level]={seconds,deaths:t.deaths};saveTrial41();syncTrial41();trialTitle41.textContent=t.level===trialLevels41.length-1?'Đã vượt toàn bộ thử thách':'Đã vượt màn '+(t.level+1);trialLayer41.querySelector('[data-trial=next]').hidden=false}
+function winTrial41(){const t=trial41;t.finished=true;clearTrialInput52();t.unlocked=Math.max(t.unlocked,t.level+1);let seconds=Math.round(t.elapsed*100)/100;let old=t.best[t.level];if(!old||seconds<old.seconds)t.best[t.level]={seconds,deaths:t.deaths};saveTrial41();syncTrial41();trialTitle41.textContent=t.level===trialLevels41.length-1?'Đã vượt toàn bộ thử thách':'Đã vượt màn '+(t.level+1);trialLayer41.querySelector('[data-trial=next]').hidden=false}
 function solidTrial41(x,l){return !terrain47(l,trial41).some(([a,b])=>x>a&&x<b)}
-function trialInput41(key,down){if(!trial41.active)return;const t=trial41;if(key==='jump'&&down&&!t.keys.jump)t.jumpBuffer=.12;t.keys[key]=down}
+function trialInput41(key,down){if(!trial41.active||trial41.finished)return;const t=trial41;if(key==='jump'&&down&&!t.keys.jump)t.jumpBuffer=.12;t.keys[key]=down}
 function spikeActive41(a,t){return t.x>a.trigger&&(!a.period||t.clock%a.period<a.on)}
 function movingX41(a,t){return a.x+Math.sin(t.clock*2*Math.PI/a.period)*a.range}
 function exitTrial41(l,t){return l.doorRoute?l.doorRoute[t.doorStep]:t.doorMoved?l.realExit:l.exit}
@@ -323,22 +323,23 @@ function trialResolution52(w,h,dpr,mode,rate=60){
 function trialRate52(t){return perfMode==='30'?30:perfMode==='60'?60:t.rate52}
 function resizeTrial52(){
  if(!trialCanvas41||!trial41.active)return;
- const r=trialLayer41.getBoundingClientRect(),size=trialResolution52(r.width,r.height,window.devicePixelRatio,perfMode,trialRate52(trial41));
+ const r=trialLayer41.getBoundingClientRect();if(r.width<=0||r.height<=0)return;const size=trialResolution52(r.width,r.height,window.devicePixelRatio,perfMode,trialRate52(trial41));
  if(trialCanvas41.width!==size.width||trialCanvas41.height!==size.height){trialCanvas41.width=size.width;trialCanvas41.height=size.height;trial41.renderTime=0;trial41.drawBudget=0;if(trial41.finished&&!document.hidden)drawTrial41(1);else if(deathFX46&&!document.hidden)drawTrial41(1,1/60,deathFX46)}
 }
 function adaptTrial52(t,cost,delta){
  if(perfMode==='30'||perfMode==='60')return false;
  if(t.rate52===60){
   t.perfLoad52=cost>9||delta>.027?t.perfLoad52+1:Math.max(0,t.perfLoad52-1);
-  if(t.perfLoad52>=24){t.rate52=30;t.perfLoad52=0;t.perfCool52=0;return true}
+  if(t.perfLoad52>=24){t.rate52=30;t.perfLoad52=0;t.perfCool52=0;t.perfBackoff67=Math.min(4,t.perfBackoff67||1);return true}
  }else{
   t.perfCool52=cost<4.5&&delta<.022?t.perfCool52+1:0;
-  if(t.perfCool52>=180){t.rate52=60;t.perfLoad52=0;t.perfCool52=0;return true}
+  if(t.perfCool52>=180*(t.perfBackoff67||1)){t.rate52=60;t.perfLoad52=0;t.perfCool52=0;t.perfBackoff67=Math.min(4,(t.perfBackoff67||1)*2);return true}
  }return false
 }
 function clearTrialInput52(){const t=trial41;t.keys={};t.touch.clear();t.keyboard.clear();t.jumpBuffer=0}
 const keyTrial52={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'jump',KeyW:'jump',Space:'jump'};
-function mergeTrialInput52(){const t=trial41;for(const k of ['left','right','jump']){let held=false;for(const code of t.keyboard)if(keyTrial52[code]===k){held=true;break}if(!held)for(const value of t.touch.values())if(value===k){held=true;break}trialInput41(k,held)}}
+function canTrialInput67(){return trial41.active&&!trial41.finished&&!deathFX46&&!document.hidden}
+function mergeTrialInput52(){const t=trial41;if(!canTrialInput67()){clearTrialInput52();return}for(const k of ['left','right','jump']){let held=false;for(const code of t.keyboard)if(keyTrial52[code]===k){held=true;break}if(!held)for(const value of t.touch.values())if(value===k){held=true;break}trialInput41(k,held)}}
 function frameTrial41(now){
  const t=trial41;t.raf=0;if(!t.active||document.hidden){t.last=0;return}
  if(deathFX46){const fx=deathFX46;fx.elapsed+=fx.last===null?0:Math.min(.1,Math.max(0,(now-fx.last)/1000));fx.last=now;if(fx.elapsed>=fx.duration){finishDeath46();drawTrial41(1)}else if(fx.lastPaint===null||now-fx.lastPaint>=1000/trialRate52(t)-1){drawTrial41(1,1/60,fx);fx.lastPaint=now}t.raf=requestAnimationFrame(frameTrial41);return}
@@ -354,14 +355,14 @@ function frameTrial41(now){
  if(t.finished){t.last=0;t.acc=0;return}t.raf=requestAnimationFrame(frameTrial41)
 }
 function leaveTrial41(){deathFX46=null;const t=trial41;t.active=false;if(t.raf)cancelAnimationFrame(t.raf);t.raf=0;clearTrialInput52();trialLayer41.hidden=true;close();invalidate()}
-function enterTrial41(i=Math.min(trial41.unlocked,trialLevels41.length-1)){if(trial41.active)return;close();paused=true;clearInput();stopAmbient34();trial41.active=true;trial41.deaths=0;trialLayer41.hidden=false;trialLayer41.querySelector('[data-trial=next]').hidden=true;resetTrial41(i);trial41.rate52=60;trial41.perfLoad52=0;trial41.perfCool52=0;resizeTrial52();trial41.raf=requestAnimationFrame(frameTrial41)}
+function enterTrial41(i=Math.min(trial41.unlocked,trialLevels41.length-1)){if(trial41.active)return;close();paused=true;clearInput();stopAmbient34();trial41.active=true;trial41.deaths=0;trialLayer41.hidden=false;trialLayer41.querySelector('[data-trial=next]').hidden=true;resetTrial41(i);trial41.rate52=60;trial41.perfLoad52=0;trial41.perfCool52=0;trial41.perfBackoff67=1;trial41.drawCost=0;resizeTrial52();trial41.raf=requestAnimationFrame(frameTrial41)}
 function installTrial41(){
  trialLayer41=document.createElement('section');trialLayer41.id='trial41';trialLayer41.hidden=true;trialLayer41.innerHTML='<canvas width="1000" height="400" aria-label="Màn chơi vượt bẫy"></canvas><header><div><strong></strong><small></small></div><button data-trial="leave">×</button></header><footer><div><button data-trial="left" aria-label="Trái">◀</button><button data-trial="right" aria-label="Phải">▶</button></div><button data-trial="next" hidden>Tiếp màn</button><button data-trial="jump">Nhảy ↑</button></footer>';
  document.body.append(trialLayer41);trialCanvas41=trialLayer41.querySelector('canvas');trialCtx41=trialCanvas41.getContext('2d',{alpha:false});trialTitle41=trialLayer41.querySelector('strong');trialStatus41=trialLayer41.querySelector('small');
  trialLayer41.querySelector('[data-trial=leave]').onclick=leaveTrial41;
  trialLayer41.querySelector('[data-trial=next]').onclick=()=>{if(trial41.level===trialLevels41.length-1){leaveTrial41();return}trialLayer41.querySelector('[data-trial=next]').hidden=true;resetTrial41(trial41.level+1);if(!trial41.raf)trial41.raf=requestAnimationFrame(frameTrial41)};
- for(const k of ['left','right','jump']){const el=trialLayer41.querySelector('[data-trial='+k+']');el.onpointerdown=e=>{e.preventDefault();if(deathFX46)return;try{el.setPointerCapture(e.pointerId)}catch{}trial41.touch.set(e.pointerId,k);mergeTrialInput52()};for(const ev of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(ev,e=>{trial41.touch.delete(e.pointerId);mergeTrialInput52()})}
- for(const [event,down] of [['keydown',true],['keyup',false]])window.addEventListener(event,e=>{if(!trial41.active)return;if(e.key==='Escape'&&down){e.stopImmediatePropagation();leaveTrial41();return}if(keyTrial52[e.code]){e.preventDefault();e.stopImmediatePropagation();if(down&&!deathFX46)trial41.keyboard.add(e.code);else trial41.keyboard.delete(e.code);mergeTrialInput52()}},true);
+ for(const k of ['left','right','jump']){const el=trialLayer41.querySelector('[data-trial='+k+']');el.onpointerdown=e=>{e.preventDefault();if(!canTrialInput67()||e.button!==0)return;try{el.setPointerCapture(e.pointerId)}catch{}trial41.touch.set(e.pointerId,k);mergeTrialInput52()};for(const ev of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(ev,e=>{trial41.touch.delete(e.pointerId);mergeTrialInput52()})}
+ for(const [event,down] of [['keydown',true],['keyup',false]])window.addEventListener(event,e=>{if(!trial41.active)return;if(e.key==='Escape'&&down){e.stopImmediatePropagation();leaveTrial41();return}if(keyTrial52[e.code]){e.preventDefault();e.stopImmediatePropagation();if(down&&canTrialInput67()&&(!e.repeat||trial41.keyboard.has(e.code)))trial41.keyboard.add(e.code);else if(!down||!canTrialInput67())trial41.keyboard.delete(e.code);mergeTrialInput52()}},true);
  window.addEventListener('blur',()=>{if(trial41.active)clearTrialInput52()});window.addEventListener('resize',resizeTrial52,{passive:true});if(typeof ResizeObserver!=='undefined')new ResizeObserver(resizeTrial52).observe(trialLayer41);
- document.addEventListener('visibilitychange',()=>{if(!trial41.active)return;clearTrialInput52();trial41.last=0;trial41.acc=0;if(document.hidden){if(deathFX46){deathFX46.last=null;deathFX46.lastPaint=null}cancelAnimationFrame(trial41.raf);trial41.raf=0;trial41.renderTime=0;trial41.drawBudget=0;trial41.prevX=trial41.x;trial41.prevY=trial41.y;trial41.prevWalk=trial41.walk;trial41.prevPoseTime=trial41.poseTime}else{resizeTrial52();if(trial41.finished){drawTrial41(1);return}if(!trial41.raf)trial41.raf=requestAnimationFrame(frameTrial41)}});
+ document.addEventListener('visibilitychange',()=>{if(!trial41.active)return;clearTrialInput52();trial41.last=0;trial41.acc=0;if(document.hidden){trial41.perfLoad52=0;trial41.perfCool52=0;trial41.drawCost=0;if(deathFX46){deathFX46.last=null;deathFX46.lastPaint=null}cancelAnimationFrame(trial41.raf);trial41.raf=0;trial41.renderTime=0;trial41.drawBudget=0;trial41.prevX=trial41.x;trial41.prevY=trial41.y;trial41.prevWalk=trial41.walk;trial41.prevPoseTime=trial41.poseTime}else{resizeTrial52();if(trial41.finished){drawTrial41(1);return}if(!trial41.raf)trial41.raf=requestAnimationFrame(frameTrial41)}});
 }
