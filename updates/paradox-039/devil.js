@@ -1,5 +1,5 @@
 /* v0.39 Devil's Paradox: deterministic multi-phase challenge, no additional images. */
-const devil39={phase:0,seq:0,checkpoint:0,deaths:0,clock:0,grace:0,held:-1,armed:false,feedback:'',flash:0};
+const devil39={phase:0,seq:0,checkpoint:0,deaths:0,clock:0,grace:0,held:-1,hold:0,armed:false,feedback:'',flash:0};
 const devil39Nodes=[
  [{x:220,y:235,k:'I'},{x:220,y:520,k:'II'},{x:145,y:535,k:'III'}],
  [{x:410,y:245,k:'A'},{x:485,y:520,k:'B'}],
@@ -9,10 +9,10 @@ const devil39Nodes=[
 const devil39Orders=[[1,0,2],[0,1],[1,2],[2,0,1]];
 const devil39Checkpoints=[{x:170,y:380},{x:380,y:380},{x:600,y:380},{x:820,y:380}];
 const devil39Titles=['01 · Phiến đá phản bội','02 · Nhịp gai thời gian','03 · Cánh cửa giả','04 · Lời hứa cuối cùng'];
-const devil39Clues=['Đọc thứ tự II → I → III. Dấu chân sai sẽ đánh thức sàn.','A rồi B. Gai đỏ gây thất bại; quan sát nhịp báo vàng.','Đừng chạm cửa giả. Nguyệt trước, Nhật sau.','C → A → B. Cạm bẫy đổi nhịp sau mỗi dấu.'];
+const devil39Clues=['Đọc thứ tự II → I → III. Dấu chân sai sẽ đánh thức sàn.','A rồi B. Gai đỏ gây thất bại; quan sát nhịp báo vàng.','Đừng chạm cửa giả. Nguyệt trước, Nhật sau.','C → A → B. Giữ nguyên vị trí tại B trong 0,6 giây; cạm bẫy đổi nhịp sau mỗi dấu.'];
 const isDevil39=()=>scene==='room'&&active().mechanic==='devil39';
 function resetDevil39(){
- Object.assign(devil39,{phase:0,seq:0,checkpoint:0,deaths:0,clock:0,grace:0,held:-1,armed:false,feedback:'',flash:0});
+ Object.assign(devil39,{phase:0,seq:0,checkpoint:0,deaths:0,clock:0,grace:0,held:-1,hold:0,armed:false,feedback:'',flash:0});
 }
 function devil39Hazards(){
  const d=devil39,t=d.clock;
@@ -23,7 +23,7 @@ function devil39Hazards(){
 }
 function devil39TrapMode(h){let f=(devil39.clock+h.offset)%h.period;return f<h.on?2:f>=h.period-24?1:0}
 function devil39Fail(msg){
- const d=devil39;d.deaths++;attempt++;d.phase=d.checkpoint;d.seq=0;d.held=-1;d.clock=0;d.grace=42;d.flash=30;d.feedback=msg;
+ const d=devil39;d.deaths++;attempt++;d.phase=d.checkpoint;d.seq=0;d.held=-1;d.hold=0;d.clock=0;d.grace=42;d.flash=30;d.feedback=msg;
  p={...devil39Checkpoints[d.checkpoint]};clearInput();anim.play('idle',dir);camera(true);invalidate();
 }
 function tickDevil39(){
@@ -32,13 +32,13 @@ function tickDevil39(){
  d.clock++;if(d.flash>0)d.flash--;if(d.grace>0)d.grace--;
  // A completed sector remains open; crossing its gate commits the next checkpoint.
  if(d.phase<3&&d.seq===devil39Orders[d.phase].length&&p.x>[355,575,795][d.phase]){
-   d.phase++;d.checkpoint=d.phase;d.seq=0;d.held=-1;d.clock=0;d.grace=24;d.feedback='Đã lưu điểm hồi sinh '+(d.phase+1)+'/4';return;
+   d.phase++;d.checkpoint=d.phase;d.seq=0;d.held=-1;d.hold=0;d.clock=0;d.grace=24;d.feedback='Đã lưu điểm hồi sinh '+(d.phase+1)+'/4';return;
  }
  if(d.grace===0&&devil39Hazards().some(h=>devil39TrapMode(h)===2&&p.x>h.x-6&&p.x<h.x+h.w+6&&p.y>h.y-6&&p.y<h.y+h.h+6)){devil39Fail('Dính bẫy! Thử lại từ điểm hồi sinh.');return}
  let nodes=devil39Nodes[d.phase],i=nodes.findIndex(n=>dist(p,n)<25);
- if(i===d.held)return;d.held=i;if(i<0||d.seq===devil39Orders[d.phase].length)return;
+ const keep=d.phase===3&&d.seq===2&&i===devil39Orders[3][2];if(i!==d.held){d.held=i;d.hold=0}else if(!keep)return;if(i<0||d.seq===devil39Orders[d.phase].length)return;
  if(i!==devil39Orders[d.phase][d.seq]){devil39Fail(d.phase===2?'Cửa giả đã đánh lừa bạn.':'Sai trình tự. Hãy quan sát dấu hiệu.');return}
- d.seq++;d.feedback=d.seq===devil39Orders[d.phase].length?'Đường đã mở.':'Dấu '+d.seq+'/'+devil39Orders[d.phase].length+' đã được kích hoạt';d.flash=10;invalidate();
+ if(keep&&++d.hold<36){d.feedback='Giữ dấu B · '+Math.floor(d.hold/36*100)+'%';return}d.hold=0;d.seq++;d.feedback=d.seq===devil39Orders[d.phase].length?'Đường đã mở.':'Dấu '+d.seq+'/'+devil39Orders[d.phase].length+' đã được kích hoạt';d.flash=10;invalidate();
 }
 function devil39Gate(g){return devil39.phase>g.devil39||(devil39.phase===g.devil39&&devil39.seq===devil39Orders[g.devil39].length)}
 function devil39Opened(){return devil39.phase===3&&devil39.seq===devil39Orders[3].length}
@@ -51,7 +51,7 @@ function drawDevil39(){
    for(let j=0;j<devil39Nodes[i].length;j++){
      const n=devil39Nodes[i][j],lit=i<d.phase||(i===d.phase&&devil39Orders[i].slice(0,d.seq).includes(j));
      ellipse(ctx,n.x,n.y,29,22,'#1c2a2d');ellipse(ctx,n.x,n.y,23,16,lit?'#8dc3a2':'#6b7871');
-     ctx.fillStyle=lit?'#173b31':'#f0dfb6';ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.fillText(n.k,n.x,n.y+4);
+     ctx.fillStyle=lit?'#173b31':'#f0dfb6';ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.fillText(n.k,n.x,n.y+4);if(i===3&&j===1&&d.phase===3&&d.seq===2&&d.hold){rect(ctx,n.x-23,n.y+19,46,3,'#34464a');rect(ctx,n.x-23,n.y+19,46*Math.min(1,d.hold/36),3,'#a7d5b2')}
    }
  }
  for(const h of devil39Hazards()){
