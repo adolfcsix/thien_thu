@@ -51,7 +51,7 @@ try:
         page.wait_for_function("navigator.serviceWorker.controller && navigator.serviceWorker.controller.scriptURL.endsWith('/sw.js')",timeout=120000)
         page.set_viewport_size({'width':926,'height':428})
         card.click()
-        page.wait_for_function("typeof TOTAL!=='undefined' && TOTAL===32 && typeof pages!=='undefined' && pages.every(i=>i.complete&&i.naturalWidth)",timeout=90000)
+        page.wait_for_function("typeof TOTAL!=='undefined' && TOTAL===33 && typeof pages!=='undefined' && pages.every(i=>i.complete&&i.naturalWidth)",timeout=90000)
         page.wait_for_function("navigator.serviceWorker.controller && navigator.serviceWorker.controller.scriptURL.endsWith('/preview/paradox/sw.js')",timeout=120000)
         # First-launch roster, grouped settings and fixed close control.
         page.get_by_role('button',name='Bắt đầu với Tút',exact=True).click()
@@ -275,6 +275,10 @@ try:
         state=page.evaluate("""()=>{close();beginRoom(31);const locked=!opened()&&active().gates.every(g=>!gateOpen(g))&&blocked(360,380);const out=[];for(let j=0;j<3;j++){const r=signalRooms63[j],before=signals63.masks[j];p={...r.switches[0]};const near=nearSignals63()?.index===0;toggleSignal63(0);const changed=signals63.masks[j]===(before^r.effects[0]);toggleSignal63(0);const reversible=signals63.masks[j]===before;for(let i=0;i<r.effects.length;i++)toggleSignal63(i);out.push(near&&changed&&reversible&&signals63.phase===j+1&&signals63.masks[j]===r.target);if(j<2)out.push(gateOpen(active().gates[j])&&!blocked(active().gates[j].x,380))}const complete=opened();beginRoom(31);const reset=!opened()&&signals63.turns===0&&signalRooms63.every((r,i)=>signals63.masks[i]===r.start);beginRoom(30);for(const i of [0,1,2,3,4])stepLantern62(i);p={...lanternStations62[1]};const hidden=nearLantern62()===null;stepLantern62(1);stepLantern62(2);const stable=opened()&&lantern62.bag===0&&lantern62.phase===3;return {locked,all:out.every(Boolean),complete,reset,hidden,stable}}""")
         assert all(state.values()),state
         print('PASS three reversible signal networks, gate progression and completed lantern state stability')
+        state=page.evaluate("""routes=>{close();beginRoom(32);const locked=!opened()&&active().gates.every(g=>!gateOpen(g))&&blocked(360,380);const empty=pourFlood64(2)==='empty';pourFlood64(0);const cancel=pourFlood64(0)==='cancel'&&flood64.selected===-1;const out=[];for(let j=0;j<3;j++){const r=floodRooms64[j];p={...r.points[0]};const near=nearFlood64()?.index===0;let conserved=true;for(const [a,b] of routes[j]){pourFlood64(a);pourFlood64(b);const v=flood64.volumes[j];conserved=conserved&&v.reduce((a,b)=>a+b,0)===r.start.reduce((a,b)=>a+b,0)&&v.every((n,i)=>n>=0&&n<=r.caps[i])}out.push(near&&conserved&&flood64.phase===j+1&&flood64.volumes[j].every((n,i)=>n===r.target[i]));if(j<2)out.push(gateOpen(active().gates[j])&&!blocked(active().gates[j].x,380))}const complete=opened()&&flood64.turns===17;beginRoom(32);const reset=!opened()&&flood64.turns===0&&flood64.selected===-1&&floodRooms64.every((r,i)=>r.start.every((v,k)=>flood64.volumes[i][k]===v));return {locked,empty,cancel,all:out.every(Boolean),complete,reset}}""",[[[0,1]],[[0,1],[1,2],[2,0],[1,2],[0,1],[1,2],[2,0]],[[0,1],[1,2],[2,0],[1,2],[2,0],[1,2],[0,1],[1,2],[2,0]]])
+        assert all(state.values()),state
+        print('PASS three finite-water pouring puzzles, capacity and conservation, gates and reset')
+
 
 
 
@@ -286,7 +290,7 @@ try:
         page.wait_for_function("typeof idleAssets29!=='undefined' && Object.values(idleAssets29).every(a=>a.ready)",timeout=90000)
         ctx.set_offline(True)
         page.reload(wait_until='domcontentloaded')
-        page.wait_for_function("typeof TOTAL!=='undefined' && TOTAL===32 && progress===26 && pages.every(i=>i.complete&&i.naturalWidth)",timeout=90000)
+        page.wait_for_function("typeof TOTAL!=='undefined' && TOTAL===33 && progress===26 && pages.every(i=>i.complete&&i.naturalWidth)",timeout=90000)
         # A real offline launch must expose the return action on the integrated path.
         if page.locator('#close').is_visible():page.locator('#close').click()
         page.locator('#menu').click()
