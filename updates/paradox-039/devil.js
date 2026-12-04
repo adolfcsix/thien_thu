@@ -64,3 +64,21 @@ function devil39HUD(){
  const d=devil39;$('objective').textContent='28 · '+devil39Titles[d.phase];$('hint').textContent=devil39Clues[d.phase];
  $('route').textContent='Chặng '+(d.phase+1)+'/4 · Dấu '+d.seq+'/'+devil39Orders[d.phase].length+' · Thất bại '+d.deaths+(d.feedback?' · '+d.feedback:'');
 }
+
+
+/* Archive of lost hours: three linked investigations, physical evidence before answers. */
+const archive60={phase:0,mask:0,errors:0};
+const archiveRooms60=[
+ {name:'Sổ trực bị đảo',points:[{x:170,y:235},{x:270,y:530},{x:260,y:380}],notes:['Ba người trực vào ba giờ khác nhau: 06:00, 08:00, 10:00. Mira trực trước Lâm.','Người gác đèn trực muộn hơn Mira nhưng sớm hơn Lâm.'],question:'Ai trực lúc 08:00?',answers:['Mira','Người gác đèn','Lâm'],correct:1,explain:'Mira trực 06:00, người gác đèn 08:00, Lâm 10:00.'},
+ {name:'Kho lưu trữ',points:[{x:455,y:230},{x:565,y:530},{x:510,y:380}],notes:['Ba hộp chứa thư, chìa khóa và đồng hồ; mỗi hộp chỉ chứa một món. Hộp đỏ không có thư.','Hộp xanh có đồng hồ. Hộp vàng không có chìa khóa.'],question:'Chìa khóa nằm ở hộp nào?',answers:['Đỏ','Xanh','Vàng'],correct:0,explain:'Xanh chứa đồng hồ; vàng không có chìa khóa nên chứa thư; đỏ chứa chìa khóa.'},
+ {name:'Bản ghi cuối cùng',points:[{x:745,y:230},{x:855,y:530},{x:815,y:380}],notes:['Cần mở kho trước khi lấy bản ghi. Sau khi lấy bản ghi mới được đóng dấu.','Đóng dấu phải hoàn tất trước khi thắp đèn. Kho đang đóng, đèn chưa sáng.'],question:'Trình tự khôi phục hợp lệ?',answers:['Mở kho → đóng dấu → lấy bản ghi → thắp đèn','Mở kho → lấy bản ghi → đóng dấu → thắp đèn','Thắp đèn → mở kho → lấy bản ghi → đóng dấu'],correct:1,explain:'Mỗi thao tác mở điều kiện cho thao tác tiếp theo, từ mở kho đến thắp đèn.'}
+];
+const isArchive60=()=>scene==='room'&&active().mechanic==='archive60';
+function resetArchive60(){Object.assign(archive60,{phase:0,mask:0,errors:0})}
+function archiveGate60(g){return archive60.phase>g.archive60}
+function archiveOpened60(){return archive60.phase===archiveRooms60.length}
+function nearArchive60(){const r=archiveRooms60[archive60.phase];if(!r)return null;const i=r.points.findIndex(a=>dist(p,a)<50);return i<0?null:{type:'archive60',index:i,name:i===2?'Bàn đối chiếu':'Bản ghi '+(i+1)}}
+function answerArchive60(i){const r=archiveRooms60[archive60.phase];if(!r||archive60.mask!==3)return false;if(i!==r.correct){archive60.errors++;return false}archive60.phase++;archive60.mask=0;return true}
+function actArchive60(i){const r=archiveRooms60[archive60.phase];if(!r)return;if(i<2){archive60.mask|=1<<i;notice('Bản ghi '+(i+1),r.notes[i]);hud();invalidate();return}if(archive60.mask!==3){notice(r.name,'Cần kiểm tra cả hai bản ghi trước khi đối chiếu.');return}notice(r.name,r.question,'case');const root=$('extra');root.className='stack40';const msg=text40('p','');msg.setAttribute('role','status');for(const [j,a] of r.answers.entries())root.append(button40(a,()=>{if(!answerArchive60(j)){msg.textContent='Chưa khớp với hai bản ghi. Hãy đối chiếu lại.';return}notice('Bản ghi đã khôi phục',r.explain+(archiveOpened60()?' Hãy đến mảnh thời gian.':' Cổng tiếp theo đã mở.'));hud();invalidate()}));root.append(msg)}
+function drawArchive60(){for(let j=0;j<archiveRooms60.length;j++){const r=archiveRooms60[j];for(let i=0;i<3;i++){const a=r.points[i],lit=j<archive60.phase||(j===archive60.phase&&i<2&&!!(archive60.mask&(1<<i)));ellipse(ctx,a.x,a.y+12,26,10,'#182a2d');rect(ctx,a.x-21,a.y-23,42,32,lit?'#83a98b':'#897d61');rect(ctx,a.x-14,a.y-27,28,24,'#ded2ac');for(let k=0;k<3;k++)rect(ctx,a.x-9,a.y-22+k*5,18,1,'#7b7059');label(a.x,a.y+27,i===2?'ĐỐI CHIẾU':(lit?'✓ ':'')+'BẢN GHI '+(i+1))}}}
+function archiveHUD60(){const r=archiveRooms60[archive60.phase];$('objective').textContent='29 · Kho lưu trữ giờ thất lạc';$('hint').textContent=r?r.name+' · Đọc hai bản ghi rồi đến bàn đối chiếu.':'Đã khôi phục cả ba hồ sơ. Đến mảnh thời gian.';$('route').textContent='Hồ sơ '+archive60.phase+'/3 · Bản ghi '+(Number(!!(archive60.mask&1))+Number(!!(archive60.mask&2)))+'/2 · Sai '+archive60.errors}
