@@ -51,7 +51,7 @@ try:
         page.wait_for_function("navigator.serviceWorker.controller && navigator.serviceWorker.controller.scriptURL.endsWith('/sw.js')",timeout=120000)
         page.set_viewport_size({'width':926,'height':428})
         card.click()
-        page.wait_for_function("typeof TOTAL!=='undefined' && TOTAL===28 && typeof pages!=='undefined' && pages.every(i=>i.complete&&i.naturalWidth)",timeout=90000)
+        page.wait_for_function("typeof TOTAL!=='undefined' && TOTAL===29 && typeof pages!=='undefined' && pages.every(i=>i.complete&&i.naturalWidth)",timeout=90000)
         page.wait_for_function("navigator.serviceWorker.controller && navigator.serviceWorker.controller.scriptURL.endsWith('/preview/paradox/sw.js')",timeout=120000)
         # First-launch roster, grouped settings and fixed close control.
         page.get_by_role('button',name='Bắt đầu với Tút',exact=True).click()
@@ -263,6 +263,10 @@ try:
         state=page.evaluate("""()=>{beginRoom(27);function visit(x,y){p={x,y};tickDevil39();p={x:x+35,y};tickDevil39()}visit(220,235);let wrong=devil39.deaths===1&&devil39.checkpoint===0;visit(220,520);visit(220,235);visit(145,535);let first=devil39Gate(active().gates[0]);p={x:380,y:380};tickDevil39();let checkpoint=devil39.checkpoint===1;devil39.grace=0;devil39.clock=0;p={x:420,y:350};tickDevil39();let retry=devil39.deaths===2&&devil39.checkpoint===1&&p.x===380;devil39.grace=100;visit(410,245);visit(485,520);p={x:600,y:380};tickDevil39();visit(620,245);let fake=devil39.deaths===3&&devil39.checkpoint===2;devil39.grace=100;visit(680,520);visit(625,420);p={x:820,y:380};tickDevil39();devil39.grace=100;visit(850,490);visit(850,230);p={x:910,y:530};for(let i=0;i<18;i++)tickDevil39();const partial=!devil39Opened()&&devil39.hold===18;p={x:950,y:530};tickDevil39();p={x:910,y:530};for(let i=0;i<35;i++)tickDevil39();const early=!devil39Opened()&&devil39.hold===35;tickDevil39();let complete=devil39Opened();return {wrong,first,checkpoint,retry,fake,partial,early,complete}}""")
         assert all(state.values()),state
         print('PASS v0.39 lateral frame cadence and four-sector trap progression')
+        state=page.evaluate("""()=>{close();beginRoom(28);const locked=!opened()&&!gateOpen(active().gates[0])&&!gateOpen(active().gates[1]);const blockedBefore=blocked(360,380);let out=[];for(let i=0;i<3;i++){const r=archiveRooms60[i];p={...r.points[2]};const near=nearArchive60()?.index===2;const premature=!answerArchive60(r.correct)&&archive60.phase===i;for(let j=0;j<2;j++){p={...r.points[j]};actArchive60(j);close()}const wrong=!answerArchive60((r.correct+1)%3)&&archive60.phase===i&&archive60.mask===3;const correct=answerArchive60(r.correct)&&archive60.phase===i+1&&archive60.mask===0;out.push(near&&premature&&wrong&&correct);if(i<2)out.push(gateOpen(active().gates[i])&&!blocked(active().gates[i].x,380))}const complete=opened()&&archive60.errors===3;beginRoom(28);const reset=!opened()&&archive60.phase===0&&archive60.mask===0&&archive60.errors===0;return {locked,blockedBefore,all:out.every(Boolean),complete,reset}}""")
+        assert all(state.values()),state
+        print('PASS three linked archive investigations, evidence prerequisites, gate collision and reset')
+
         begin=page.evaluate("()=>{beginRoom(0);backVillage();return true}")
         # Test persistence through the actual browser storage, not a mock.
         page.evaluate("()=>{progress=26;saveProgress()}")
@@ -270,7 +274,7 @@ try:
         page.wait_for_function("typeof idleAssets29!=='undefined' && Object.values(idleAssets29).every(a=>a.ready)",timeout=90000)
         ctx.set_offline(True)
         page.reload(wait_until='domcontentloaded')
-        page.wait_for_function("typeof TOTAL!=='undefined' && TOTAL===28 && progress===26 && pages.every(i=>i.complete&&i.naturalWidth)",timeout=90000)
+        page.wait_for_function("typeof TOTAL!=='undefined' && TOTAL===29 && progress===26 && pages.every(i=>i.complete&&i.naturalWidth)",timeout=90000)
         # A real offline launch must expose the return action on the integrated path.
         if page.locator('#close').is_visible():page.locator('#close').click()
         page.locator('#menu').click()
