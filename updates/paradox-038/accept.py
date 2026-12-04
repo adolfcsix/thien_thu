@@ -51,7 +51,7 @@ try:
         page.wait_for_function("navigator.serviceWorker.controller && navigator.serviceWorker.controller.scriptURL.endsWith('/sw.js')",timeout=120000)
         page.set_viewport_size({'width':926,'height':428})
         card.click()
-        page.wait_for_function("typeof TOTAL!=='undefined' && TOTAL===33 && typeof pages!=='undefined' && pages.every(i=>i.complete&&i.naturalWidth)",timeout=90000)
+        page.wait_for_function("typeof TOTAL!=='undefined' && TOTAL===34 && typeof pages!=='undefined' && pages.every(i=>i.complete&&i.naturalWidth)",timeout=90000)
         page.wait_for_function("navigator.serviceWorker.controller && navigator.serviceWorker.controller.scriptURL.endsWith('/preview/paradox/sw.js')",timeout=120000)
         # First-launch roster, grouped settings and fixed close control.
         page.get_by_role('button',name='Bắt đầu với Tút',exact=True).click()
@@ -278,6 +278,10 @@ try:
         state=page.evaluate("""routes=>{close();beginRoom(32);const locked=!opened()&&active().gates.every(g=>!gateOpen(g))&&blocked(360,380);const empty=pourFlood64(2)==='empty';pourFlood64(0);const cancel=pourFlood64(0)==='cancel'&&flood64.selected===-1;const out=[];for(let j=0;j<3;j++){const r=floodRooms64[j];p={...r.points[0]};const near=nearFlood64()?.index===0;let conserved=true;for(const [a,b] of routes[j]){pourFlood64(a);pourFlood64(b);const v=flood64.volumes[j];conserved=conserved&&v.reduce((a,b)=>a+b,0)===r.start.reduce((a,b)=>a+b,0)&&v.every((n,i)=>n>=0&&n<=r.caps[i])}out.push(near&&conserved&&flood64.phase===j+1&&flood64.volumes[j].every((n,i)=>n===r.target[i]));if(j<2)out.push(gateOpen(active().gates[j])&&!blocked(active().gates[j].x,380))}const complete=opened()&&flood64.turns===17;beginRoom(32);const reset=!opened()&&flood64.turns===0&&flood64.selected===-1&&floodRooms64.every((r,i)=>r.start.every((v,k)=>flood64.volumes[i][k]===v));return {locked,empty,cancel,all:out.every(Boolean),complete,reset}}""",[[[0,1]],[[0,1],[1,2],[2,0],[1,2],[0,1],[1,2],[2,0]],[[0,1],[1,2],[2,0],[1,2],[2,0],[1,2],[0,1],[1,2],[2,0]]])
         assert all(state.values()),state
         print('PASS three finite-water pouring puzzles, capacity and conservation, gates and reset')
+        state=page.evaluate("""routes=>{close();beginRoom(33);const locked=!opened()&&active().gates.every(g=>!gateOpen(g))&&blocked(360,380);const before=tiles65.boards[0].join(',');const illegal=slideTile65(2)==='blocked'&&tiles65.boards[0].join(',')===before&&tiles65.moves===0;const out=[];for(let j=0;j<3;j++){const r=tileRooms65[j];p=tilePoint65(r,routes[j][0]);const near=nearTiles65()?.index===routes[j][0];let legal=true;for(const i of routes[j]){const b=tiles65.boards[j];legal=legal&&tileAdjacent65(i,b.indexOf(0));slideTile65(i);legal=legal&&b.slice().sort((a,b)=>a-b).every((v,k)=>v===k)}out.push(near&&legal&&tiles65.phase===j+1&&tiles65.boards[j].every((v,k)=>v===tileGoal65[k]));if(j<2)out.push(gateOpen(active().gates[j])&&!blocked(active().gates[j].x,380))}const complete=opened()&&tiles65.moves===13;beginRoom(33);const reset=!opened()&&tiles65.moves===0&&tileRooms65.every((r,i)=>r.start.every((v,k)=>tiles65.boards[i][k]===v));return {locked,illegal,all:out.every(Boolean),complete,reset}}""",[[7,8],[2,1,4,7,8],[3,0,1,4,7,8]])
+        assert all(state.values()),state
+        print('PASS observatory sliding puzzles, illegal moves, tile conservation and replay reset')
+
 
 
 
@@ -290,7 +294,7 @@ try:
         page.wait_for_function("typeof idleAssets29!=='undefined' && Object.values(idleAssets29).every(a=>a.ready)",timeout=90000)
         ctx.set_offline(True)
         page.reload(wait_until='domcontentloaded')
-        page.wait_for_function("typeof TOTAL!=='undefined' && TOTAL===33 && progress===26 && pages.every(i=>i.complete&&i.naturalWidth)",timeout=90000)
+        page.wait_for_function("typeof TOTAL!=='undefined' && TOTAL===34 && progress===26 && pages.every(i=>i.complete&&i.naturalWidth)",timeout=90000)
         # A real offline launch must expose the return action on the integrated path.
         if page.locator('#close').is_visible():page.locator('#close').click()
         page.locator('#menu').click()
