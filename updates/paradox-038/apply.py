@@ -130,6 +130,8 @@ for name in audio_files:
     shutil.copyfile(src/'audio'/name,target/name)
 files={name:sha(target/name) for name in ['index.html',*audio_files]}
 asset_revision=hashlib.sha256(json.dumps(files,sort_keys=True).encode()).hexdigest()[:16]
+# The hub must refresh with every preview build, not only with a version label change.
+hub_revision=':learn-0161-theme3:paradox-'+asset_revision
 worker.write_text("""const scope=self.registration.scope;
 const prefix='xi:paradox-preview:'+scope+':';
 const cache=prefix+"""+json.dumps(asset_revision)+""";
@@ -199,12 +201,12 @@ with (site/'hub.css').open('a',encoding='utf-8') as f:
 #featured .xi-paradox-preview .actions a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 """)
 p=site/'sw.js';s=p.read_text(encoding='utf-8')
-s=once(s,":learn-0161-theme3';",":learn-0161-theme3:paradox-039-devil1';")
+s=once(s,":learn-0161-theme3';",hub_revision+"';")
 s=once(s,"'assets/xi-learn-cover.png','xi-offline-kit.zip'","'assets/xi-learn-cover.png','assets/paradox-cover.webp','xi-offline-kit.zip'")
 p.write_text(s,encoding='utf-8')
 subprocess.run([sys.executable,str(src.parent/'shell-stability'/'guard.py'),str(site)],check=True)
 p=root/'tests/browser.py';s=p.read_text(encoding='utf-8')
-p.write_text(once(s,":learn-0161-theme3'}",":learn-0161-theme3:paradox-039-devil1'}"),encoding='utf-8')
+p.write_text(once(s,":learn-0161-theme3'}",hub_revision+"'}"),encoding='utf-8')
 p=root/'tests/browser.py';s=p.read_text(encoding='utf-8')
 p.write_text(once(s,"#featured article').length===9", "#featured article').length===10"),encoding='utf-8')
 assert all(sha(p)==v for p,v in protected.items()),'An approved game was changed'
