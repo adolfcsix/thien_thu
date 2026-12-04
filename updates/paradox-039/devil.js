@@ -193,3 +193,23 @@ function pourFlood64(i){
 function actFlood64(i){const result=pourFlood64(i);if(result==='complete'){chime27(true);notice('Mực nước đã cân bằng',floodOpened64()?'Cả ba bể đã đạt yêu cầu. Đến mảnh thời gian.':'Cửa tiếp theo đã mở.')}hud();invalidate()}
 function drawFlood64(){for(let j=0;j<floodRooms64.length;j++){const r=floodRooms64[j],v=flood64.volumes[j]||r.start;for(let i=0;i<r.points.length;i++){const a=r.points[i],selected=j===flood64.phase&&flood64.selected===i;ellipse(ctx,a.x,a.y+10,29,9,'#182a2d');rect(ctx,a.x-24,a.y-49,48,59,selected?'#d6ba76':'#899789');rect(ctx,a.x-20,a.y-45,40,51,'#253c40');const h=48*v[i]/r.caps[i];if(h>0){rect(ctx,a.x-20,a.y+6-h,40,h,'#609e9c');rect(ctx,a.x-20,a.y+6-h,40,2,'#aed5c4')}label(a.x,a.y+28,'ABC'[i]+' '+v[i]+'/'+r.caps[i]);}}}
 function floodHUD64(){const r=floodRooms64[flood64.phase];$('objective').textContent='33 · Hồ điều tiết ký ức';$('hint').textContent=r?r.name+' · Đích A/B/C: '+r.target.join(' / ')+' · Chọn bể có nước rồi chọn bể nhận. Rót đến khi hết hoặc đầy.':'Ba hồ đã cân bằng. Đến mảnh thời gian.';$('route').textContent='Hồ '+flood64.phase+'/3 · Lượt rót '+flood64.turns+(flood64.selected>=0?' · Đang chọn '+ 'ABC'[flood64.selected]:'')}
+
+/* Observatory: rearrange numbered stone tiles using the empty space. */
+const tiles65={phase:0,boards:[],moves:0};
+const tileRooms65=[
+ {name:'Phiến đá đầu tiên',x:170,start:[1,2,3,4,5,6,0,7,8]},
+ {name:'Bản đồ sao bị đảo',x:460,start:[1,3,6,4,2,0,7,5,8]},
+ {name:'Đài thiên văn',x:750,start:[4,1,3,7,2,6,0,5,8]}
+];
+const tileGoal65=[1,2,3,4,5,6,7,8,0];
+const isTiles65=()=>scene==='room'&&active().mechanic==='tiles65';
+function resetTiles65(){tiles65.phase=0;tiles65.moves=0;tiles65.boards=tileRooms65.map(r=>r.start.slice())}
+function tileGate65(g){return tiles65.phase>g.tiles65}
+function tileOpened65(){return tiles65.phase===tileRooms65.length}
+function tilePoint65(r,i){return {x:r.x+(i%3)*56,y:285+Math.floor(i/3)*56}}
+function tileAdjacent65(i,j){return Math.abs(i%3-j%3)+Math.abs(Math.floor(i/3)-Math.floor(j/3))===1}
+function nearTiles65(){const r=tileRooms65[tiles65.phase];if(!r)return null;const board=tiles65.boards[tiles65.phase];let best=-1,d=31;for(let i=0;i<9;i++){const a=dist(p,tilePoint65(r,i));if(board[i]&&a<d){d=a;best=i}}return best<0?null:{type:'tiles65',index:best,name:'Dịch phiến '+board[best]}}
+function slideTile65(i){const b=tiles65.boards[tiles65.phase];if(!b||!Number.isInteger(i)||i<0||i>8||!b[i])return 'invalid';const z=b.indexOf(0);if(!tileAdjacent65(i,z))return 'blocked';b[z]=b[i];b[i]=0;tiles65.moves++;if(b.every((v,j)=>v===tileGoal65[j])){tiles65.phase++;return 'complete'}return 'moved'}
+function actTiles65(i){const result=slideTile65(i);if(result==='complete'){chime27(true);notice('Bản đồ sao đã khôi phục',tileOpened65()?'Cả ba bản đồ đã đúng. Đến mảnh thời gian.':'Cổng tiếp theo đã mở.')}else if(result==='blocked'){notice('Phiến đá chưa thể dịch chuyển','Chỉ phiến liền kề ô trống theo hàng hoặc cột mới dịch chuyển được.')}hud();invalidate()}
+function drawTiles65(){for(let j=0;j<tileRooms65.length;j++){const r=tileRooms65[j],b=tiles65.boards[j]||r.start,z=b.indexOf(0);for(let i=0;i<9;i++){const a=tilePoint65(r,i),v=b[i],movable=j===tiles65.phase&&v&&tileAdjacent65(i,z);rect(ctx,a.x-26,a.y-26,52,52,'#253b40');if(!v)continue;rect(ctx,a.x-23,a.y-23,46,46,movable?'#a99a71':v===tileGoal65[i]?'#73917d':'#657570');rect(ctx,a.x-20,a.y-20,40,3,'#b8bc9b');ctx.font='bold 22px Georgia';ctx.textAlign='center';ctx.fillStyle='#f0dfb5';ctx.fillText(String(v),a.x,a.y+8)}}}
+function tilesHUD65(){const r=tileRooms65[tiles65.phase];$('objective').textContent='34 · Đài thiên văn thất lạc';$('hint').textContent=r?r.name+' · Xếp 1–8 theo hàng từ trái sang phải, ô trống cuối. Chỉ dịch phiến cạnh ô trống.':'Ba bản đồ đã khôi phục. Đến mảnh thời gian.';$('route').textContent='Bản đồ '+tiles65.phase+'/3 · Lượt dịch '+tiles65.moves}
