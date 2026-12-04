@@ -304,6 +304,10 @@ try:
         state=page.evaluate("""()=>{enterTrial41(0);resetTrial41(0);trial41.x=170;trialInput41('right',true);for(let k=0;k<12;k++)tickTrial41();const run=trialPose43(trial41).phase==='run'&&trial41.walk>40;trialInput41('right',false);trialInput41('jump',true);tickTrial41();const w=trial41.walk;for(let k=0;k<12;k++)tickTrial41();const airborne=trial41.walk===w;resetTrial41(0);trial41.x=20;trialInput41('left',true);for(let k=0;k<12;k++)tickTrial41();const wall=trial41.walk===0&&trialPose43(trial41).phase==='idle';const carry=groundStride68({ground:true,x:110},100,0,0,0,10,1/60)===0;const belt=Math.abs(groundStride68({ground:true,x:105},100,1,55,0,0,1/60)-245/60)<1e-9;const reverse=Math.abs(groundStride68({ground:true,x:95},100,-1,-55,0,0,1/60)-245/60)<1e-9;resetTrial41(0);const reset=trial41.walk===0&&trial41.stepSpeed68===0;leaveTrial41();return {run,airborne,wall,carry,belt,reverse,reset}}""")
         assert all(state.values()),state
         print('PASS ground-relative foot cadence, blocked-wall idle, carrier motion, airborne freeze and retry reset')
+        state=page.evaluate("""()=>{enterTrial41(0);resetTrial41(0);const t=trial41;t.x=170;trialInput41('jump',true);tickTrial41();const launch=renderPose69(t,renderPosition44(t,0),0).phase==='idle'&&renderPose69(t,renderPosition44(t,1),1).phase==='push';const snap=t.prevVisual69;tickTrial41();const reuse=t.prevVisual69===snap;let land=false;for(let k=0;k<65;k++){tickTrial41();if(t.ground&&!t.prevVisual69.ground){land=renderPose69(t,renderPosition44(t,0),0).phase==='fall'&&renderPose69(t,renderPosition44(t,1),1).phase==='land';break}}resetTrial41(0);const reset=t.prevVisual69===null;trialInput41('left',true);tickTrial41();const turn=renderPose69(t,renderPosition44(t,0),0).frame.includes('_E_')&&renderPose69(t,renderPosition44(t,1),1).frame.includes('_W_');leaveTrial41();return {launch,reuse,land,reset,turn}}""")
+        assert all(state.values()),state
+        print('PASS fixed-tick visual synchronization at takeoff, landing, direction change and retry')
+
 
 
 
