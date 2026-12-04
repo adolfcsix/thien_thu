@@ -89,7 +89,7 @@ const water61={phase:0,turns:0,layouts:[]};
 const waterRooms61=[
  {name:'Mạch dẫn từ suối',x:170,y:260,cols:3,rows:3,source:3,target:5,tiles:[0,0,0,10,10,10,0,0,0],start:[0,0,0,0,1,0,0,0,0]},
  {name:'Đường vòng qua đá',x:460,y:260,cols:3,rows:3,source:3,target:5,tiles:[6,10,12,9,0,3,0,0,0],start:[1,0,1,0,0,1,0,0,0]},
- {name:'Mạch nước cổ',x:750,y:260,cols:3,rows:3,source:3,target:5,tiles:[0,0,0,12,6,12,3,9,0],start:[0,0,0,2,1,0,0,3,0]}
+ {name:'Mạch nước cổ',x:750,y:260,cols:3,rows:3,source:3,target:5,tiles:[0,0,0,12,6,10,3,9,0],start:[0,0,0,2,1,0,0,3,0]}
 ];
 // Ports N/E/S/W = 1/2/4/8; the left inlet enters row two from the west.
 function waterMask61(mask,turn){const n=turn&3;return ((mask<<n)|(mask>>(4-n)))&15}
