@@ -51,7 +51,7 @@ try:
         page.wait_for_function("navigator.serviceWorker.controller && navigator.serviceWorker.controller.scriptURL.endsWith('/sw.js')",timeout=120000)
         page.set_viewport_size({'width':926,'height':428})
         card.click()
-        page.wait_for_function("typeof TOTAL!=='undefined' && TOTAL===31 && typeof pages!=='undefined' && pages.every(i=>i.complete&&i.naturalWidth)",timeout=90000)
+        page.wait_for_function("typeof TOTAL!=='undefined' && TOTAL===32 && typeof pages!=='undefined' && pages.every(i=>i.complete&&i.naturalWidth)",timeout=90000)
         page.wait_for_function("navigator.serviceWorker.controller && navigator.serviceWorker.controller.scriptURL.endsWith('/preview/paradox/sw.js')",timeout=120000)
         # First-launch roster, grouped settings and fixed close control.
         page.get_by_role('button',name='Bắt đầu với Tút',exact=True).click()
@@ -272,6 +272,10 @@ try:
         state=page.evaluate("""()=>{close();beginRoom(30);const locked=!opened()&&active().gates.every(g=>!gateOpen(g))&&blocked(360,380);stepLantern62(1);stepLantern62(4);const premature=lantern62.bag===0&&lantern62.phase===0;p={...lanternStations62[0]};const near=nearLantern62()?.index===0;stepLantern62(0);stepLantern62(1);stepLantern62(1);const duplicate=lantern62.bag===1&&lantern62.turns===1;stepLantern62(2);const first=lantern62.bag===3&&gateOpen(active().gates[0])&&!blocked(360,380)&&!gateOpen(active().gates[1]);stepLantern62(3);const second=lantern62.bag===7&&gateOpen(active().gates[1])&&!blocked(650,380)&&!opened();stepLantern62(4);const complete=opened()&&lantern62.bag===0;beginRoom(30);const reset=!opened()&&!lantern62.briefed&&lantern62.bag===0;beginRoom(29);const old=water61.flows.slice();turnWater61(4);const cached=water61.flows[0]!==old[0]&&water61.flows[1]===old[1]&&water61.flows[2]===old[2];return {locked,premature,near,duplicate,first,second,complete,reset,cached}}""")
         assert all(state.values()),state
         print('PASS lantern NPC quest, item handoff, gate progression, replay reset and cached water connectivity')
+        state=page.evaluate("""()=>{close();beginRoom(31);const locked=!opened()&&active().gates.every(g=>!gateOpen(g))&&blocked(360,380);const out=[];for(let j=0;j<3;j++){const r=signalRooms63[j],before=signals63.masks[j];p={...r.switches[0]};const near=nearSignals63()?.index===0;toggleSignal63(0);const changed=signals63.masks[j]===(before^r.effects[0]);toggleSignal63(0);const reversible=signals63.masks[j]===before;for(let i=0;i<r.effects.length;i++)toggleSignal63(i);out.push(near&&changed&&reversible&&signals63.phase===j+1&&signals63.masks[j]===r.target);if(j<2)out.push(gateOpen(active().gates[j])&&!blocked(active().gates[j].x,380))}const complete=opened();beginRoom(31);const reset=!opened()&&signals63.turns===0&&signalRooms63.every((r,i)=>signals63.masks[i]===r.start);beginRoom(30);for(const i of [0,1,2,3,4])stepLantern62(i);p={...lanternStations62[1]};const hidden=nearLantern62()===null;stepLantern62(1);stepLantern62(2);const stable=opened()&&lantern62.bag===0&&lantern62.phase===3;return {locked,all:out.every(Boolean),complete,reset,hidden,stable}}""")
+        assert all(state.values()),state
+        print('PASS three reversible signal networks, gate progression and completed lantern state stability')
+
 
 
 
@@ -282,7 +286,7 @@ try:
         page.wait_for_function("typeof idleAssets29!=='undefined' && Object.values(idleAssets29).every(a=>a.ready)",timeout=90000)
         ctx.set_offline(True)
         page.reload(wait_until='domcontentloaded')
-        page.wait_for_function("typeof TOTAL!=='undefined' && TOTAL===31 && progress===26 && pages.every(i=>i.complete&&i.naturalWidth)",timeout=90000)
+        page.wait_for_function("typeof TOTAL!=='undefined' && TOTAL===32 && progress===26 && pages.every(i=>i.complete&&i.naturalWidth)",timeout=90000)
         # A real offline launch must expose the return action on the integrated path.
         if page.locator('#close').is_visible():page.locator('#close').click()
         page.locator('#menu').click()
