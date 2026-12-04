@@ -1,8 +1,15 @@
 """Real browser gate for PARADOX Early Access, without changing main catalog."""
-import argparse,functools,http.server,os,threading
+import argparse,functools,hashlib,http.server,json,os,threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 ap=argparse.ArgumentParser();ap.add_argument('--engine',required=True);ap.add_argument('--site',required=True);args=ap.parse_args()
+site_path=Path(args.site).resolve()
+preview_path=site_path/'preview/paradox'
+preview_files={name:hashlib.sha256((preview_path/name).read_bytes()).hexdigest() for name in ['index.html','music.js','music.css','paradox-theme.mp3']}
+preview_revision=hashlib.sha256(json.dumps(preview_files,sort_keys=True).encode()).hexdigest()[:16]
+hub_revision=':learn-0161-theme3:paradox-'+preview_revision
+assert hub_revision in (site_path/'sw.js').read_text(encoding='utf-8'), 'Hub cache must match preview revision'
+assert 'const cache=prefix+"'+preview_revision+'";' in (preview_path/'sw.js').read_text(encoding='utf-8'), 'Preview cache must match packaged bytes'
 server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(http.server.SimpleHTTPRequestHandler,directory=str(Path(args.site).resolve())))
 threading.Thread(target=server.serve_forever,daemon=True).start()
 url=f'http://127.0.0.1:{server.server_port}/'
@@ -49,10 +56,14 @@ try:
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
         assert card.get_attribute('href')=='preview/paradox/'
         page.wait_for_function("navigator.serviceWorker.controller && navigator.serviceWorker.controller.scriptURL.endsWith('/sw.js')",timeout=120000)
+        page.wait_for_function("(rev)=>caches.keys().then(keys=>keys.some(k=>k.includes(rev)))",arg=hub_revision,timeout=120000)
+        assert '34 thử thách Khám phá · 30 màn Vượt màn' in page.locator('.xi-paradox-preview').inner_text()
         page.set_viewport_size({'width':926,'height':428})
         card.click()
         page.wait_for_function("typeof TOTAL!=='undefined' && TOTAL===34 && typeof pages!=='undefined' && pages.every(i=>i.complete&&i.naturalWidth)",timeout=90000)
         page.wait_for_function("navigator.serviceWorker.controller && navigator.serviceWorker.controller.scriptURL.endsWith('/preview/paradox/sw.js')",timeout=120000)
+        page.wait_for_function("(rev)=>caches.keys().then(keys=>keys.some(k=>k.startsWith('xi:paradox-preview:')&&k.endsWith(':'+rev)))",arg=preview_revision,timeout=120000)
+        print('PASS version-linked hub and preview caches, synchronized lobby metadata')
         # First-launch roster, grouped settings and fixed close control.
         page.get_by_role('button',name='Bắt đầu với Tút',exact=True).click()
         assert page.evaluate("localStorage.getItem('paradox-character40')")=='tut'
