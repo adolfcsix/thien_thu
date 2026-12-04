@@ -92,12 +92,14 @@ const waterRooms61=[
  {name:'Mạch nước cổ',x:750,y:260,cols:3,rows:3,source:3,target:5,tiles:[0,0,0,12,6,10,3,9,0],start:[0,0,0,2,1,0,0,3,0]}
 ];
 // Ports N/E/S/W = 1/2/4/8; the left inlet enters row two from the west.
+const waterDirections64=Object.freeze([[0,-1,1,4],[1,0,2,8],[0,1,4,1],[-1,0,8,2]]);
+const waterSegments64=Object.freeze([[0,-27,1],[27,0,2],[0,27,4],[-27,0,8]]);
 function waterMask61(mask,turn){const n=turn&3;return ((mask<<n)|(mask>>(4-n)))&15}
 function waterFlow61(r,turns){
  const q=[],seen=new Set(),mask=i=>waterMask61(r.tiles[i],turns[i]);
  if(!(mask(r.source)&8))return {wet:seen,ok:false};
  q.push(r.source);seen.add(r.source);
- for(let head=0;head<q.length;head++){const i=q[head],x=i%r.cols,y=Math.floor(i/r.cols),m=mask(i);for(const [dx,dy,out,back] of [[0,-1,1,4],[1,0,2,8],[0,1,4,1],[-1,0,8,2]]){if(!(m&out))continue;const nx=x+dx,ny=y+dy;if(nx<0||nx>=r.cols||ny<0||ny>=r.rows)continue;const j=ny*r.cols+nx;if(!seen.has(j)&&(mask(j)&back)){seen.add(j);q.push(j)}}}
+ for(let head=0;head<q.length;head++){const i=q[head],x=i%r.cols,y=Math.floor(i/r.cols),m=mask(i);for(const [dx,dy,out,back] of waterDirections64){if(!(m&out))continue;const nx=x+dx,ny=y+dy;if(nx<0||nx>=r.cols||ny<0||ny>=r.rows)continue;const j=ny*r.cols+nx;if(!seen.has(j)&&(mask(j)&back)){seen.add(j);q.push(j)}}}
  return {wet:seen,ok:seen.has(r.target)&&!!(mask(r.target)&2)}
 }
 const isWater61=()=>scene==='room'&&active().mechanic==='water61';
@@ -114,7 +116,7 @@ function turnWater61(i){
 function actWater61(i){const done=turnWater61(i);if(done)notice('Dòng nước đã nối',waterOpened61()?'Cả ba mạch đã phục hồi. Đi đến mảnh thời gian.':'Cửa ngăn tiếp theo đã mở.');hud();invalidate()}
 function drawWater61(){
  for(let j=0;j<waterRooms61.length;j++){const r=waterRooms61[j],t=water61.layouts[j]||r.start,flow=water61.flows[j]||waterFlow61(r,t);
- for(let i=0;i<r.tiles.length;i++){const a=waterPoint61(r,i),m=waterMask61(r.tiles[i],t[i]),wet=flow.wet.has(i);rect(ctx,a.x-27,a.y-27,54,54,'#263e40');rect(ctx,a.x-25,a.y-25,50,50,'#4e635d');if(!m)continue;const segments=[[0,-27,1],[27,0,2],[0,27,4],[-27,0,8]];for(const [dx,dy,b] of segments)if(m&b){path(ctx,[[a.x,a.y],[a.x+dx,a.y+dy]],15,'#233637');path(ctx,[[a.x,a.y],[a.x+dx,a.y+dy]],9,wet?'#86c4bd':'#9d997a')}ellipse(ctx,a.x,a.y,8,8,wet?'#a3dbce':'#b6ad8c')}
+ for(let i=0;i<r.tiles.length;i++){const a=waterPoint61(r,i),m=waterMask61(r.tiles[i],t[i]),wet=flow.wet.has(i);rect(ctx,a.x-27,a.y-27,54,54,'#263e40');rect(ctx,a.x-25,a.y-25,50,50,'#4e635d');if(!m)continue;for(const [dx,dy,b] of waterSegments64)if(m&b){path(ctx,[[a.x,a.y],[a.x+dx,a.y+dy]],15,'#233637');path(ctx,[[a.x,a.y],[a.x+dx,a.y+dy]],9,wet?'#86c4bd':'#9d997a')}ellipse(ctx,a.x,a.y,8,8,wet?'#a3dbce':'#b6ad8c')}
  const a=waterPoint61(r,r.source),b=waterPoint61(r,r.target);label(a.x-15,a.y+39,'NGUỒN');label(b.x+15,b.y+39,'ĐÍCH');
  }
 }
