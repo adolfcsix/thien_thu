@@ -133,8 +133,9 @@ const isLantern62=()=>scene==='room'&&active().mechanic==='lantern62';
 function resetLantern62(){Object.assign(lantern62,{briefed:false,bag:0,phase:0,turns:0})}
 function lanternGate62(g){return lantern62.phase>g.lantern62}
 function lanternOpened62(){return lantern62.phase===3}
-function nearLantern62(){let best=-1,d=52;for(let i=0;i<lanternStations62.length;i++){if(i===1&&(lantern62.bag&1)||i===2&&(lantern62.bag&2)||i===3&&lantern62.phase>=2||i===4&&lanternOpened62())continue;const n=dist(p,lanternStations62[i]);if(n<d){best=i;d=n}}return best<0?null:{type:'lantern62',index:best,name:lanternStations62[best].name}}
+function nearLantern62(){if(lanternOpened62())return null;let best=-1,d=52;for(let i=0;i<lanternStations62.length;i++){if(i===1&&(lantern62.bag&1)||i===2&&(lantern62.bag&2)||i===3&&lantern62.phase>=2||i===4&&lanternOpened62())continue;const n=dist(p,lanternStations62[i]);if(n<d){best=i;d=n}}return best<0?null:{type:'lantern62',index:best,name:lanternStations62[best].name}}
 function stepLantern62(i){
+ if(lanternOpened62())return 'Ngọn đèn đã được sửa xong.';
  if(i===0){lantern62.briefed=true;return 'Mira: Hãy lấy bình dầu và bấc đèn ở kho phía nam. Bác lái phà giữ kính bảo vệ.'}
  if(i===1||i===2){if(!lantern62.briefed)return 'Hãy nhận nhiệm vụ từ Mira trước.';const bit=1<<(i-1);if(lantern62.bag&bit)return 'Vật phẩm đã được lấy.';lantern62.bag|=bit;lantern62.turns++;if(lantern62.bag===3)lantern62.phase=1;return 'Đã lấy '+lanternStations62[i].name.toLowerCase()+(lantern62.phase===1?'. Cổng kho đã mở.':'.')}
  if(i===3){if(lantern62.phase!==1)return 'Cần có đủ dầu và bấc trước khi nhận kính.';lantern62.bag|=4;lantern62.phase=2;return 'Người lái phà: Đây là kính đèn. Mang cả ba vật đến người gác đèn.'}
@@ -147,3 +148,21 @@ function drawLantern62(){
  if(lanternOpened62()){ellipse(ctx,875,490,22,16,'#bba775');ctx.drawImage(softTex,831,446,88,88);rect(ctx,870,472,10,23,'#f2d58e')}
 }
 function lanternHUD62(){$('objective').textContent='31 · Ánh đèn bên bến vắng';$('hint').textContent=!lantern62.briefed?'Gặp Mira để nhận nhiệm vụ.':lantern62.phase===0?'Thu thập bình dầu và bấc đèn.':lantern62.phase===1?'Đến gặp người lái phà để nhận kính.':lantern62.phase===2?'Mang đủ ba vật phẩm đến người gác đèn.':'Đèn đã sáng. Đến mảnh thời gian.';$('route').textContent='Tiếp sức '+lantern62.phase+'/3 · '+(lantern62.phase===3?'Đã bàn giao':('Vật phẩm '+(Number(!!(lantern62.bag&1))+Number(!!(lantern62.bag&2))+Number(!!(lantern62.bag&4)))+'/3'))}
+
+/* Signal towers: linked switches change multiple lamps, no randomization. */
+const signals63={phase:0,masks:[],turns:0};
+const signalRooms63=[
+ {name:'Tín hiệu đầu tiên',x:170,start:3,target:7,effects:[1,3,6],switches:[{x:170,y:270},{x:280,y:270},{x:220,y:525}]},
+ {name:'Mạch tín hiệu chéo',x:460,start:5,target:7,effects:[3,6,7],switches:[{x:460,y:270},{x:570,y:270},{x:510,y:525}]},
+ {name:'Đài tín hiệu cổ',x:745,start:14,target:15,effects:[3,6,12,8],switches:[{x:745,y:270},{x:865,y:270},{x:745,y:525},{x:865,y:525}]}
+];
+const isSignals63=()=>scene==='room'&&active().mechanic==='signals63';
+function resetSignals63(){signals63.phase=0;signals63.turns=0;signals63.masks=signalRooms63.map(r=>r.start)}
+function signalGate63(g){return signals63.phase>g.signals63}
+function signalOpened63(){return signals63.phase===signalRooms63.length}
+function signalNames63(mask){let s='';for(let i=0;i<4;i++)if(mask&(1<<i))s+=(s?'+':'')+'ABCD'[i];return s}
+function nearSignals63(){const r=signalRooms63[signals63.phase];if(!r)return null;let best=-1,d=48;for(let i=0;i<r.switches.length;i++){const a=dist(p,r.switches[i]);if(a<d){best=i;d=a}}return best<0?null:{type:'signals63',index:best,name:'Đảo đèn '+signalNames63(r.effects[best])}}
+function toggleSignal63(i){const r=signalRooms63[signals63.phase];if(!r||!Number.isInteger(i)||!r.effects[i])return false;signals63.masks[signals63.phase]^=r.effects[i];signals63.turns++;if(signals63.masks[signals63.phase]===r.target){signals63.phase++;return true}return false}
+function actSignals63(i){if(toggleSignal63(i)){chime27(true);notice('Tín hiệu đã nối',signalOpened63()?'Ba đài đã sáng. Hãy đến mảnh thời gian.':'Đài kế tiếp đã mở.')}hud();invalidate()}
+function drawSignals63(){for(let j=0;j<signalRooms63.length;j++){const r=signalRooms63[j],mask=signals63.masks[j]??r.start,n=r.effects.length;for(let i=0;i<n;i++){const x=r.x+i*43,y=415,lit=!!(mask&(1<<i));ellipse(ctx,x,y+9,16,7,'#17292d');rect(ctx,x-13,y-28,26,35,'#293d40');ellipse(ctx,x,y-10,10,10,lit?'#e8cb82':'#546465');label(x,y+27,'ABCD'[i])}for(let i=0;i<n;i++){const a=r.switches[i];ellipse(ctx,a.x,a.y,28,18,'#253c40');ellipse(ctx,a.x,a.y,23,14,j<signals63.phase?'#8ebba0':'#85785c');label(a.x,a.y+27,signalNames63(r.effects[i]))}}}
+function signalsHUD63(){const r=signalRooms63[signals63.phase];$('objective').textContent='32 · Đài tín hiệu lúc hoàng hôn';$('hint').textContent=r?r.name+' · Mỗi công tắc đảo trạng thái các đèn mang ký hiệu tương ứng. Bật sáng tất cả.':'Ba đài đã sáng. Đến mảnh thời gian.';$('route').textContent='Đài '+signals63.phase+'/3 · Lượt gạt '+signals63.turns}
