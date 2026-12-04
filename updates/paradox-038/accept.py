@@ -51,7 +51,7 @@ try:
         page.wait_for_function("navigator.serviceWorker.controller && navigator.serviceWorker.controller.scriptURL.endsWith('/sw.js')",timeout=120000)
         page.set_viewport_size({'width':926,'height':428})
         card.click()
-        page.wait_for_function("typeof TOTAL!=='undefined' && TOTAL===29 && typeof pages!=='undefined' && pages.every(i=>i.complete&&i.naturalWidth)",timeout=90000)
+        page.wait_for_function("typeof TOTAL!=='undefined' && TOTAL===30 && typeof pages!=='undefined' && pages.every(i=>i.complete&&i.naturalWidth)",timeout=90000)
         page.wait_for_function("navigator.serviceWorker.controller && navigator.serviceWorker.controller.scriptURL.endsWith('/preview/paradox/sw.js')",timeout=120000)
         # First-launch roster, grouped settings and fixed close control.
         page.get_by_role('button',name='Bắt đầu với Tút',exact=True).click()
@@ -266,6 +266,10 @@ try:
         state=page.evaluate("""()=>{close();beginRoom(28);const locked=!opened()&&!gateOpen(active().gates[0])&&!gateOpen(active().gates[1]);const blockedBefore=blocked(360,380);let out=[];for(let i=0;i<3;i++){const r=archiveRooms60[i];p={...r.points[2]};const near=nearArchive60()?.index===2;const premature=!answerArchive60(r.correct)&&archive60.phase===i;for(let j=0;j<2;j++){p={...r.points[j]};actArchive60(j);close()}const wrong=!answerArchive60((r.correct+1)%3)&&archive60.phase===i&&archive60.mask===3;const correct=answerArchive60(r.correct)&&archive60.phase===i+1&&archive60.mask===0;out.push(near&&premature&&wrong&&correct);if(i<2)out.push(gateOpen(active().gates[i])&&!blocked(active().gates[i].x,380))}const complete=opened()&&archive60.errors===3;beginRoom(28);const reset=!opened()&&archive60.phase===0&&archive60.mask===0&&archive60.errors===0;return {locked,blockedBefore,all:out.every(Boolean),complete,reset}}""")
         assert all(state.values()),state
         print('PASS three linked archive investigations, evidence prerequisites, gate collision and reset')
+        state=page.evaluate("""()=>{close();beginRoom(29);const locked=!opened()&&active().gates.every(g=>!gateOpen(g));const blockedBefore=blocked(360,380);const out=[];for(let j=0;j<3;j++){const r=waterRooms61[j];const before=!waterFlow61(r,water61.layouts[j]).ok;const first=r.tiles.findIndex(Boolean);p=waterPoint61(r,first);const near=nearWater61()?.index===first;let count=0;for(let i=0;i<r.tiles.length&&water61.phase===j;i++){if(!r.tiles[i])continue;let n=(4-water61.layouts[j][i])%4;while(n--&&water61.phase===j){turnWater61(i);count++}}out.push(before&&near&&count>0&&water61.phase===j+1);if(j<2)out.push(gateOpen(active().gates[j])&&!blocked(active().gates[j].x,380))}const complete=opened();beginRoom(29);const reset=!opened()&&water61.turns===0&&waterRooms61.every((r,i)=>water61.layouts[i].every((v,k)=>v===r.start[k]));return {locked,blockedBefore,all:out.every(Boolean),complete,reset}}""")
+        assert all(state.values()),state
+        print('PASS three water-routing networks, rotations, connectivity, gate progression and replay reset')
+
 
         begin=page.evaluate("()=>{beginRoom(0);backVillage();return true}")
         # Test persistence through the actual browser storage, not a mock.
@@ -274,7 +278,7 @@ try:
         page.wait_for_function("typeof idleAssets29!=='undefined' && Object.values(idleAssets29).every(a=>a.ready)",timeout=90000)
         ctx.set_offline(True)
         page.reload(wait_until='domcontentloaded')
-        page.wait_for_function("typeof TOTAL!=='undefined' && TOTAL===29 && progress===26 && pages.every(i=>i.complete&&i.naturalWidth)",timeout=90000)
+        page.wait_for_function("typeof TOTAL!=='undefined' && TOTAL===30 && progress===26 && pages.every(i=>i.complete&&i.naturalWidth)",timeout=90000)
         # A real offline launch must expose the return action on the integrated path.
         if page.locator('#close').is_visible():page.locator('#close').click()
         page.locator('#menu').click()
