@@ -166,3 +166,28 @@ function toggleSignal63(i){const r=signalRooms63[signals63.phase];if(!r||!Number
 function actSignals63(i){if(toggleSignal63(i)){chime27(true);notice('Tín hiệu đã nối',signalOpened63()?'Ba đài đã sáng. Hãy đến mảnh thời gian.':'Đài kế tiếp đã mở.')}hud();invalidate()}
 function drawSignals63(){for(let j=0;j<signalRooms63.length;j++){const r=signalRooms63[j],mask=signals63.masks[j]??r.start,n=r.effects.length;for(let i=0;i<n;i++){const x=r.x+i*43,y=415,lit=!!(mask&(1<<i));ellipse(ctx,x,y+9,16,7,'#17292d');rect(ctx,x-13,y-28,26,35,'#293d40');ellipse(ctx,x,y-10,10,10,lit?'#e8cb82':'#546465');label(x,y+27,'ABCD'[i])}for(let i=0;i<n;i++){const a=r.switches[i];ellipse(ctx,a.x,a.y,28,18,'#253c40');ellipse(ctx,a.x,a.y,23,14,j<signals63.phase?'#8ebba0':'#85785c');label(a.x,a.y+27,signalNames63(r.effects[i]))}}}
 function signalsHUD63(){const r=signalRooms63[signals63.phase];$('objective').textContent='32 · Đài tín hiệu lúc hoàng hôn';$('hint').textContent=r?r.name+' · Mỗi công tắc đảo trạng thái các đèn mang ký hiệu tương ứng. Bật sáng tất cả.':'Ba đài đã sáng. Đến mảnh thời gian.';$('route').textContent='Đài '+signals63.phase+'/3 · Lượt gạt '+signals63.turns}
+
+/* Floodgate balance: finite water is conserved, pour until the source is empty or destination full. */
+const flood64={phase:0,volumes:[],selected:-1,turns:0};
+const floodRooms64=[
+ {name:'Bể điều tiết',caps:[5,3,2],start:[5,0,0],target:[2,3,0],points:[{x:175,y:275},{x:275,y:275},{x:225,y:520}]},
+ {name:'Khoang chia nước',caps:[8,5,3],start:[8,0,0],target:[4,4,0],points:[{x:465,y:275},{x:565,y:275},{x:515,y:520}]},
+ {name:'Cân bằng dòng chảy',caps:[10,7,3],start:[10,0,0],target:[5,5,0],points:[{x:755,y:275},{x:865,y:275},{x:810,y:520}]}
+];
+const isFlood64=()=>scene==='room'&&active().mechanic==='flood64';
+function resetFlood64(){flood64.phase=0;flood64.volumes=floodRooms64.map(r=>r.start.slice());flood64.selected=-1;flood64.turns=0}
+function floodGate64(g){return flood64.phase>g.flood64}
+function floodOpened64(){return flood64.phase===floodRooms64.length}
+function nearFlood64(){const r=floodRooms64[flood64.phase];if(!r)return null;let best=-1,d=48;for(let i=0;i<r.points.length;i++){const a=dist(p,r.points[i]);if(a<d){best=i;d=a}}return best<0?null:{type:'flood64',index:best,name:(flood64.selected<0?'Chọn bể ':flood64.selected===best?'Bỏ chọn bể ':'Rót vào bể ')+'ABC'[best]}}
+function pourFlood64(i){
+ const r=floodRooms64[flood64.phase];if(!r||!Number.isInteger(i)||i<0||i>=r.caps.length)return 'invalid';
+ const v=flood64.volumes[flood64.phase],from=flood64.selected;
+ if(from<0){if(!v[i])return 'empty';flood64.selected=i;return 'selected'}
+ flood64.selected=-1;if(from===i)return 'cancel';
+ const n=Math.min(v[from],r.caps[i]-v[i]);if(n<=0)return 'full';
+ v[from]-=n;v[i]+=n;flood64.turns++;
+ if(v.every((a,j)=>a===r.target[j])){flood64.phase++;return 'complete'}return 'poured'
+}
+function actFlood64(i){const result=pourFlood64(i);if(result==='complete'){chime27(true);notice('Mực nước đã cân bằng',floodOpened64()?'Cả ba bể đã đạt yêu cầu. Đến mảnh thời gian.':'Cửa tiếp theo đã mở.')}hud();invalidate()}
+function drawFlood64(){for(let j=0;j<floodRooms64.length;j++){const r=floodRooms64[j],v=flood64.volumes[j]||r.start;for(let i=0;i<r.points.length;i++){const a=r.points[i],selected=j===flood64.phase&&flood64.selected===i;ellipse(ctx,a.x,a.y+10,29,9,'#182a2d');rect(ctx,a.x-24,a.y-49,48,59,selected?'#d6ba76':'#899789');rect(ctx,a.x-20,a.y-45,40,51,'#253c40');const h=48*v[i]/r.caps[i];if(h>0){rect(ctx,a.x-20,a.y+6-h,40,h,'#609e9c');rect(ctx,a.x-20,a.y+6-h,40,2,'#aed5c4')}label(a.x,a.y+28,'ABC'[i]+' '+v[i]+'/'+r.caps[i]);}}}
+function floodHUD64(){const r=floodRooms64[flood64.phase];$('objective').textContent='33 · Hồ điều tiết ký ức';$('hint').textContent=r?r.name+' · Đích A/B/C: '+r.target.join(' / ')+' · Chọn bể có nước rồi chọn bể nhận. Rót đến khi hết hoặc đầy.':'Ba hồ đã cân bằng. Đến mảnh thời gian.';$('route').textContent='Hồ '+flood64.phase+'/3 · Lượt rót '+flood64.turns+(flood64.selected>=0?' · Đang chọn '+ 'ABC'[flood64.selected]:'')}
