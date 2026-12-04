@@ -195,7 +195,7 @@ function drawFlood64(){for(let j=0;j<floodRooms64.length;j++){const r=floodRooms
 function floodHUD64(){const r=floodRooms64[flood64.phase];$('objective').textContent='33 · Hồ điều tiết ký ức';$('hint').textContent=r?r.name+' · Đích A/B/C: '+r.target.join(' / ')+' · Chọn bể có nước rồi chọn bể nhận. Rót đến khi hết hoặc đầy.':'Ba hồ đã cân bằng. Đến mảnh thời gian.';$('route').textContent='Hồ '+flood64.phase+'/3 · Lượt rót '+flood64.turns+(flood64.selected>=0?' · Đang chọn '+ 'ABC'[flood64.selected]:'')}
 
 /* Observatory: rearrange numbered stone tiles using the empty space. */
-const tiles65={phase:0,boards:[],moves:0};
+const tiles65={phase:0,boards:[],moves:0,undos:0,history:[]};
 const tileRooms65=[
  {name:'Phiến đá đầu tiên',x:170,start:[1,2,3,4,5,6,0,7,8]},
  {name:'Bản đồ sao bị đảo',x:460,start:[1,3,6,4,2,0,7,5,8]},
@@ -203,13 +203,20 @@ const tileRooms65=[
 ];
 const tileGoal65=[1,2,3,4,5,6,7,8,0];
 const isTiles65=()=>scene==='room'&&active().mechanic==='tiles65';
-function resetTiles65(){tiles65.phase=0;tiles65.moves=0;tiles65.boards=tileRooms65.map(r=>r.start.slice())}
+function resetTiles65(){tiles65.phase=0;tiles65.moves=0;tiles65.undos=0;tiles65.history=[];tiles65.boards=tileRooms65.map(r=>r.start.slice())}
 function tileGate65(g){return tiles65.phase>g.tiles65}
 function tileOpened65(){return tiles65.phase===tileRooms65.length}
 function tilePoint65(r,i){return {x:r.x+(i%3)*56,y:285+Math.floor(i/3)*56}}
 function tileAdjacent65(i,j){return Math.abs(i%3-j%3)+Math.abs(Math.floor(i/3)-Math.floor(j/3))===1}
-function nearTiles65(){const r=tileRooms65[tiles65.phase];if(!r)return null;const board=tiles65.boards[tiles65.phase];let best=-1,d=31;for(let i=0;i<9;i++){const a=dist(p,tilePoint65(r,i));if(board[i]&&a<d){d=a;best=i}}return best<0?null:{type:'tiles65',index:best,name:'Dịch phiến '+board[best]}}
-function slideTile65(i){const b=tiles65.boards[tiles65.phase];if(!b||!Number.isInteger(i)||i<0||i>8||!b[i])return 'invalid';const z=b.indexOf(0);if(!tileAdjacent65(i,z))return 'blocked';b[z]=b[i];b[i]=0;tiles65.moves++;if(b.every((v,j)=>v===tileGoal65[j])){tiles65.phase++;return 'complete'}return 'moved'}
-function actTiles65(i){const result=slideTile65(i);if(result==='complete'){chime27(true);notice('Bản đồ sao đã khôi phục',tileOpened65()?'Cả ba bản đồ đã đúng. Đến mảnh thời gian.':'Cổng tiếp theo đã mở.')}else if(result==='blocked'){notice('Phiến đá chưa thể dịch chuyển','Chỉ phiến liền kề ô trống theo hàng hoặc cột mới dịch chuyển được.')}hud();invalidate()}
-function drawTiles65(){for(let j=0;j<tileRooms65.length;j++){const r=tileRooms65[j],b=tiles65.boards[j]||r.start,z=b.indexOf(0);for(let i=0;i<9;i++){const a=tilePoint65(r,i),v=b[i],movable=j===tiles65.phase&&v&&tileAdjacent65(i,z);rect(ctx,a.x-26,a.y-26,52,52,'#253b40');if(!v)continue;rect(ctx,a.x-23,a.y-23,46,46,movable?'#a99a71':v===tileGoal65[i]?'#73917d':'#657570');rect(ctx,a.x-20,a.y-20,40,3,'#b8bc9b');ctx.font='bold 22px Georgia';ctx.textAlign='center';ctx.fillStyle='#f0dfb5';ctx.fillText(String(v),a.x,a.y+8)}}}
-function tilesHUD65(){const r=tileRooms65[tiles65.phase];$('objective').textContent='34 · Đài thiên văn thất lạc';$('hint').textContent=r?r.name+' · Xếp 1–8 theo hàng từ trái sang phải, ô trống cuối. Chỉ dịch phiến cạnh ô trống.':'Ba bản đồ đã khôi phục. Đến mảnh thời gian.';$('route').textContent='Bản đồ '+tiles65.phase+'/3 · Lượt dịch '+tiles65.moves}
+function nearTiles65(){const r=tileRooms65[tiles65.phase];if(!r)return null;const board=tiles65.boards[tiles65.phase];if(dist(p,tileUndoPoint66(r))<48)return {type:'tiles65',index:9,name:'Hoàn tác phiến đá'};let best=-1,d=31;for(let i=0;i<9;i++){const a=dist(p,tilePoint65(r,i));if(board[i]&&a<d){d=a;best=i}}return best<0?null:{type:'tiles65',index:best,name:'Dịch phiến '+board[best]}}
+function slideTile65(i){const b=tiles65.boards[tiles65.phase];if(!b||!Number.isInteger(i)||i<0||i>8||!b[i])return 'invalid';const z=b.indexOf(0);if(!tileAdjacent65(i,z))return 'blocked';tiles65.history.push(z);b[z]=b[i];b[i]=0;tiles65.moves++;if(b.every((v,j)=>v===tileGoal65[j])){tiles65.phase++;tiles65.history.length=0;return 'complete'}return 'moved'}
+function tileUndoPoint66(r){return {x:r.x+56,y:540}}
+function undoTile66(){
+ const b=tiles65.boards[tiles65.phase];if(!b||!tiles65.history.length)return false;
+ const z=b.indexOf(0),prev=tiles65.history[tiles65.history.length-1];
+ if(!tileAdjacent65(z,prev))return false;
+ tiles65.history.pop();b[z]=b[prev];b[prev]=0;tiles65.undos++;return true
+}
+function actTiles65(i){if(i===9){if(!undoTile66())notice('Chưa có bước để hoàn tác','Chỉ hoàn tác các bước của bản đồ sao hiện tại.');hud();invalidate();return}const result=slideTile65(i);if(result==='complete'){chime27(true);notice('Bản đồ sao đã khôi phục',tileOpened65()?'Cả ba bản đồ đã đúng. Đến mảnh thời gian.':'Cổng tiếp theo đã mở.')}else if(result==='blocked'){notice('Phiến đá chưa thể dịch chuyển','Chỉ phiến liền kề ô trống theo hàng hoặc cột mới dịch chuyển được.')}hud();invalidate()}
+function drawTiles65(){for(let j=0;j<tileRooms65.length;j++){const r=tileRooms65[j],b=tiles65.boards[j]||r.start,z=b.indexOf(0);for(let i=0;i<9;i++){const a=tilePoint65(r,i),v=b[i],movable=j===tiles65.phase&&v&&tileAdjacent65(i,z);rect(ctx,a.x-26,a.y-26,52,52,'#253b40');if(!v)continue;rect(ctx,a.x-23,a.y-23,46,46,movable?'#a99a71':v===tileGoal65[i]?'#73917d':'#657570');rect(ctx,a.x-20,a.y-20,40,3,'#b8bc9b');ctx.font='bold 22px Georgia';ctx.textAlign='center';ctx.fillStyle='#f0dfb5';ctx.fillText(String(v),a.x,a.y+8)}if(j===tiles65.phase){const a=tileUndoPoint66(r);ellipse(ctx,a.x,a.y+8,28,10,'#182a2d');rect(ctx,a.x-24,a.y-16,48,25,tiles65.history.length?'#82795a':'#4e6661');label(a.x,a.y+28,'HOÀN TÁC')}}}
+function tilesHUD65(){const r=tileRooms65[tiles65.phase];$('objective').textContent='34 · Đài thiên văn thất lạc';$('hint').textContent=r?r.name+' · Xếp 1–8 theo hàng từ trái sang phải, ô trống cuối. Chỉ dịch phiến cạnh ô trống. Bàn hoàn tác ở phía nam.':'Ba bản đồ đã khôi phục. Đến mảnh thời gian.';$('route').textContent='Bản đồ '+tiles65.phase+'/3 · Lượt dịch '+tiles65.moves+' · Hoàn tác '+tiles65.undos}
