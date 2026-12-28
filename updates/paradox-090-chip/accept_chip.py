@@ -19,6 +19,32 @@ with sync_playwright() as pw:
   assert page.evaluate("__survival.snapshot().chipForm")=='base'
   page.screenshot(path=a.out/f'{a.engine}-{name}-chip-base.png')
   if mobile:
+   for width,height in [(568,320),(667,375),(844,390),(932,430)]:
+    page.set_viewport_size({'width':width,'height':height})
+    page.wait_for_timeout(150)
+    for expanded in [False, True]:
+     if expanded: page.locator('#actionsExpand29').tap()
+     geom=page.evaluate("""() => {
+       const nodes=[...document.querySelectorAll('#actions button'),document.querySelector('#joy'),document.querySelector('#bagCount'),document.querySelector('#inventory'),document.querySelector('#pause')].filter(e=>e.getBoundingClientRect().width>0);
+       const boxes=nodes.map(e=>{let r=e.getBoundingClientRect(); return {id:e.id,x:r.x,y:r.y,w:r.width,h:r.height}});
+       const bad=boxes.filter(b=>b.w<44||b.h<44||b.x<0||b.y<0||b.x+b.w>innerWidth+1||b.y+b.h>innerHeight+1);
+       const overlaps=[];for(let i=0;i<boxes.length;i++)for(let j=i+1;j<boxes.length;j++){let a=boxes[i],b=boxes[j];if(Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x)>1&&Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y)>1)overlaps.push([a.id,b.id])}
+       return {bad,overlaps,boxes};
+     }""")
+     assert not geom['bad'] and not geom['overlaps'],(width,height,expanded,geom)
+     if expanded:
+      if width==844: page.screenshot(path=a.out/f'{a.engine}-mobile-actions-expanded.png')
+      page.locator('#actionsExpand29').tap()
+    if width==844: page.screenshot(path=a.out/f'{a.engine}-mobile-chip-base.png')
+   page.set_viewport_size({'width':w,'height':h})
+   page.locator('#craftBtn').tap()
+   assert page.locator('#craft').is_visible()
+   page.locator('#craftBtn').tap()
+   assert not page.locator('#craft').is_visible()
+   page.locator('#bagCount').tap()
+   assert 'expanded' in (page.locator('#inventory').get_attribute('class') or '')
+   page.locator('#bagCount').tap()
+   print('PASS',a.engine,'four mobile landscape dimensions, collapsed/expanded buttons and crafting/inventory',flush=True)
    page.set_viewport_size({'width':390,'height':844})
    page.wait_for_function("__landscape29.blocked()&&!__survival.metrics().raf")
    assert page.locator('#portrait').is_visible()

@@ -127,3 +127,4 @@ if manifest.exists():
 # Mobile landscape is a shared requirement across all modes and the Chip dev preview.
 import subprocess
 subprocess.run([sys.executable,str(Path(__file__).with_name('landscape.py')),str(root)],check=True)
+subprocess.run([sys.executable,str(Path(__file__).with_name('hud.py')),str(root)],check=True)
