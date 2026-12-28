@@ -12,11 +12,13 @@ with sync_playwright() as pw:
   page=ctx.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)));page.goto(url)
   page.wait_for_function("window.__survival&&__survival.animation().ready&&__survival.metrics().steps>0",timeout=90000)
   assert page.evaluate("__survival.roster().id")=='tut'
+  assert page.locator('#switch').get_attribute('data-state29')=='sun'
   page.locator('#pause').click();page.locator('#save').click();tut=page.evaluate("localStorage.getItem('paradox.survival.s001')")
   assert tut and 'chipForm' not in json.loads(tut)
   page.locator('#rosterSwap90').click();page.wait_for_function("window.__survival&&__survival.roster().id==='chip'&&__survival.roster().asset.drawn>0",timeout=90000)
   assert page.evaluate("__survival.snapshot().characterId")=='chip'
   assert page.evaluate("__survival.snapshot().chipForm")=='base'
+  assert page.locator('#switch').get_attribute('data-state29')=='peach'
   page.screenshot(path=a.out/f'{a.engine}-{name}-chip-base.png')
   if mobile:
    for width,height in [(568,320),(667,375),(844,390),(932,430)]:
@@ -66,9 +68,16 @@ with sync_playwright() as pw:
     if abs(state['x']-initial['x'])+abs(state['y']-initial['y'])>1:break
   state=page.evaluate("__survival.snapshot()")
   assert abs(state['x']-initial['x'])+abs(state['y']-initial['y'])>1
-  for form in ['sun','rain','storm','dusk','chaos']:
+  assert page.locator('#switch').get_attribute('data-state29')=='peach'
+  for _ in range(6):
+   previous=page.evaluate("__survival.roster().form")
    if mobile:page.locator('#switch').tap()
    else:page.keyboard.press('r')
+   page.wait_for_function("(old)=>__survival.roster().form!==old&&__survival.roster().asset.last?.form===__survival.roster().form",arg=previous,timeout=15000)
+   assert page.locator('#switch').get_attribute('data-state29')=='peach'
+  for form in ['base','sun','rain','storm','dusk','chaos']:
+   if page.evaluate("__survival.roster().form")!=form:
+    page.evaluate("""(form)=>{const choices=__survival.roster().asset.forms.filter(f=>f!==__survival.roster().form),idx=choices.indexOf(form),original=Math.random;try{Math.random=()=> (idx+.5)/choices.length;document.querySelector('#switch').click()}finally{Math.random=original}}""",form)
    page.wait_for_function("(form)=>__survival.roster().form===form&&__survival.roster().asset.last?.form===form",arg=form,timeout=15000)
    assert page.evaluate("__survival.roster().asset.resident")<=2
    if form in ['rain','chaos']:page.screenshot(path=a.out/f'{a.engine}-{name}-chip-{form}.png')
@@ -84,6 +93,13 @@ with sync_playwright() as pw:
   assert page.evaluate("__survival.snapshot().seed")==json.loads(tut)['seed']
   assert page.evaluate("localStorage.getItem('paradox.survival.chip.s090.preview')") is not None
   assert page.evaluate("__survival.roster().asset.resident")==0
+  assert page.locator('#switch').get_attribute('data-state29')=='sun'
+  if mobile:page.screenshot(path=a.out/f'{a.engine}-mobile-tut-sun.png')
+  if mobile:page.locator('#switch').tap()
+  else:page.keyboard.press('r')
+  page.wait_for_function("document.querySelector('#switch').dataset.state29==='moon'",timeout=30000)
+  if mobile:page.screenshot(path=a.out/f'{a.engine}-mobile-tut-moon.png')
+  print('PASS',a.engine,name,'Tút current sun/moon; Chip peach across six randomized forms',flush=True)
   assert not errors,errors
   ctx.close();print('PASS',a.engine,name,'Tút → Chip, movement, six visual forms, capped atlas memory, reload and independent saves',flush=True)
  browser.close()

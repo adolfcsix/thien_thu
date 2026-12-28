@@ -12,6 +12,7 @@ art={
 'useItem':'<path fill="#d9be7b" d="M8 2h8v4H8z"/><path fill="#93bbb0" d="M9 6h6v5l5 7-2 3H6l-2-3 5-7z"/><path fill="#62917a" d="M8 13h8l4 5-2 3H6l-2-3z"/><path stroke="#d9f1c0" d="M8 15v3"/>',
 'craftBtn':'<path fill="#a97a4a" d="m12 10 3 3-10 10-3-3z"/><path fill="#aeb8b9" d="m5 6 6-4 4 2 1 4 5 5-4 4-6-6-4 1-3-3z"/><path fill="none" stroke="#f3e3b6" d="m6 7 5-3"/>',
 'switch':'<path fill="#b990dc" d="M13 2C5 3 2 9 4 15s9 9 16 3C11 19 7 10 13 2z"/><path fill="#f5e3a5" d="m19 3 1 3 3 1-3 1-1 3-1-3-3-1 3-1z"/>',
+ 'peach':'<path fill="#779758" d="M12 6Q12 0 20 2q-2 5-8 4z"/><path fill="#a6b76c" d="M12 6Q10 1 5 3q1 4 7 3z"/><path fill="#e6a083" d="M12 8C6 2 1 7 2 13c1 4 5 8 10 10 6-3 10-7 10-12C21 5 16 4 12 8Z"/><path fill="#f5c49e" d="M12 8Q6 5 4 10c-1 5 4 10 8 13-2-5-2-10 0-15Z"/><path fill="none" stroke="#b56b66" stroke-width="1.15" d="M12 8q-2 7 0 13"/><path fill="none" stroke="#fae0bb" stroke-width="1.4" d="M6 10q1-2 3-2"/>',
 'sun':'<path fill="#e0a052" d="m12 1 3 5 5-2-1 6 4 2-4 3 1 5-5-2-3 5-3-5-5 2 1-5-4-3 4-2-1-6 5 2z"/><circle fill="#f2d37d" cx="12" cy="12" r="5"/>',
 'feedWild':'<path fill="#c8a36b" d="M3 13h18l-3 7H6z"/><path fill="#94b867" d="M5 13q-2-8 5-10l4 8 5-6 2 8z"/><path fill="#e9b077" d="M11 14q-4-5 0-7 4-1 5 6z"/>',
 'eat':'<path fill="#c88952" d="M3 14c-2-4 1-8 5-8l8 5-1 6-8 3z"/><path fill="#ead5a6" d="m16 13 4-4 3 2-1 3-2 1-1 3-3-1z"/><path fill="none" stroke="#edb77d" d="M5 12q2-4 6-2"/>',
@@ -81,7 +82,7 @@ html[data-controls29="icons"] #hint{max-width:calc(100% - 286px)}
 }
 '''
 for key,v in art.items():
- selector={'counter':'#attack[data-state29="counter"]','sun':'#switch[data-state29="sun"]'}.get(key,'#'+key)
+ selector={'counter':'#attack[data-state29="counter"]','sun':'#switch[data-state29="sun"]','peach':'#switch[data-state29="peach"]'}.get(key,'#'+key)
  css+='html[data-controls29="icons"] '+selector+'{--control-icon29:'+url(v)+'}\n'
 def patch(s):
  if 'Mobile landscape HUD: asymmetrical' in s: return s
