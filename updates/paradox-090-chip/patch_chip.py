@@ -73,6 +73,21 @@ once("move=!transition&&!job&&n>.08;if(move)", "move=!transition&&!job&&n>.08;ch
 once("else if(move){kind=s.persona==='rogue'?'run':'walk';progress=gaitPhase896;}", "else if(move){kind=(CHIP_MODE?chipPace90>=.8:s.persona==='rogue')?'run':'walk';progress=gaitPhase896;}")
 # Character-specific defeat message. Existing survival rules remain unchanged.
 s=s.replace("g.fillText('Tút đã gục ngã',W/2,H/2)", "g.fillText(CHIP_MODE?'Chip đã gục ngã':'Tút đã gục ngã',W/2,H/2)")
+# S0.90 release hardening: fast downshift on sustained overload, slower recovery.
+once('let governorCount=0,governorCost=0,governorHot=0,governorCool=0,pendingQuality=null;',
+     'let governorCount=0,governorCost=0,governorHot=0,governorCool=0,pendingQuality=null,governorOver=0;')
+once('governorCount=governorCost=governorHot=governorCool=0;pendingQuality=null;',
+     'governorCount=governorCost=governorHot=governorCool=governorOver=0;pendingQuality=null;')
+once('function observeRender(cost){if(!adaptive||quality===24)return;governorCost+=cost;',
+     'function observeRender(cost,wall){if(!adaptive||quality===24)return;const budget=1000/renderQuality;governorOver=(cost>budget*.94||wall>budget*1.65)?governorOver+1:0;if(governorOver>=3&&renderQuality>24){pendingQuality=renderQuality===60?30:24;return}governorCost+=cost;')
+once('observeRender(work26);work26=0;', 'observeRender(work26,drawWall90);work26=0;')
+once('let governorCount=0,', 'let lastDraw90=0,drawWall90=0;let governorCount=0,')
+once('const begin=performance.now();draw(Math.min(1,acc*30));',
+     'const begin=performance.now();drawWall90=lastDraw90?Math.max(0,t-lastDraw90):0;lastDraw90=t;draw(Math.min(1,acc*30));')
+once('last=0;acc=0;lastRender=0;resetMotion26();', 'last=0;acc=0;lastRender=0;lastDraw90=drawWall90=0;resetMotion26();')
+# Do not inflate the fast-overload counter on deliberate background pauses.
+once('governorCool>=(renderQuality===24?6:18)', 'governorCool>=(renderQuality===24?12:24)')
+
 s=s.replace('S0.89.29','S0.90') # version handshake, help and diagnostics
 dest.parent.mkdir(parents=True,exist_ok=True);dest.write_text(s)
 print('PASS',dest,len(s),'original Tút branch preserved; CHIP art and separate save slot')
