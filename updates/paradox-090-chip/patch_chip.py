@@ -133,6 +133,67 @@ html[data-controls29="text"][data-touch29="false"] #hint{bottom:150px}
 @media(max-width:800px){html[data-controls29="text"][data-touch29="false"] #bottom{left:8px;right:8px;gap:6px}html[data-controls29="text"][data-touch29="false"] #actions[data-expanded29]{width:min(320px,51vw);grid-template-columns:repeat(3,minmax(0,1fr))}html[data-controls29="text"][data-touch29="false"] #pcHints90{gap:4px 6px;font-size:10px}html[data-controls29="text"][data-touch29="false"] #hint{bottom:190px}}
 </style><body>''')
 
+# Visual-only skill feedback: one bounded utility effect, one missed strike,
+# existing hit/dodge state. No new effects timers, random particles or RAF.
+once('function personaSkill(){if(combatBusy())return;',
+'''let utilityFx90=null,missFx90=null;
+function fxTone90(persona){return CHIP_MODE?'#ffc69c':persona==='knowledge'?'#f5d88a':'#d1b3fa'}
+function utilityCast90(kind,target=null){utilityFx90={kind,scene:sceneKey26(),start:s.t,x:s.x,y:s.y,target,end:s.t+(kind==='scan'?.85:5)};metrics.utilityFxCasts=(metrics.utilityFxCasts||0)+1}
+function personaSkill(){if(combatBusy())return;''')
+once("s.san-=p.cost;notice('Khảo sát quanh '", "s.san-=p.cost;utilityCast90('scan');notice('Khảo sát quanh '")
+once("a.m.next=s.t+5;notice('Đánh lạc hướng ", "a.m.next=s.t+5;utilityCast90('lure',a.m);notice('Đánh lạc hướng ")
+once("||transition||job||s.dead)return notice('Đòn đánh hụt.');const recovery=",
+     "||transition||job||s.dead){missFx90={x:s.x,y:s.y,scene:sceneKey26(),start:s.t,end:s.t+.48};return notice('Đòn đánh hụt.')}const recovery=")
+once("mode:c.mode,counter:c.counter,persona:c.persona};metrics.combatHits",
+     "mode:c.mode,counter:c.counter,persona:c.persona,scene:sceneKey26()};metrics.combatHits")
+once('function resetRuntime(){bossSteer29=null;', 'function resetRuntime(){utilityFx90=missFx90=null;bossSteer29=null;')
+once('function drawCombat88(cx,cy){',
+'''// Surface and caves share the same renderer. Each effect has a fixed primitive
+// budget and draws only in its original scene; quality reduces decoration only.
+function drawSkills90(cx,cy){
+ const scene=sceneKey26(),visible=(x,y,p=170)=>CombatPresentation27.inView(x,y,cx,cy,W,H,p),tau=Math.PI*2;
+ const u=utilityFx90;
+ if(u&&(u.scene!==scene||s.t>=u.end||u.kind==='lure'&&(!(u.target?.hp>0)||!(u.target.calmUntil>s.t))))utilityFx90=null;
+ if(utilityFx90){
+  const a=utilityFx90,age=Math.max(0,s.t-a.start),q=clamp(age/.85,0,1),color=fxTone90(s.persona);
+  if(a.kind==='scan'&&visible(a.x,a.y)){
+   g.save();g.strokeStyle=color;g.fillStyle=color;g.lineWidth=2;g.globalAlpha=.9*(1-q);g.beginPath();g.arc(a.x,a.y,Math.max(3,160*Math.min(1,age/.68)),0,tau);g.stroke();
+   g.globalAlpha=.32*(1-q);g.beginPath();g.arc(a.x,a.y,160,0,tau);g.stroke();
+   if(renderQuality>24){g.globalAlpha=.68*(1-q);g.beginPath();for(let i=0;i<8;i++){const angle=i*tau/8,r=160*Math.min(1,age/.68);g.moveTo(a.x+Math.cos(angle)*(r-5),a.y+Math.sin(angle)*(r-5));g.lineTo(a.x+Math.cos(angle)*(r+5),a.y+Math.sin(angle)*(r+5))}g.stroke()}
+   g.restore();metrics.scanFxFrames=(metrics.scanFxFrames||0)+1;
+  }else if(a.kind==='lure'&&visible(a.target.x,a.target.y)){
+   const m=a.target,left=clamp((a.end-s.t)/5,0,1);g.save();g.strokeStyle='#d5b7f3';g.fillStyle='#e3ceff';g.lineWidth=2;g.globalAlpha=.82;g.beginPath();g.ellipse(m.x,m.y,17,8,0,0,tau);g.stroke();g.beginPath();g.arc(m.x,m.y-44,11,-Math.PI/2,-Math.PI/2+left*tau);g.stroke();g.font='bold 10px system-ui';g.textAlign='center';g.fillText('Zz',m.x,m.y-41);
+   if(age<.45){const t=clamp(age/.45,0,1);g.globalAlpha=1-t;g.fillStyle='#b76b86';g.beginPath();g.arc(a.x+(m.x-a.x)*t,a.y+(m.y-a.y)*t-18-Math.sin(t*Math.PI)*26,4,0,tau);g.fill()}
+   g.restore();metrics.lureFxFrames=(metrics.lureFxFrames||0)+1;
+  }
+ }
+ const miss=missFx90;
+ if(miss&&(miss.scene!==scene||s.t>=miss.end))missFx90=null;
+ if(missFx90&&visible(miss.x,miss.y)){const t=clamp((s.t-miss.start)/.48,0,1);g.save();g.globalAlpha=1-t;g.font='bold 12px system-ui';g.textAlign='center';g.fillStyle='#eadfcb';g.fillText('Hụt',miss.x,miss.y-35-t*18);g.restore();metrics.missFxFrames=(metrics.missFxFrames||0)+1}
+ const c=combat88.pending;
+ if(c&&c.obj.hp>0&&visible(c.obj.x,c.obj.y)&&c.persona===s.persona&&c.mode==='skill'){
+  const t=clamp((s.t-c.started)/Math.max(.001,c.at-c.started),0,1),x=s.x,y=s.y-12,angle=Math.atan2(c.obj.y-s.y,c.obj.x-s.x),color=fxTone90(c.persona);
+  g.save();g.strokeStyle=color;g.lineWidth=2.5;g.globalAlpha=.45+t*.48;g.beginPath();g.arc(x,y,16+t*8,angle-1.4,angle+1.4);g.stroke();
+  if(renderQuality>24){g.beginPath();for(let i=0;i<4;i++){const a=angle-.9+i*.6,r=26+t*5;g.moveTo(x+Math.cos(a)*r,y+Math.sin(a)*r);g.lineTo(x+Math.cos(a)*(r+5),y+Math.sin(a)*(r+5))}g.stroke()}g.restore();metrics.skillWindFxFrames=(metrics.skillWindFxFrames||0)+1
+ }
+ const f=combat88.fx;
+ if(f&&f.scene===scene&&s.t<f.end&&visible(f.x,f.y)&& (f.mode==='skill'||f.counter)){
+  const age=s.t-f.start,t=clamp(age/.38,0,1),x=f.x,y=f.y-18,angle=Math.atan2(f.y-f.fromY,f.x-f.fromX),color=fxTone90(f.persona);
+  if(t<1){g.save();g.strokeStyle=color;g.lineCap='round';g.globalAlpha=(1-t)*.9;g.lineWidth=f.mode==='skill'?4:2.8;
+   // Focus: a precise cross; shadow: twin directional cuts. Chip uses peach
+   // accents without changing the skill, damage, reach or cooldown.
+   g.beginPath();if(f.persona==='knowledge'){const r=9+22*t;g.moveTo(x-r,y);g.lineTo(x+r,y);g.moveTo(x,y-r);g.lineTo(x,y+r)}else{for(let i=0;i<2;i++){g.moveTo(x+Math.cos(angle-1.2)*20,y+Math.sin(angle-1.2)*20+i*8);g.quadraticCurveTo(x,y-12+i*8,x+Math.cos(angle+1.2)*(14+18*t),y+Math.sin(angle+1.2)*(14+18*t)+i*8)}}g.stroke();
+   if(renderQuality>24){g.lineWidth=1.4;g.beginPath();for(let i=0;i<6;i++){const a=angle+i*tau/6,r=12+t*26;g.moveTo(x+Math.cos(a)*r,y+Math.sin(a)*r);g.lineTo(x+Math.cos(a)*(r+6),y+Math.sin(a)*(r+6))}g.stroke()}g.restore();metrics.skillImpactFxFrames=(metrics.skillImpactFxFrames||0)+1
+  }
+ }
+}
+function drawCombat88(cx,cy){drawSkills90(cx,cy);''')
+once("const color=s.persona==='knowledge'?'#f2d68d':'#c9a8fb';g.save();g.strokeStyle=color;", "const color=fxTone90(s.persona);g.save();g.strokeStyle=color;metrics.dodgeFxFrames=(metrics.dodgeFxFrames||0)+1;")
+once("color=c.persona==='knowledge'?'#f2d68d':'#c9a8fb',x=c.obj.x", "color=fxTone90(c.persona),x=c.obj.x")
+once("if(!f||s.t>=f.end||!seen(f.x,f.y))return;", "if(!f||f.scene!==sceneKey26()||s.t>=f.end||!seen(f.x,f.y))return;")
+once("color=f.persona==='knowledge'?'#eed38e':'#c6a4f5',x=f.x", "color=fxTone90(f.persona),x=f.x")
+once("const fade=clamp((f.end-s.t)/.20,0,1);", "metrics.hitFxFrames=(metrics.hitFxFrames||0)+1;const fade=clamp((f.end-s.t)/.20,0,1);")
+
 s=s.replace('S0.89.29','S0.90') # version handshake, help and diagnostics
 dest.parent.mkdir(parents=True,exist_ok=True);dest.write_text(s)
 print('PASS',dest,len(s),'original Tút branch preserved; CHIP art and separate save slot')

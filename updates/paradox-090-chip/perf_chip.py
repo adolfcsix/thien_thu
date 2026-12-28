@@ -24,5 +24,29 @@ with sync_playwright() as pw:
   (a.out/'performance.json').write_text(json.dumps(results,indent=2))
   assert not errors and result['paused_frames']==0 and not result['paused_raf'] and result['atlas_resident']<=2, result
   assert result['draw_fps']>=end['renderQuality']*.75 and result['draw_p95_ms_rolling']<=1000/end['renderQuality'] and result['discarded_sim_seconds']<=elapsed*.05, result
+  # Isolated fixture derived from the game's own save (never player data).
+  # Spawn within real melee reach, use actual key binding and verify real hit.
+  for attempt in range(3):
+   fixture=page.evaluate("""()=>{const v=__survival.snapshot(),w=__survival.wildlife().filter(m=>m.hp>0&&!m.bonded);
+      w.sort((a,b)=>Math.hypot(a.x-v.x,a.y-v.y)-Math.hypot(b.x-v.x,b.y-v.y));const m=w[0];if(!m)return false;
+      v.x=m.x;v.y=m.y;v.combatSkillUntil=0;v.combatDodgeUntil=0;v.san=100;v.food=100;
+      if(v.wild[m.id]){v.wild[m.id].calmUntil=v.t+4;v.wild[m.id].windup=0}
+      localStorage.setItem(__survival.roster().saveKey,JSON.stringify(v));return true}""")
+   assert fixture,'No wildlife for real skill fixture'
+   page.reload();page.wait_for_function("window.__survival&&__survival.roster().asset.drawn>0",timeout=90000)
+   page.keyboard.press('z')
+   try:
+    page.wait_for_function("(__survival.metrics().skillWindFxFrames||0)>0",timeout=3500)
+    page.wait_for_function("(__survival.metrics().skillImpactFxFrames||0)>0&&(__survival.metrics().hitFxFrames||0)>0",timeout=4000)
+    page.screenshot(path=a.out/f'{a.engine}-{name}-skill-impact.png')
+    break
+   except Exception:
+    if attempt==2: raise
+  result['skill_wind_frames']=page.evaluate('__survival.metrics().skillWindFxFrames')
+  result['skill_impact_frames']=page.evaluate('__survival.metrics().skillImpactFxFrames')
+  result['hit_frames']=page.evaluate('__survival.metrics().hitFxFrames')
+  assert not errors,errors
+  (a.out/'performance.json').write_text(json.dumps(results,indent=2))
+  print('PASS',a.engine,name,'actual skill wind-up, impact and hit feedback',flush=True)
   ctx.close()
  browser.close()

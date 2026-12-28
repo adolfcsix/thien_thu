@@ -169,6 +169,15 @@ try:
             assert abs(after['x']-start['x'])+abs(after['y']-start['y'])>1
             assert after['t']>t
             snap(page,name+'-survival')
+            wait(frame,"!__survival.combat().pending&&!__survival.combat().evading")
+            frame.locator('#actionsExpand29').click()
+            frame.locator('#skill').click()
+            wait(frame,"(__survival.metrics().scanFxFrames||0)>0&&__survival.identity().skillRemaining>0")
+            snap(page,name+'-skill-scan')
+            frame.locator('#actionsExpand29').click()
+            frame.locator('#dodge88').click()
+            wait(frame,"(__survival.metrics().dodgeFxFrames||0)>0&&__survival.combat().dodgeRemaining>0")
+            wait(frame,"!__survival.combat().evading")
             perf=frame.evaluate('__survival.metrics()')
             assert perf['canvasPixels']>0 and perf['steps']>0 and perf['raf']
             frame.locator('#pause').click()
