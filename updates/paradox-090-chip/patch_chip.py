@@ -88,6 +88,30 @@ once('last=0;acc=0;lastRender=0;resetMotion26();', 'last=0;acc=0;lastRender=0;la
 # Do not inflate the fast-overload counter on deliberate background pauses.
 once('governorCool>=(renderQuality===24?6:18)', 'governorCool>=(renderQuality===24?12:24)')
 
+# Bound compositing pixels separately from the update clock. Large displays
+# at the minimum cadence can still overload WebKit even when JS draw cost is low.
+once('const budgets={24:900000,30:1400000,60:3000000};',
+     'const budgets={24:520000,30:1400000,60:3000000};')
+once('let lastDraw90=0,drawWall90=0;let governorCount=0,',
+     'let lastDraw90=0,drawWall90=0,backingScale90=1,pendingScale90=null;let governorCount=0,')
+once('pendingQuality=null;work26=0;}','pendingQuality=null;pendingScale90=null;work26=0;}')
+once('renderQuality=q;metrics.qualityChanges=', 'renderQuality=q;backingScale90=1;metrics.qualityChanges=')
+once('if(!adaptive||quality===24)return;const budget=1000/renderQuality;',
+     'if(!adaptive)return;const budget=1000/renderQuality;')
+once('if(governorOver>=3&&renderQuality>24){pendingQuality=renderQuality===60?30:24;return}governorCost+=cost;',
+     'if(governorOver>=3){if(renderQuality>24){pendingQuality=renderQuality===60?30:24;return}if(backingScale90>.65){pendingScale90=backingScale90>.85?.8:.64;return}}governorCost+=cost;')
+once('governorCool=state===\'cool\'?governorCool+1:0;',
+     'governorCool=state===\'cool\'&&governorOver===0?governorCool+1:0;')
+once('else if(governorCool>=(renderQuality===24?12:24)&&renderQuality<quality)pendingQuality=Math.min(quality,renderQuality===24?30:60);',
+     'else if(governorCool>=(renderQuality===24?12:24)&&renderQuality<quality&&backingScale90===1)pendingQuality=Math.min(quality,renderQuality===24?30:60);')
+once('const p=PerfPolicy.backing(W,H,devicePixelRatio,renderQuality);dpr=p.dpr;',
+     'const p=PerfPolicy.backing(W,H,devicePixelRatio,renderQuality);if(renderQuality===24&&adaptive&&backingScale90<1){p.dpr*=backingScale90;p.width=Math.max(1,Math.floor(W*p.dpr));p.height=Math.max(1,Math.floor(H*p.dpr))}dpr=p.dpr;')
+once('if(pendingQuality!==null)applyRenderQuality(pendingQuality);const begin=performance.now();',
+     'if(pendingQuality!==null)applyRenderQuality(pendingQuality);if(pendingScale90!==null){backingScale90=pendingScale90;resetGovernor();resize();metrics.backingChanges=(metrics.backingChanges||0)+1}const begin=performance.now();')
+once("if(!adaptive)applyRenderQuality(quality);qualityLabel();", "if(!adaptive){backingScale90=1;applyRenderQuality(quality);resize()}qualityLabel();")
+once('metrics:()=>({...metrics,quality,renderQuality,adaptive,dpr,',
+     'metrics:()=>({...metrics,quality,renderQuality,adaptive,dpr,backingScale:backingScale90,')
+
 s=s.replace('S0.89.29','S0.90') # version handshake, help and diagnostics
 dest.parent.mkdir(parents=True,exist_ok=True);dest.write_text(s)
 print('PASS',dest,len(s),'original Tút branch preserved; CHIP art and separate save slot')
