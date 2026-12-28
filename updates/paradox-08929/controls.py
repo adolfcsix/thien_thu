@@ -103,7 +103,8 @@ js='''<script>
  toggle.addEventListener('click',()=>expanded(tray.dataset.expanded29!=='true'));expanded(false);
  const buttons=[...document.querySelectorAll('#actions button:not(#actionsExpand29)'),...['drop','fuel','explore'].map(id=>document.getElementById(id))];
  function sync(b){const text=b.textContent.trim();if(b.getAttribute('aria-label')!==text)b.setAttribute('aria-label',text);const badge=(text.match(/(?:^|\\s)(\\d+s)(?:$|\\s)/)||[])[1]||'';if(b.dataset.badge29!==badge)b.dataset.badge29=badge;
-  const state=b.id==='attack'&&text.startsWith('Phản công')?'counter':b.id==='switch'?(text.includes('Nhật')?'sun':text.includes('Đang đổi')?'switching':''):'';if(b.dataset.state29!==state)b.dataset.state29=state;
+  const state=b.id==='attack'&&text.startsWith('Phản công')?'counter':b.id==='switch'?(text.includes('Hình thái')?'peach':text.includes('Đang đổi')?'switching':document.getElementById('persona').dataset.form==='rogue'?'moon':'sun'):'';if(b.dataset.state29!==state)b.dataset.state29=state;
+  if(b.id==='switch'){const label=state==='sun'?'Tri Thức · chuyển sang Tra Nam / R':state==='moon'?'Tra Nam · chuyển sang Tri Thức / R':state==='peach'?'Chip · đổi hình thái ngẫu nhiên / R':text;if(b.getAttribute('aria-label')!==label)b.setAttribute('aria-label',label);}
  }
  for(const b of buttons){b.dataset.icon29='true';sync(b)}
  const observer=new MutationObserver(records=>{const changed=new Set();for(const r of records){const b=r.target.nodeType===1?r.target:r.target.parentElement;if(buttons.includes(b))changed.add(b)}for(const b of changed)sync(b)});
