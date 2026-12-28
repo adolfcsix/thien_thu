@@ -7,7 +7,7 @@ server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(http.se
 url=f'http://127.0.0.1:{server.server_port}/PARADOX-S0.90-Chip-preview.html'
 with sync_playwright() as pw:
  browser=getattr(pw,a.engine).launch()
- for name,mobile,w,h in [('desktop',False,1280,720),('mobile',True,390,844)]:
+ for name,mobile,w,h in [('desktop',False,1280,720),('mobile',True,844,390)]:
   ctx=browser.new_context(viewport={'width':w,'height':h},is_mobile=mobile,has_touch=mobile)
   page=ctx.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)));page.goto(url)
   page.wait_for_function("window.__survival&&__survival.animation().ready&&__survival.metrics().steps>0",timeout=90000)
@@ -18,6 +18,17 @@ with sync_playwright() as pw:
   assert page.evaluate("__survival.snapshot().characterId")=='chip'
   assert page.evaluate("__survival.snapshot().chipForm")=='base'
   page.screenshot(path=a.out/f'{a.engine}-{name}-chip-base.png')
+  if mobile:
+   page.set_viewport_size({'width':390,'height':844})
+   page.wait_for_function("__landscape29.blocked()&&!__survival.metrics().raf")
+   assert page.locator('#portrait').is_visible()
+   before=page.evaluate("__survival.snapshot().t")
+   page.keyboard.down('d');page.wait_for_timeout(300);page.keyboard.up('d')
+   assert page.evaluate("__survival.snapshot().t")==before
+   page.screenshot(path=a.out/f'{a.engine}-{name}-rotate-required.png')
+   page.set_viewport_size({'width':w,'height':h})
+   page.wait_for_function("!__landscape29.blocked()&&__survival.metrics().raf")
+
   initial=page.evaluate("__survival.snapshot()")
   if mobile:
    b=page.locator('#joy').bounding_box();x=b['x']+b['width']/2;y=b['y']+b['height']/2

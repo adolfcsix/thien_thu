@@ -59,6 +59,18 @@ try:
             hold(page,'ArrowRight')
             assert page.evaluate('__test().p.x')>x
             snap(page,name+'-explore')
+            if touch:
+                page.set_viewport_size({'width':390,'height':844})
+                wait(page,"__landscape29.blocked()&&!__integration8919().legacyRaf")
+                expect(page.locator('#portrait')).to_be_visible()
+                oldpos=page.evaluate('__test().p')
+                hold(page,'ArrowRight',250)
+                assert page.evaluate('__test().p')==oldpos
+                snap(page,name+'-explore-rotate-required')
+                page.set_viewport_size({'width':w,'height':h})
+                wait(page,"!__landscape29.blocked()&&__integration8919().legacyRaf")
+                expect(page.locator('#portrait')).to_be_hidden()
+
             page.locator('#menu').click()
             music=page.locator('#paradox-music')
             expect(music.get_by_role('button',name='Nhạc nền: Bật')).to_be_visible()
@@ -83,6 +95,15 @@ try:
             hold(page,'ArrowUp',100)
             assert page.evaluate('__integration8919().trialY')<page.evaluate('floor41')
             snap(page,name+'-devil')
+            if touch:
+                page.set_viewport_size({'width':390,'height':844})
+                wait(page,"__landscape29.blocked()&&!__integration8919().trialRaf")
+                oldtrial=page.evaluate('__integration8919().trialClock')
+                hold(page,'ArrowRight',250)
+                assert page.evaluate('__integration8919().trialClock')==oldtrial
+                page.set_viewport_size({'width':w,'height':h})
+                wait(page,"!__landscape29.blocked()&&__integration8919().trialRaf")
+
             page.locator('[data-trial=leave]').click()
             assert saved(page,'paradox-trials41-recovery21') is None
             assert saved(page,'paradox-trials41')==old
@@ -113,9 +134,17 @@ try:
             if touch:
                 check_icons()
                 page.set_viewport_size({'width':320,'height':640})
-                check_icons()
-                snap(page,name+'-survival-portrait')
+                wait(page,"__landscape29.blocked()")
+                wait(frame,"__landscape29.blocked()&&!__survival.metrics().raf")
+                expect(page.locator('#portrait')).to_be_visible()
+                oldtime=frame.evaluate('__survival.snapshot().t')
+                hold(page,'d',250)
+                assert frame.evaluate('__survival.snapshot().t')==oldtime
+                snap(page,name+'-survival-rotate-required')
                 page.set_viewport_size({'width':w,'height':h})
+                wait(page,"!__landscape29.blocked()")
+                wait(frame,"!__landscape29.blocked()&&__survival.metrics().raf")
+                check_icons()
             frame.locator('#pause').click()
             frame.locator('#controlMode29').select_option('text')
             assert frame.evaluate("document.documentElement.dataset.controls29==='text'")
