@@ -30,7 +30,7 @@ html[data-controls29="icons"] #bottom{display:block;height:0;bottom:max(9px,env(
 html[data-controls29="icons"] #joy{position:absolute;left:0;bottom:0;width:96px;height:96px;background:radial-gradient(circle,#24271e45 0 41%,#2e3226a0 42% 45%,#24271e75 46%);border:1.5px solid #c7b78a9c;box-shadow:inset 0 0 0 5px #24251c40,0 2px 4px #15180e55}
 html[data-controls29="icons"] #knob{left:calc(50% - 18px);top:calc(50% - 18px);width:36px;height:36px;background:radial-gradient(circle at 38% 30%,#e0cda8ad,#95815bab);border:1px solid #e4d6a8}
 html[data-controls29="icons"] #actions{display:block;position:static;width:0;height:0;pointer-events:none;max-width:none}
-html[data-controls29="icons"] #actions button,html[data-controls29="icons"] #bagTools button[data-icon29]{position:absolute;width:var(--minor);height:var(--minor);min-width:44px;min-height:44px;max-width:none;padding:0;border-radius:50%;border:1px solid #b9a77b;background:radial-gradient(circle at 38% 27%,#4b4a37ed,#24271eea 75%);box-shadow:inset 0 0 0 2px #171b155f,0 2px 4px #1318107c;pointer-events:auto;font-size:0;line-height:0;touch-action:manipulation}
+html[data-controls29="icons"] #actions button,html[data-controls29="icons"] #bagTools button[data-icon29]{position:absolute;width:var(--minor);height:var(--minor);min-width:44px;min-height:44px;max-width:none;padding:0;border-radius:50%;border:1px solid #b9a77b;background:radial-gradient(circle at 38% 27%,#4b4a37ed,#24271eea 75%);box-shadow:inset 0 0 0 2px #171b155f,0 2px 4px #1318107c;pointer-events:auto;font-size:0;line-height:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 html[data-controls29="icons"] #actions button::before,html[data-controls29="icons"] #bagTools button[data-icon29]::before{width:32px;height:32px;left:50%;top:50%}
 html[data-controls29="icons"] #actions #attack{right:0;bottom:8px;width:var(--primary);height:var(--primary);border:2px solid #cda177;background:radial-gradient(circle at 35% 29%,#80503c,#382d25 78%);}
 html[data-controls29="icons"] #actions #attack::before{width:42px;height:42px}
@@ -49,11 +49,12 @@ html[data-controls29="icons"] #actions #skill{right:calc(var(--minor)*2 + 18px);
 html[data-controls29="icons"] #actions #actionsExpand29[aria-expanded="true"]{border-color:#edcc83;background:#55503a}
 html[data-controls29="icons"] #actions button:disabled{opacity:.48}
 html[data-controls29="icons"] #actions button:active{background:#686044;box-shadow:inset 0 0 0 2px #e3cc98}
-html[data-controls29="icons"] #bag{position:absolute;left:108px;right:calc(var(--primary) + var(--gather) + var(--minor) + 29px);bottom:0;max-width:520px;width:auto;min-width:0;gap:4px;display:grid;grid-template-columns:44px minmax(0,1fr);align-items:end;margin-inline:auto;pointer-events:none}
+html[data-controls29="icons"] #bag{position:absolute;left:108px;right:calc(var(--primary) + var(--gather) + var(--minor) + 29px);bottom:0;max-width:520px;width:auto;min-width:0;gap:4px;display:grid;grid-template-columns:44px minmax(0,max-content);justify-content:center;align-items:end;margin-inline:auto;pointer-events:none}
 html[data-controls29="icons"] #bag>*{pointer-events:auto}
 html[data-controls29="icons"] #bagCount{grid-column:1;grid-row:4;position:relative;width:44px;height:46px;min-height:44px;border:1px solid #a99668;border-radius:7px;padding:24px 0 0;font:700 10px system-ui;background:#343828e6;white-space:nowrap;overflow:hidden}
 html[data-controls29="icons"] #bagCount::before{content:"";position:absolute;top:2px;left:11px;width:22px;height:22px;background:var(--control-icon29) center/contain no-repeat}
-html[data-controls29="icons"] #inventory{grid-column:2;grid-row:4;min-width:0;width:100%;max-width:none;max-height:49px;min-height:46px;padding:2px;gap:3px;background:#292c21a6;border:1px solid #9a8d6366;border-radius:6px;align-items:center;justify-content:flex-start}
+html[data-controls29="icons"] #inventory{grid-column:2;grid-row:4;min-width:0;width:auto;max-width:100%;max-height:49px;min-height:46px;padding:2px;gap:3px;background:#292c21a6;border:1px solid #9a8d6366;border-radius:6px;align-items:center;justify-content:flex-start}
+html[data-controls29="icons"] #inventory:not(:has(.slot)){min-width:106px}
 html[data-controls29="icons"] #inventory .slot{min-width:44px;width:44px;height:44px;border-radius:4px;background:#37392af0;border-color:#81744d}
 html[data-controls29="icons"] #inventory .selected{border-color:#f0d69a;background:#65563a}
 html[data-controls29="icons"] #inventory.expanded{max-height:145px;overflow:auto;align-content:flex-start}
