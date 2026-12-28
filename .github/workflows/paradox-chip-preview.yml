@@ -17,8 +17,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install playwright
+      - run: python -m pip install playwright pillow
       - run: python -m playwright install --with-deps ${{ matrix.engine }}
+      - run: python updates/paradox-090-chip/audit_atlas.py
       - run: python updates/paradox-090-chip/build_preview.py preview/PARADOX-S0.90-Chip-preview.html
       - run: python updates/paradox-090-chip/accept_chip.py --site preview --engine ${{ matrix.engine }} --out evidence
       - uses: actions/upload-artifact@v4

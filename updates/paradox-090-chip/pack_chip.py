@@ -5,12 +5,12 @@ from PIL import Image
 src=Path(sys.argv[1]);out=Path(sys.argv[2]);out.mkdir(parents=True,exist_ok=True)
 s=src.read_text();m,_=json.JSONDecoder().raw_decode(s[s.index('const M=')+8:]);raw,_=json.JSONDecoder().raw_decode(s[s.index('const atlasData=')+16:]);assert m['version']=='C1.3.4'
 forms=['base','sun','rain','storm','dusk','chaos']
-actions=['idle','walk','run','stop','attack','skill','counter','dodge','hurt','fall','down','getUp','exhausted','gather','craft','eatPeach','rest']
+actions=['idle','walk','run','stop','attack','skill','counter','dodge','hurt','fall','down','getUp','exhausted','gather','craft','eatPeach','rest','jump','airFall','land','adjustGlasses']
 ims={}
 tile=144;anchor=(72,126);scale=.235
 outdata={}
 for form in forms:
-    clips={a:m.get('formArt',{}).get(form,{}).get(a,m['actionArt'][a] if form=='base' else m['formArt'][form]['idle']) for a in actions}
+    clips={a:(m['actionArt'][a] if form=='base' else m['formArt'][form][a]) for a in actions if form=='base' or a in m['formArt'][form]}
     ids=list(dict.fromkeys(i for clip in clips.values() for i in m['animations'][clip]['frames']))
     cols=min(8,len(ids)); rows=math.ceil(len(ids)/cols)
     atlas=Image.new('RGBA',(cols*tile,rows*tile))
@@ -29,7 +29,11 @@ for form in forms:
     buf=io.BytesIO();atlas.save(buf,'WEBP',quality=90,method=6,lossless=False,exact=True)
     data=buf.getvalue();index={f:i for i,f in enumerate(ids)}
     result={a:{'frames':[index[f] for f in m['animations'][clip]['frames']], 'durations':m['animations'][clip].get('durations') or [m['frames'][f]['durationMs'] for f in m['animations'][clip]['frames']], 'loop':bool(m['animations'][clip].get('loop'))} for a,clip in clips.items()}
-    outdata[form]={'cols':cols,'rows':rows,'count':len(ids),'actions':result,'image':base64.b64encode(data).decode()}
+    if form!='base':
+        walk=result['walk'];idle=result['idle'];rest=result['rest']
+        result['stop']={'frames':[walk['frames'][-1],idle['frames'][0]],'durations':[100,200],'loop':False}
+        result['exhausted']={'frames':rest['frames'],'durations':rest['durations'],'loop':True}
+    outdata[form]={'cols' :cols,'rows':rows,'count':len(ids),'actions':result,'image':base64.b64encode(data).decode()}
     print(form,len(ids),atlas.size,len(data))
 bundle={'source':'Chip C1.3.4','sourceSha256':hashlib.sha256(src.read_bytes()).hexdigest(),'tile':tile,'anchor':anchor,'forms':outdata}
 (out/'chip-atlas.json').write_text(json.dumps(bundle,separators=(',',':')))

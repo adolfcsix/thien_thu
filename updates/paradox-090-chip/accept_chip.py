@@ -68,6 +68,15 @@ with sync_playwright() as pw:
     if abs(state['x']-initial['x'])+abs(state['y']-initial['y'])>1:break
   state=page.evaluate("__survival.snapshot()")
   assert abs(state['x']-initial['x'])+abs(state['y']-initial['y'])>1
+  if mobile:
+   b=page.locator('#joy').bounding_box();x=b['x']+b['width']/2;y=b['y']+b['height']/2
+   page.mouse.move(x,y);page.mouse.down();page.mouse.move(x-b['width']*.31,y,steps=3)
+   page.wait_for_timeout(220);page.mouse.up()
+   page.locator('#dodge88').tap()
+  else:page.keyboard.press('Shift')
+  page.wait_for_function("__survival.roster().asset.last?.action==='dodge'",timeout=6000)
+  page.wait_for_function("!__survival.combat().evading",timeout=6000)
+  print('PASS',a.engine,name,'real dodge animation',flush=True)
   assert page.locator('#switch').get_attribute('data-state29')=='peach'
   for _ in range(6):
    previous=page.evaluate("__survival.roster().form")
@@ -75,6 +84,7 @@ with sync_playwright() as pw:
    else:page.keyboard.press('r')
    page.wait_for_function("(old)=>__survival.roster().form!==old&&__survival.roster().asset.last?.form===__survival.roster().form",arg=previous,timeout=15000)
    assert page.locator('#switch').get_attribute('data-state29')=='peach'
+   assert page.evaluate("__survival.roster().pending===null")
   for form in ['base','sun','rain','storm','dusk','chaos']:
    if page.evaluate("__survival.roster().form")!=form:
     page.evaluate("""(form)=>{const choices=__survival.roster().asset.forms.filter(f=>f!==__survival.roster().form),idx=choices.indexOf(form),original=Math.random;try{Math.random=()=> (idx+.5)/choices.length;document.querySelector('#switch').click()}finally{Math.random=original}}""",form)
@@ -102,5 +112,35 @@ with sync_playwright() as pw:
   print('PASS',a.engine,name,'Tút current sun/moon; Chip peach across six randomized forms',flush=True)
   assert not errors,errors
   ctx.close();print('PASS',a.engine,name,'Tút → Chip, movement, six visual forms, capped atlas memory, reload and independent saves',flush=True)
+  host=browser.new_context(viewport={'width':w,'height':h},is_mobile=mobile,has_touch=mobile)
+  page=host.new_page();err=[];page.on('pageerror',lambda e:err.append(str(e)))
+  page.goto(f'http://127.0.0.1:{server.server_port}/games/paradox/index.html')
+  page.wait_for_function("typeof __integration8919==='function'",timeout=90000)
+  page.get_by_role('button',name='Bắt đầu với Tút',exact=True).click()
+  page.locator('#menu').click();page.locator('#survivalMode12').click()
+  page.wait_for_function("__survivalHost12().ready",timeout=90000)
+  def child():
+   return page.locator('#survivalHost12 iframe').element_handle().content_frame()
+  frame=child();frame.wait_for_function("window.__survival&&__survival.roster().id==='tut'&&__survival.metrics().steps>0",timeout=90000)
+  frame.locator('#pause').click();frame.locator('#save').click()
+  tut_raw=page.evaluate("localStorage.getItem('xi:game:paradox:survival')")
+  frame.locator('#rosterSwap90').click()
+  page.wait_for_function("__survivalHost12().ready&&__survivalHost12().session.endsWith('-chip')",timeout=90000)
+  frame=child();frame.wait_for_function("window.__survival&&__survival.roster().id==='chip'&&__survival.roster().asset.drawn>0",timeout=90000)
+  assert page.evaluate("localStorage.getItem('xi:game:paradox:survival')")==tut_raw
+  assert page.evaluate("__survivalHost12().childCount===1&&!__survivalHost12().legacyRaf")
+  page.screenshot(path=a.out/f'{a.engine}-{name}-integrated-chip.png')
+  frame.locator('#pause').click();frame.locator('#save').click()
+  chip_raw=page.evaluate("localStorage.getItem('xi:game:paradox:survival-chip')")
+  assert json.loads(chip_raw)['characterId']=='chip'
+  frame.locator('#rosterSwap90').click()
+  page.wait_for_function("__survivalHost12().ready&&__survivalHost12().session.endsWith('-tut')",timeout=90000)
+  frame=child();frame.wait_for_function("window.__survival&&__survival.roster().id==='tut'",timeout=90000)
+  assert json.loads(page.evaluate("localStorage.getItem('xi:game:paradox:survival-chip')"))['seed']==json.loads(chip_raw)['seed']
+  frame.locator('#pause').click();frame.locator('#exitMode').click()
+  page.wait_for_function("!__survivalHost12().active",timeout=90000)
+  assert not err,err
+  host.close();print('PASS',a.engine,name,'integrated host Tút/Chip, independent managed worlds and safe exit',flush=True)
+
  browser.close()
 server.shutdown()
