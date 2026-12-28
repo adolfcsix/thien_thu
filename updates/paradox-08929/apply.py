@@ -14,6 +14,7 @@ with tempfile.TemporaryDirectory() as t:
     with tarfile.open(payload) as z:
         z.extractall(t,filter='data')
     subprocess.run([sys.executable,str(here/'controls.py'),str(t/'xi-staging')],check=True)
+    subprocess.run([sys.executable,str(here.parent/'paradox-090-chip/integrate_chip.py'),str(t/'xi-staging')],check=True)
     for name in ('xi_apply29.py','xi_test29.mjs','xi_worker29.js'):
         shutil.copy2(here/name,t/name)
     subprocess.run([sys.executable,str(t/'xi_apply29.py'),str(root)],check=True)
@@ -23,3 +24,4 @@ with tempfile.TemporaryDirectory() as t:
             if p.is_file(): z.write(p,p.relative_to(root).as_posix())
     tmp.replace(out)
 print('PASS S0.89.29 release archive, source lock and all integration tests')
+

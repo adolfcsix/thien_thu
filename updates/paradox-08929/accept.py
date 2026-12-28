@@ -36,7 +36,7 @@ try:
             page.goto(url,wait_until='domcontentloaded')
             card=page.locator('#featured [data-game-id=paradox]')
             card.wait_for()
-            assert '0.89.29' in card.inner_text(),card.inner_text()
+            assert '0.90.0' in card.inner_text(),card.inner_text()
             assert page.locator('#spotDots button').count()==5
             wait(page,"navigator.serviceWorker.controller && navigator.serviceWorker.controller.scriptURL.endsWith('/sw.js')")
             page.evaluate("(ns)=>localStorage.setItem(ns+'paradox-trials41',JSON.stringify({unlocked:21,deaths:19,best:{20:{seconds:78.3,deaths:2}}}))",ns)
@@ -111,7 +111,7 @@ try:
             page.locator('#menu').click()
             page.locator('#survivalMode12').click()
             wait(page,"__survivalHost12().ready")
-            assert page.evaluate("(()=>{const x=__survivalHost12();return x.version==='S0.89.29'&&x.transport==='external'&&x.childCount===1&&!x.legacyRaf})()")
+            assert page.evaluate("(()=>{const x=__survivalHost12();return x.version==='S0.90'&&x.transport==='external'&&x.childCount===1&&!x.legacyRaf})()")
             child=page.frame_locator('#survivalHost12 iframe')
             child.locator('#world').wait_for()
             frame=page.locator('#survivalHost12 iframe').element_handle().content_frame()
@@ -176,6 +176,32 @@ try:
             wait(page,"!__survivalHost12().active")
             sv=json.loads(saved(page,'survival'));assert sv['schema']==1 and sv['t']>=t
             assert page.evaluate('__qaMusic.length===1')
+            tut_raw=saved(page,'survival')
+            page.locator('#menu').click();page.locator('#survivalMode12').click()
+            wait(page,"__survivalHost12().ready")
+            frame=page.locator('#survivalHost12 iframe').element_handle().content_frame()
+            wait(frame,"window.__survival&&__survival.roster().id==='tut'")
+            frame.locator('#pause').click();frame.locator('#save').click()
+            tut_raw=saved(page,'survival')
+            frame.locator('#rosterSwap90').click()
+            wait(page,"__survivalHost12().ready&&__survivalHost12().session.endsWith('-chip')")
+            frame=page.locator('#survivalHost12 iframe').element_handle().content_frame()
+            wait(frame,"window.__survival&&__survival.roster().id==='chip'&&__survival.roster().asset.drawn>0")
+            assert frame.locator('#switch').get_attribute('data-state29')=='peach'
+            assert saved(page,'survival')==tut_raw
+            frame.locator('#pause').click();frame.locator('#save').click()
+            chip_raw=saved(page,'survival-chip');assert json.loads(chip_raw)['characterId']=='chip'
+            frame.locator('#resume').click()
+            snap(page,name+'-chip-integrated')
+            frame.locator('#pause').click();frame.locator('#rosterSwap90').click()
+            wait(page,"__survivalHost12().ready&&__survivalHost12().session.endsWith('-tut')")
+            frame=page.locator('#survivalHost12 iframe').element_handle().content_frame()
+            wait(frame,"window.__survival&&__survival.roster().id==='tut'")
+            assert frame.evaluate('__survival.snapshot().seed')==sv['seed']
+            assert json.loads(saved(page,'survival-chip'))['seed']==json.loads(chip_raw)['seed']
+            frame.locator('#pause').click();frame.locator('#exitMode').click()
+            wait(page,"!__survivalHost12().active")
+            assert page.evaluate('__qaMusic.length===1')
             # The offline cache must serve both documents and preserve actual saved data.
             ctx.set_offline(True)
             page.reload(wait_until='domcontentloaded')
@@ -205,4 +231,5 @@ try:
         browser.close()
 finally:
     server.shutdown()
+
 
