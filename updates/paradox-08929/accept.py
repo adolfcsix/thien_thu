@@ -95,6 +95,28 @@ try:
             child.locator('#world').wait_for()
             frame=page.locator('#survivalHost12 iframe').element_handle().content_frame()
             wait(frame,"window.__survival && __survival.animation().ready && __survival.metrics().steps>0")
+            expected_controls='icons' if touch else 'text'
+            wait(frame,f"document.documentElement.dataset.controls29==='{expected_controls}'")
+            assert frame.locator('#controlMode29').input_value()=='auto'
+            def check_icons():
+                assert frame.evaluate("""()=>{const bs=[...document.querySelectorAll('#actions button')];return bs.length===10&&bs.every(b=>{const r=b.getBoundingClientRect(),s=getComputedStyle(b,'::before');return r.width>=44&&r.height>=44&&r.left>=0&&r.top>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1&&s.backgroundImage.includes('data:image/svg+xml')&&!!b.getAttribute('aria-label')})}""")
+            if touch:
+                check_icons()
+                page.set_viewport_size({'width':320,'height':640})
+                check_icons()
+                snap(page,name+'-survival-portrait')
+                page.set_viewport_size({'width':w,'height':h})
+            frame.locator('#pause').click()
+            frame.locator('#controlMode29').select_option('text')
+            assert frame.evaluate("document.documentElement.dataset.controls29==='text'")
+            frame.locator('#controlMode29').select_option('icons')
+            assert frame.evaluate("document.documentElement.dataset.controls29==='icons'")
+            frame.locator('#resume').click()
+            check_icons()
+            frame.locator('#pause').click()
+            frame.locator('#controlMode29').select_option('auto')
+            frame.locator('#resume').click()
+            assert frame.evaluate("document.documentElement.dataset.controls29")==expected_controls
             t=frame.evaluate('__survival.snapshot().t')
             # Focus within the iframe using a production action button.
             if touch: frame.locator('#attack').tap()
@@ -110,6 +132,7 @@ try:
             perf=frame.evaluate('__survival.metrics()')
             assert perf['canvasPixels']>0 and perf['steps']>0 and perf['raf']
             frame.locator('#pause').click()
+            frame.locator('#controlMode29').select_option('icons')
             frame.locator('#exitMode').click()
             wait(page,"!__survivalHost12().active")
             sv=json.loads(saved(page,'survival'));assert sv['schema']==1 and sv['t']>=t
@@ -127,8 +150,11 @@ try:
             wait(frame,"window.__survival && __survival.metrics().steps>0")
             assert frame.evaluate('__survival.snapshot().seed')==sv['seed']
             assert frame.evaluate('__survival.snapshot().t')>=sv['t']
+            assert frame.locator('#controlMode29').input_value()=='icons'
+            assert frame.evaluate("document.documentElement.dataset.controls29==='icons'")
+            check_icons()
             snap(page,name+'-offline-survival')
-            frame.locator('#pause').click();frame.locator('#exitMode').click()
+            frame.locator('#pause').click();frame.locator('#controlMode29').select_option('auto');frame.locator('#exitMode').click()
             wait(page,"!__survivalHost12().active")
             page.get_by_role('button',name='Về sảnh Xi Universe',exact=True).click()
             card.wait_for()

@@ -13,6 +13,7 @@ with tempfile.TemporaryDirectory() as t:
     assert hashlib.sha256(payload.read_bytes()).hexdigest()=='3aa2f621ff2d400f0da67d61fae91bc2b5009a3ec5da4e9f17cb56f90c0aa9ee'
     with tarfile.open(payload) as z:
         z.extractall(t,filter='data')
+    subprocess.run([sys.executable,str(here/'controls.py'),str(t/'xi-staging')],check=True)
     for name in ('xi_apply29.py','xi_test29.mjs','xi_worker29.js'):
         shutil.copy2(here/name,t/name)
     subprocess.run([sys.executable,str(t/'xi_apply29.py'),str(root)],check=True)
