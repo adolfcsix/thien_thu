@@ -99,7 +99,17 @@ try:
             wait(frame,f"document.documentElement.dataset.controls29==='{expected_controls}'")
             assert frame.locator('#controlMode29').input_value()=='auto'
             def check_icons():
-                assert frame.evaluate("""()=>{const bs=[...document.querySelectorAll('#actions button')];return bs.length===10&&bs.every(b=>{const r=b.getBoundingClientRect(),s=getComputedStyle(b,'::before');return r.width>=44&&r.height>=44&&r.left>=0&&r.top>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1&&s.backgroundImage.includes('data:image/svg+xml')&&!!b.getAttribute('aria-label')})}""")
+                assert frame.evaluate("""()=>{const bs=[...document.querySelectorAll('#actions button')],visible=bs.filter(b=>b.getBoundingClientRect().width>0);return bs.length===11&&visible.length===8&&visible.every(b=>{const r=b.getBoundingClientRect(),s=getComputedStyle(b,'::before');return r.width>=44&&r.height>=44&&r.left>=0&&r.top>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1&&s.backgroundImage.includes('data:image/svg+xml')&&!!b.getAttribute('aria-label')})}""")
+            def check_expanded():
+                frame.locator('#actionsExpand29').click()
+                assert frame.locator('#actionsExpand29').get_attribute('aria-expanded')=='true'
+                assert frame.evaluate("""()=>[...document.querySelectorAll('#actions button')].every(b=>{const r=b.getBoundingClientRect();return r.width>=44&&r.height>=44&&r.top>=0&&r.left>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1})""")
+                snap(page,name+'-survival-actions-expanded')
+                frame.locator('#actionsExpand29').click()
+                assert frame.locator('#actionsExpand29').get_attribute('aria-expanded')=='false'
+            if not touch:
+                assert frame.evaluate("""()=>[...document.querySelectorAll('#actions button')].filter(b=>b.getBoundingClientRect().width>0).map(b=>b.id).sort().join(',')==='actionsExpand29,attack,craftBtn,gather'""")
+            check_expanded()
             if touch:
                 check_icons()
                 page.set_viewport_size({'width':320,'height':640})
@@ -166,3 +176,4 @@ try:
         browser.close()
 finally:
     server.shutdown()
+
