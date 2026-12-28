@@ -177,7 +177,8 @@ try:
             sv=json.loads(saved(page,'survival'));assert sv['schema']==1 and sv['t']>=t
             assert page.evaluate('__qaMusic.length===1')
             tut_raw=saved(page,'survival')
-            page.locator('#menu').click();page.locator('#survivalMode12').click()
+            # Exiting Survival already restores the settings modal; do not click its covered menu button.
+            page.locator('#survivalMode12').click()
             wait(page,"__survivalHost12().ready")
             frame=page.locator('#survivalHost12 iframe').element_handle().content_frame()
             wait(frame,"window.__survival&&__survival.roster().id==='tut'")
@@ -219,6 +220,12 @@ try:
             assert frame.evaluate("document.documentElement.dataset.controls29==='icons'")
             check_icons()
             snap(page,name+'-offline-survival')
+            frame.locator('#pause').click();frame.locator('#rosterSwap90').click()
+            wait(page,"__survivalHost12().ready&&__survivalHost12().session.endsWith('-chip')")
+            frame=page.locator('#survivalHost12 iframe').element_handle().content_frame()
+            wait(frame,"window.__survival&&__survival.roster().id==='chip'&&__survival.roster().asset.drawn>0")
+            assert frame.evaluate('__survival.snapshot().seed')==json.loads(chip_raw)['seed']
+            snap(page,name+'-offline-chip')
             frame.locator('#pause').click();frame.locator('#controlMode29').select_option('auto');frame.locator('#exitMode').click()
             wait(page,"!__survivalHost12().active")
             page.get_by_role('button',name='Về sảnh Xi Universe',exact=True).click()
