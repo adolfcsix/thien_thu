@@ -244,9 +244,14 @@ jobs:
           sha256sum -c baseline-paradox0391.sha256
           unzip -q baseline-paradox0391.zip -d baseline-paradox0391
           python -u updates/paradox-038/accept.py --engine ${{ matrix.engine }} --site baseline-paradox0391/site 2>&1 | tee -a browser-acceptance.log
-          python -u updates/paradox-08929/accept.py --engine ${{ matrix.engine }} --site release/site 2>&1 | tee -a browser-acceptance.log
           sha256sum -c baseline-f125.sha256
           python -u updates/feather-162/upgrade.py --engine ${{ matrix.engine }} --site release/site --baseline baseline-f125.zip 2>&1 | tee -a browser-acceptance.log
+      - name: PARADOX S0.89.29 independent gameplay and offline acceptance
+        if: ${{ !cancelled() }}
+        run: |
+          set -o pipefail
+          test -d release/site
+          python -u updates/paradox-08929/accept.py --engine ${{ matrix.engine }} --site release/site 2>&1 | tee -a browser-acceptance.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:

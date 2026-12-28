@@ -40,10 +40,10 @@ baseline=json.loads(subprocess.check_output(['node','--input-type=module','-e',"
 write(basepath,baseline)
 p=site/'hub.js';s=p.read_text()
 a=s.index('const GAME_GUIDES=')+len('const GAME_GUIDES=');b=s.index(';\nfunction fillGameGuide',a);guides=json.loads(s[a:b]);guides['paradox']=[
- ['Khám phá','34 nhiệm vụ bí ẩn và câu đố cùng Tút. Dùng cần ảo hoặc WASD / phím mũi tên.'],
- ['Devil','30 thử thách vượt màn. Điểm hồi sinh của màn dài chỉ có hiệu lực trong lượt chơi; tiến trình lưu khi chiến thắng.'],
- ['Sinh tồn','Thu thập, săn bắt, chế tạo, xây dựng và đối mặt boss. Space đánh, Shift né, Z chiêu, R chuyển persona; cũng có nút cảm ứng.'],
- ['Bản lưu','Bản lưu cũ được đọc bằng khóa tương thích. Xuất bản lưu từ Cài đặt trước khi đổi thiết bị.']]
+ ['Mục tiêu','34 nhiệm vụ Khám phá cùng Tút ở làng, rừng và bến phà. Dùng Quay ngược để phối hợp với bóng vọng giữ công tắc và mở lối.'],
+ ['Điều khiển','Dùng cần ảo hoặc WASD / phím mũi tên để di chuyển; chạm nút tương tác khi đứng gần vật thể.'],
+ ['Vượt màn','30 thử thách Devil. Di chuyển trái, phải và nhảy. Điểm hồi sinh chỉ có hiệu lực trong lượt chơi; tiến trình lưu khi chiến thắng.'],
+ ['Sinh tồn & bản lưu','Thu thập, săn bắt, chế tạo, xây dựng và đối mặt boss. Space đánh, Shift né, Z chiêu, R chuyển persona; cũng có nút cảm ứng. Bản lưu cũ được đọc bằng khóa tương thích; xuất bản lưu từ Cài đặt trước khi đổi thiết bị.']]
 s=s[:a]+json.dumps(guides,ensure_ascii=False,separators=(',',':'))+s[b:]
 # Basic hub-level save validation: the full game still validates/migrates world data on load.
 anchor="if(k==='xi:game:paradox:music')"
