@@ -123,3 +123,7 @@ p.write_text(s,encoding='utf-8')
 manifest=root/'catalog-fragment.json'
 if manifest.exists():
     m=json.loads(manifest.read_text());m['sha256']['games/paradox/survival.html']=hashlib.sha256(p.read_bytes()).hexdigest();manifest.write_text(json.dumps(m,ensure_ascii=False,indent=2))
+
+# Mobile landscape is a shared requirement across all modes and the Chip dev preview.
+import subprocess
+subprocess.run([sys.executable,str(Path(__file__).with_name('landscape.py')),str(root)],check=True)
