@@ -128,8 +128,9 @@ try:
                 snap(page,name+'-survival-actions-expanded')
                 frame.locator('#actionsExpand29').click()
                 assert frame.locator('#actionsExpand29').get_attribute('aria-expanded')=='false'
-            if not touch:
-                assert frame.evaluate("""()=>[...document.querySelectorAll('#actions button')].filter(b=>b.getBoundingClientRect().width>0).map(b=>b.id).sort().join(',')==='actionsExpand29,attack,craftBtn,gather'""")
+            def check_desktop():
+                assert frame.evaluate("""()=>{const root=document.documentElement,visible=[...document.querySelectorAll('#actions button')].filter(b=>b.getBoundingClientRect().width>0);return root.dataset.controls29==='text'&&root.dataset.touch29==='false'&&getComputedStyle(document.querySelector('#joy')).display==='none'&&getComputedStyle(document.querySelector('#pcHints90')).display==='flex'&&visible.map(b=>b.id).sort().join(',')==='actionsExpand29,attack,combatSkill88,craftBtn,dodge88,gather,switch,useItem'&&visible.every(b=>{const r=b.getBoundingClientRect();return r.width>0&&r.height>=44&&r.left>=0&&r.right<=innerWidth+1})}""")
+            if not touch: check_desktop()
             check_expanded()
             if touch:
                 check_icons()
@@ -192,9 +193,14 @@ try:
             assert saved(page,'survival')==tut_raw
             frame.locator('#pause').click();frame.locator('#save').click()
             chip_raw=saved(page,'survival-chip');assert json.loads(chip_raw)['characterId']=='chip'
+            if not touch: frame.locator('#controlMode29').select_option('auto')
             frame.locator('#resume').click()
+            if not touch: check_desktop()
+            else: check_icons()
             snap(page,name+'-chip-integrated')
-            frame.locator('#pause').click();frame.locator('#rosterSwap90').click()
+            frame.locator('#pause').click()
+            frame.locator('#controlMode29').select_option('icons')
+            frame.locator('#rosterSwap90').click()
             wait(page,"__survivalHost12().ready&&__survivalHost12().session.endsWith('-tut')")
             frame=page.locator('#survivalHost12 iframe').element_handle().content_frame()
             wait(frame,"window.__survival&&__survival.roster().id==='tut'")
@@ -225,6 +231,10 @@ try:
             frame=page.locator('#survivalHost12 iframe').element_handle().content_frame()
             wait(frame,"window.__survival&&__survival.roster().id==='chip'&&__survival.roster().asset.drawn>0")
             assert frame.evaluate('__survival.snapshot().seed')==json.loads(chip_raw)['seed']
+            if not touch:
+                frame.locator('#pause').click();frame.locator('#controlMode29').select_option('auto');frame.locator('#resume').click()
+                check_desktop()
+            else: check_icons()
             snap(page,name+'-offline-chip')
             frame.locator('#pause').click();frame.locator('#controlMode29').select_option('auto');frame.locator('#exitMode').click()
             wait(page,"!__survivalHost12().active")

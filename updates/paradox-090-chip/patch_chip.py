@@ -112,6 +112,27 @@ once("if(!adaptive)applyRenderQuality(quality);qualityLabel();", "if(!adaptive){
 once('metrics:()=>({...metrics,quality,renderQuality,adaptive,dpr,',
      'metrics:()=>({...metrics,quality,renderQuality,adaptive,dpr,backingScale:backingScale90,')
 
+# Desktop Survival layout is a distinct mouse/keyboard HUD. Touch and forced
+# mobile layout remain unchanged, including the existing action handlers.
+once('<div id="bag"><div id="context"', '<div id="bag"><div id="pcHints90" aria-label="Phím tắt PC"><span><kbd>W A S D</kbd> Di chuyển</span><span><kbd>1–9</kbd> Chọn đồ</span><span><kbd>Esc</kbd> Menu</span></div><div id="context"')
+once('</style><body>', '''/* S0.90 desktop keyboard/mouse HUD, not an enlarged touch overlay. */
+#pcHints90{display:none}
+html[data-controls29="text"][data-touch29="false"] #pcHints90{display:flex;flex-wrap:wrap;align-items:center;gap:5px 12px;padding:6px 8px;background:#242b22e6;border:1px solid #8e926d80;border-radius:6px;color:#e9dfc5;font:11px system-ui}
+#pcHints90 kbd{font:700 10px system-ui;background:#111914;border:1px solid #9b9872;border-radius:3px;padding:2px 4px;color:#e8d9a6;white-space:nowrap}
+html[data-controls29="text"][data-touch29="false"] #bottom{justify-content:space-between;align-items:end;gap:12px;left:16px;right:16px}
+html[data-controls29="text"][data-touch29="false"] #bag{align-items:flex-start;max-width:560px;min-width:0}
+html[data-controls29="text"][data-touch29="false"] #inventory{justify-content:flex-start}
+html[data-controls29="text"][data-touch29="false"] #actions[data-expanded29]{width:min(440px,48vw);max-width:none;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+html[data-controls29="text"][data-touch29="false"] #actions[data-expanded29="false"] :is(#dodge88,#combatSkill88,#useItem,#switch){display:block}
+html[data-controls29="text"][data-touch29="false"] #actions button{min-height:44px;border-radius:6px;padding:5px 4px;font:600 11px/1.2 system-ui;white-space:normal;background:#252d24e8;border-color:#8b9574a0}
+html[data-controls29="text"][data-touch29="false"] #actions button:hover:not(:disabled){background:#3a4935;border-color:#d6c58c}
+html[data-controls29="text"][data-touch29="false"] #actions #attack{border-color:#bd8b72}
+html[data-controls29="text"][data-touch29="false"] #actions #craftBtn{border-color:#b6a16d}
+html[data-controls29="text"][data-touch29="false"] #actions #switch{border-color:#a89ac5}
+html[data-controls29="text"][data-touch29="false"] #hint{bottom:150px}
+@media(max-width:800px){html[data-controls29="text"][data-touch29="false"] #bottom{left:8px;right:8px;gap:6px}html[data-controls29="text"][data-touch29="false"] #actions[data-expanded29]{width:min(320px,51vw);grid-template-columns:repeat(3,minmax(0,1fr))}html[data-controls29="text"][data-touch29="false"] #pcHints90{gap:4px 6px;font-size:10px}html[data-controls29="text"][data-touch29="false"] #hint{bottom:190px}}
+</style><body>''')
+
 s=s.replace('S0.89.29','S0.90') # version handshake, help and diagnostics
 dest.parent.mkdir(parents=True,exist_ok=True);dest.write_text(s)
 print('PASS',dest,len(s),'original Tút branch preserved; CHIP art and separate save slot')
