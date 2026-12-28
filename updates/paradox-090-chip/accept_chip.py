@@ -75,14 +75,17 @@ with sync_playwright() as pw:
    page.locator('#dodge88').tap()
   else:page.keyboard.press('Shift')
   page.wait_for_function("__survival.roster().asset.last?.action==='dodge'",timeout=6000)
-  page.wait_for_function("!__survival.combat().evading",timeout=6000)
+  page.wait_for_function("!__survival.combat().evading&&!document.querySelector('#switch').disabled",timeout=6000)
   print('PASS',a.engine,name,'real dodge animation',flush=True)
   assert page.locator('#switch').get_attribute('data-state29')=='peach'
   for _ in range(6):
    previous=page.evaluate("__survival.roster().form")
    if mobile:page.locator('#switch').tap()
    else:page.keyboard.press('r')
-   page.wait_for_function("(old)=>__survival.roster().form!==old&&__survival.roster().asset.last?.form===__survival.roster().form",arg=previous,timeout=15000)
+   try:
+    page.wait_for_function("(old)=>__survival.roster().form!==old&&__survival.roster().asset.last?.form===__survival.roster().form",arg=previous,timeout=15000)
+   except Exception:
+    print("FORM_DIAGNOSTIC",page.evaluate("({roster:__survival.roster(),combat:__survival.combat(),dead:__survival.snapshot().dead,disabled:document.querySelector('#switch').disabled})"),errors,flush=True);raise
    assert page.locator('#switch').get_attribute('data-state29')=='peach'
    assert page.evaluate("__survival.roster().pending===null")
   for form in ['base','sun','rain','storm','dusk','chaos']:
@@ -141,6 +144,25 @@ with sync_playwright() as pw:
   page.wait_for_function("!__survivalHost12().active",timeout=90000)
   assert not err,err
   host.close();print('PASS',a.engine,name,'integrated host Tút/Chip, independent managed worlds and safe exit',flush=True)
+  audit=browser.new_context(viewport={'width':w,'height':h},is_mobile=mobile,has_touch=mobile)
+  qa=audit.new_page();qerr=[];qa.on('pageerror',lambda e:qerr.append(str(e)))
+  payload=(a.site/'PARADOX-S0.90-Chip-preview.html').read_text()
+  fixture="window.__qaRender90=(kind,progress,face)=>{const canvas=document.createElement('canvas');canvas.width=144;canvas.height=144;const g=canvas.getContext('2d');const ok=ChipPreview90.draw(g,s.chipForm,{kind,progress,face},72,126);return {ok,last:ChipPreview90.status().last,rgba:g.getImageData(0,0,144,144).data.some((v,i)=>i%4===3&&v>0)}};"
+  payload=payload.replace('window.__survival={roster:',fixture+'window.__survival={roster:',1)
+  qa.route('**/PARADOX-S0.90-Chip-preview.html*',lambda route:route.fulfill(status=200,content_type='text/html; charset=utf-8',body=payload))
+  qa.goto(url+'?character=chip')
+  qa.wait_for_function("window.__survival&&__survival.roster().asset.drawn>0",timeout=90000)
+  actions={'idle':'idle','walk':'walk','run':'run','settle':'stop','combatStrike':'attack','focusStrike':'skill','counterStrike':'counter','dodge':'dodge','hurt':'hurt','fall':'fall','down':'down','getUp':'getUp','tired':'exhausted','pickup':'gather','craft':'craft','eat':'eatPeach','sit':'rest','jump':'jump','airFall':'airFall','land':'land'}
+  for form in ['base','sun','rain','storm','dusk','chaos']:
+   if qa.evaluate("__survival.roster().form")!=form:
+    qa.evaluate("""(form)=>{const choices=__survival.roster().asset.forms.filter(f=>f!==__survival.roster().form),idx=choices.indexOf(form),original=Math.random;try{Math.random=()=> (idx+.5)/choices.length;document.querySelector('#switch').click()}finally{Math.random=original}}""",form)
+   qa.wait_for_function("(f)=>__survival.roster().form===f&&__survival.roster().asset.last?.form===f",arg=form,timeout=15000)
+   for kind,expected in actions.items():
+    for face in ['E','W']:
+     result=qa.evaluate("([kind,face])=>__qaRender90(kind,.35,face)",[kind,face])
+     assert result['ok'] and result['rgba'] and result['last']['action']==expected,(form,kind,face,result)
+  assert not qerr,qerr
+  audit.close();print('PASS',a.engine,name,'120 form/action combinations, rendered on both facings without blank frames',flush=True)
 
  browser.close()
 server.shutdown()
