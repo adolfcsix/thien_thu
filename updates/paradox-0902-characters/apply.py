@@ -130,6 +130,32 @@ once("*(phase==='dusk'?.8:1)*(quality===24?.7:1);g.drawImage(stamp", "*(phase===
 once("const p=phase(),part=s.t%DAY/DAY,angle=(part/.77)*Math.PI,length=p==='dusk'?1.65:p==='night'?.6:.8+Math.abs(part-.28)*1.5;g.save();g.globalAlpha=p==='night'?.32:visualSeason===1?.7:1;",
 """const part=s.t%DAY/DAY,angle=(part-.28)*Math.PI*2,light=solar93(s.t),length=(1.15+.35*Math.cos((part-.02)*Math.PI*2))*(1-light.night)+.6*light.night;g.save();g.globalAlpha=(visualSeason===1?.7:1)*(1-light.night)+.32*light.night;""")
 once("window.__survival={character92:", "window.__survival={lighting93:(time=s.t)=>solar93(time),character92:")
+# Original UI artwork + contextual crafting catalog. No changes to combat,
+# save schema, simulation clock, movement, or rendering performance gates.
+once('function icon(k){', (HERE/'ui95-art.js').read_text()+'\n'+(HERE/'ui95.js').read_text()+'\nfunction icon(k){')
+once('iconCache.set(k,makeIcon(k))','iconCache.set(k,Art95.item(k)||makeIcon(k))')
+# Replace only the craft DOM wiring, keeping recipeGroup, permitted, craft,
+# repair and the original keyboard handlers as the gameplay authorities.
+a=s.index("$('craft').innerHTML='<div class=\"craftHead\">")
+b=s.index(";$('journeyBtn').onclick=",a)
+s=s[:a]+'craftInit95();initHelp95()'+s[b:]
+once("if(!$('craft').hidden)repairHUD();if(!$('craft').hidden)for(let b of $('craft').querySelectorAll('button[data-recipe]'))b.disabled=!!transition||!!job||s.dead||!permitted(b.dataset.recipe);","if(!$('craft').hidden){repairHUD();refreshCraft95()}")
+once("if(!FOOD[k]||!has(k)){e.hidden=true;setHudText(e,'');return}","if(!FOOD[k]||!has(k)){selectedInfo95(k);return}")
+once("setHudText(e,names[k]+' · No '+fmt(no)","uiAttr95(e,'title',itemSummary95(k)+' '+heldItem95(k));setHudText(e,names[k]+' · No '+fmt(no)")
+once("title('hudGear90',$('gearStatus').textContent||'Chưa trang bị giáp hoặc áo');","title('hudGear90',$('gearStatus').textContent||'Chưa trang bị giáp hoặc áo');worldArt95();")
+once(" $('gather').disabled=$('eat').disabled=$('useItem').disabled=!!transition||!!job||s.dead}" if " $('gather').disabled=$('eat').disabled=$('useItem').disabled=!!transition||!!job||s.dead}" in s else "$('gather').disabled=$('eat').disabled=$('useItem').disabled=!!transition||!!job||s.dead}","$('gather').disabled=$('eat').disabled=$('useItem').disabled=!!transition||!!job||s.dead;actionHUD95()}")
+# Risk cues and icon updates use the existing HUD cadence. Avoid constantly
+# rewriting text (which would also trigger the previous MutationObserver).
+once("b.textContent=left?'Kỹ năng '+left+'s':p.skill+' / V'","setHudText(b,left?'Kỹ năng '+left+'s':p.skill+' / V')")
+once(" if(CHIP_MODE)skillArt94($('combatSkill88'),s.chipForm);\n skillArt94($('talent92'),talent92().kind);"," // Art95 supplies illustrated action art after the HUD update.")
+once('<div class="stat" title="Máu" aria-label="Máu">','<div class="stat" title="Máu" aria-label="Máu" data-label95="Máu">')
+once('<div class="stat" title="Đói" aria-label="Đói">','<div class="stat" title="Độ no" aria-label="Độ no" data-label95="No">')
+once('<div class="stat" title="Tâm trí" aria-label="Tâm trí">','<div class="stat" title="Tinh thần" aria-label="Tinh thần" data-label95="Tâm">')
+once("Mobile: chạm biểu tượng tương ứng, mở Thêm để xem các nút còn lại.","Mobile: chạm biểu tượng tương ứng, mở Thêm để xem các nút còn lại. Nhấn giữ nút hoặc ô đồ để xem công dụng mà không kích hoạt.")
+once("Chọn nhóm và vật phẩm." if "Chọn nhóm và vật phẩm." in s else "chọn nhóm và vật phẩm.","chọn nhóm rồi chạm hình/tên món để xem công dụng và nguyên liệu. Nút Chế hoặc Đặt mới sử dụng nguyên liệu.")
+# Last stylesheet wins over original responsive offsets, retaining their
+# 44px hit targets and separate desktop/mobile layout.
+once('</style><body>','</style><style>'+ (HERE/'ui95.css').read_text()+'</style><body>')
 p.write_text(s)
 # Rebuild release exactly like the previous candidate, preserving other games.
 catpath=ROOT/'integration/games.json';cat=read(catpath);assert cat['hubVersion']=='1.35.11'
