@@ -21,7 +21,7 @@ server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Handler
 url=f'http://127.0.0.1:{server.server_port}/thien_thu/'
 def lobby(page):
     r=page.goto(url,wait_until='domcontentloaded');assert r and r.ok
-    page.locator('#intro').wait_for(state='hidden');page.locator('#featured article').last.wait_for();assert page.evaluate('XI_CATALOG.HUB_VERSION')=='1.35.11'
+    page.locator('#intro').wait_for(state='hidden');page.locator('#featured article').last.wait_for();assert page.evaluate('XI_CATALOG.HUB_VERSION')=='1.35.12'
 def card(page,gid): return page.locator('#featured article[data-game-id="'+gid+'"]')
 try:
     with sync_playwright() as pw:
@@ -72,12 +72,12 @@ try:
             page.wait_for_timeout(500)
         else: raise AssertionError(('Worker not controlled',status))
         result=page.evaluate("""()=>new Promise(resolve=>{const c=new MessageChannel();c.port1.onmessage=e=>{c.port1.close();resolve(e.data)};navigator.serviceWorker.controller.postMessage({type:'VERSION'},[c.port2])})""")
-        assert result['ok'] and result['value']['version']=='1.35.11';assert not hits,('ZIP requested automatically',hits)
+        assert result['ok'] and result['value']['version']=='1.35.12';assert not hits,('ZIP requested automatically',hits)
         # A game without installed assets is available over verified network; no false offline marker.
         r=page.goto(url+'games/paradox/index.html',wait_until='domcontentloaded');assert r and r.ok
         assert 'PARADOX' in page.title();lobby(page)
         ctx.set_offline(True)
-        r=page.goto(url,wait_until='domcontentloaded');assert r and r.ok and r.header_value('x-xi-shell-version')=='1.35.11'
+        r=page.goto(url,wait_until='domcontentloaded');assert r and r.ok and r.header_value('x-xi-shell-version')=='1.35.12'
         r=page.goto(url+'games/paradox/index.html',wait_until='domcontentloaded');assert r and r.status==503
         ctx.set_offline(False);lobby(page);assert card(page,'paradox').get_by_role('button',name='Chơi ngay',exact=True).is_enabled()
         print('PASS ZIP unavailable: exact worker activated; no 70 MB startup request; verified live fallback; real offline shell and safe unavailable game',flush=True)
