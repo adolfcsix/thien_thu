@@ -53,8 +53,50 @@ function drawFieldMat96(){
 const Trail96=(()=>{const ring=Array.from({length:12},()=>({x:0,y:0,t:-1,kind:0,angle:0}));let pos=0,count=0,x=NaN,y=NaN,kind=-1,foot=1;
  function clear(){pos=count=0;x=y=NaN;kind=-1;foot=1}
  function step(){if(underground()){if(count||Number.isFinite(x))clear();return}if(!Number.isFinite(x)){x=s.x;y=s.y;return}const dx=s.x-x,dy=s.y-y,d2=dx*dx+dy*dy;if(d2>110*110){clear();return}if(d2<14*14)return;const c=climate(),next=c.idx===1?1:c.weather==='rain'||s.wet>35?2:c.idx===3?3:0;const angle=Math.atan2(dy,dx);x=s.x;y=s.y;if(next!==kind){count=pos=0;kind=next}if(!next||sheltered)return;const a=ring[pos];a.x=x-Math.sin(angle)*foot*4;a.y=y+Math.cos(angle)*foot*3;a.t=s.t;a.kind=next;a.angle=angle;foot=-foot;pos=(pos+1)%ring.length;count=Math.min(ring.length,count+1);metrics.travelMarks96=(metrics.travelMarks96||0)+1}
- function draw(){if(!count)return;g.save();const max=renderQuality<=24?6:12;for(let i=0;i<Math.min(count,max);i++){const a=ring[(pos-1-i+ring.length)%ring.length],age=s.t-a.t,life=a.kind===1?7:a.kind===2?3:1.2;if(age<0||age>=life)continue;const fade=1-age/life;g.globalAlpha=fade*(a.kind===1?.65:a.kind===2?.48:.22);g.fillStyle=a.kind===1?'#6b8790':a.kind===2?'#3e5143':'#d9bd78';g.beginPath();g.ellipse(a.x,a.y,a.kind===3?4+age*3:4,a.kind===3?2+age:2,a.angle,0,Math.PI*2);g.fill()}g.restore()}
+ function draw(){if(!count)return;const newest=ring[(pos-1+ring.length)%ring.length],life=newest.kind===1?7:newest.kind===2?3:1.2;if(s.t-newest.t>=life){pos=count=0;return}g.save();const max=renderQuality<=24?6:12;for(let i=0;i<Math.min(count,max);i++){const a=ring[(pos-1-i+ring.length)%ring.length],age=s.t-a.t,life=a.kind===1?7:a.kind===2?3:1.2;if(age<0||age>=life)continue;const fade=1-age/life;g.globalAlpha=fade*(a.kind===1?.65:a.kind===2?.48:.22);g.fillStyle=a.kind===1?'#6b8790':a.kind===2?'#3e5143':'#d9bd78';g.beginPath();g.ellipse(a.x,a.y,a.kind===3?4+age*3:4,a.kind===3?2+age:2,a.angle,0,Math.PI*2);g.fill()}g.restore()}
  function status(){return {resident:count,kind,cap:ring.length}}
  return {step,draw,clear,status};
 })();
 function travelStatus96(){return {resting:!!resting?.field,remaining:resting?.field?Math.max(0,resting.end-s.t):0,blocked:fieldBlock96(),trail:Trail96.status(),cloak:{warm:GEAR.trailCloak.warm,dry:GEAR.trailCloak.dry},recipeCount:Object.keys(recipes).length}}
+
+// Keep actual slot elements and decoded illustrated sprites alive while
+// quantity, durability, freshness, or torch countdown changes. This also
+// preserves pointer/long-press state on mobile.
+const Inventory97=(()=>{
+ const nodes=new Map();let root=null,torch=null,empty=null;
+ function reset(){if(root)root.replaceChildren();nodes.clear();torch=empty=null;root=null}
+ function stat(k){metrics[k]=(metrics[k]||0)+1}
+ function render(){
+  const target=$('inventory');if(target!==root){reset();root=target;root.replaceChildren()}
+  const order=[],seen=new Set();
+  for(const [k,n] of Object.entries(s.inv)){
+   const item=items[k];if(!item||n<=0)continue;
+   for(let i=0;i<Math.ceil(n/item.max)&&order.length<160;i++){
+    const key=k+':'+i,count=Math.min(item.max,n-i*item.max),dur=item.uses?s.tools[k][i]:null;
+    let fresh=null;
+    if(FOOD[k]){let min=Infinity;const exp=s.freshness[k],end=Math.min(exp.length,(i+1)*item.max);for(let j=i*item.max;j<end;j++)min=Math.min(min,exp[j]);fresh=Math.max(0,Math.min(100,(min-s.t)/FOOD[k]*100))}
+    let a=nodes.get(key);
+    if(!a){const el=document.createElement('button');el.type='button';el.dataset.item=k;el.innerHTML=icon(k)+'<b></b>';const label=el.querySelector('b');const bar=dur!==null||fresh!==null?document.createElement('i'):null;if(bar){if(fresh!==null)bar.style.background='#d5b76a';el.append(bar)}a={el,label,bar};nodes.set(key,a);stat('inventorySlotCreates97')}else stat('inventorySlotReuses97');
+    const c='slot '+(selected===k?'selected':'')+' '+((s.equip===k||s.armor===k||s.clothing===k)&&i===0?'equipped':'');
+    if(a.el.className!==c)a.el.className=c;
+    uiAttr95(a.el,'title',names[k]+(dur?' · '+dur+'/'+item.uses:''));
+    uiAttr95(a.el,'aria-label',names[k]+' '+count);
+    uiText95(a.label,String(dur?dur+'/'+item.uses:count));
+    if(a.bar){const width=(dur!==null?dur/item.uses*100:Math.round(fresh/5)*5)+'%';if(a.bar.style.width!==width)a.bar.style.width=width}
+    order.push(a.el);seen.add(key)
+   }
+   if(order.length>=160)break;
+  }
+  for(const [key,a] of nodes)if(!seen.has(key)){a.el.remove();nodes.delete(key);stat('inventorySlotPrunes97')}
+  if(s.torch>0){
+   if(!torch){const el=document.createElement('span');el.className='activeTorch';el.innerHTML=icon('torch');const label=document.createTextNode('');el.append(label);torch={el,label};stat('inventoryTorchCreates97')}
+   const text=Math.ceil(s.torch)+'s';if(torch.label.data!==text){torch.label.data=text;stat('inventoryTorchTicks97')}order.push(torch.el)
+  }else if(torch){torch.el.remove();torch=null}
+  if(!order.length){if(!empty){empty=document.createElement('span');empty.textContent='Túi trống'}order.push(empty)}
+  else if(empty){empty.remove();empty=null}
+  let cursor=root.firstChild;
+  for(const el of order){if(el===cursor){cursor=cursor.nextSibling;continue}root.insertBefore(el,cursor);stat('inventoryDomMoves97')}
+  metrics.inventoryLiveSlots97=nodes.size
+ }
+ return {render,reset}
+})();
