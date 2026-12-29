@@ -113,8 +113,9 @@ try:
             wait(page,"__survivalHost12().ready")
             assert page.evaluate("(()=>{const x=__survivalHost12();return x.version==='S0.90'&&x.transport==='external'&&x.childCount===1&&!x.legacyRaf})()")
             child=page.frame_locator('#survivalHost12 iframe')
-            child.locator('#world').wait_for()
+            child.locator('#world').wait_for(state='attached')
             frame=page.locator('#survivalHost12 iframe').element_handle().content_frame()
+            frame.locator('#lobbyPlay98').click()
             wait(frame,"window.__survival && __survival.animation().ready && __survival.metrics().steps>0")
             expected_controls='icons' if touch else 'text'
             wait(frame,f"document.documentElement.dataset.controls29==='{expected_controls}'")
@@ -240,12 +241,14 @@ try:
             page.locator('#survivalMode12').click()
             wait(page,"__survivalHost12().ready")
             frame=page.locator('#survivalHost12 iframe').element_handle().content_frame()
+            frame.locator('#lobbyPlay98').click()
             wait(frame,"window.__survival&&__survival.roster().id==='tut'")
             frame.locator('#pause').click();frame.locator('#save').click()
             tut_raw=saved(page,'survival')
             frame.locator('#rosterSwap90').click()
             wait(page,"__survivalHost12().ready&&__survivalHost12().session.endsWith('-chip')")
             frame=page.locator('#survivalHost12 iframe').element_handle().content_frame()
+            frame.locator('#lobbyPlay98').click()
             wait(frame,"window.__survival&&__survival.roster().id==='chip'&&__survival.roster().asset.drawn>0")
             assert frame.locator('#switch').get_attribute('data-state29')=='peach'
             assert saved(page,'survival')==tut_raw
@@ -263,6 +266,7 @@ try:
             frame.locator('#rosterSwap90').click()
             wait(page,"__survivalHost12().ready&&__survivalHost12().session.endsWith('-tut')")
             frame=page.locator('#survivalHost12 iframe').element_handle().content_frame()
+            frame.locator('#lobbyPlay98').click()
             wait(frame,"window.__survival&&__survival.roster().id==='tut'")
             assert frame.evaluate('__survival.snapshot().seed')==sv['seed']
             assert json.loads(saved(page,'survival-chip'))['seed']==json.loads(chip_raw)['seed']
@@ -279,6 +283,7 @@ try:
             page.locator('#survivalMode12').click()
             wait(page,"__survivalHost12().ready")
             frame=page.locator('#survivalHost12 iframe').element_handle().content_frame()
+            frame.locator('#lobbyPlay98').click()
             wait(frame,"window.__survival && __survival.metrics().steps>0")
             assert frame.evaluate('__survival.snapshot().seed')==sv['seed']
             assert frame.evaluate('__survival.snapshot().t')>=sv['t']
@@ -289,6 +294,7 @@ try:
             frame.locator('#pause').click();frame.locator('#rosterSwap90').click()
             wait(page,"__survivalHost12().ready&&__survivalHost12().session.endsWith('-chip')")
             frame=page.locator('#survivalHost12 iframe').element_handle().content_frame()
+            frame.locator('#lobbyPlay98').click()
             wait(frame,"window.__survival&&__survival.roster().id==='chip'&&__survival.roster().asset.drawn>0")
             assert frame.evaluate('__survival.snapshot().seed')==json.loads(chip_raw)['seed']
             if not touch:
