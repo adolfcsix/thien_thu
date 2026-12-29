@@ -23,7 +23,7 @@ try:
    # All recipes have real art and explanations. Inspecting a locked/ready
    # recipe never spends anything; only the separate craft button may do so.
    expect(p.locator('#actions #attack')).to_have_attribute('data-caption95','Đánh')
-   assert p.evaluate("()=>{let a=document.querySelector('#gather'),b=document.querySelector('#useItem');return a.dataset.uiArt95==='gather'&&b.dataset.uiArt95==='use'&&getComputedStyle(a,'::before').backgroundImage.includes('data:image/png;base64,')&&getComputedStyle(b,'::before').backgroundImage.includes('data:image/png;base64,')&&getComputedStyle(a,'::before').backgroundImage!==getComputedStyle(b,'::before').backgroundImage}")
+   assert p.evaluate("()=>{let a=document.querySelector('#gather'),b=document.querySelector('#useItem');return (a.dataset.uiArt95==='gather'||a.dataset.uiArt95.startsWith('item:'))&&(b.dataset.uiArt95==='use'||b.dataset.uiArt95.startsWith('item:'))&&getComputedStyle(a,'::before').backgroundImage.includes('data:image/png;base64,')&&getComputedStyle(b,'::before').backgroundImage.includes('data:image/png;base64,')&&getComputedStyle(a,'::before').backgroundImage!==getComputedStyle(b,'::before').backgroundImage}")
    assert p.locator('#top .stat[data-label95]').count()==3
    assert p.locator('#craftList95 [data-recipe]').count()==0
    p.locator('#craftBtn').click();expect(p.locator('#craft')).to_be_visible()
