@@ -26,7 +26,14 @@ def expedition_patch(s,here):
  once("s.clothing==='raincloak'?'#718a51':'#d1b884'","s.clothing==='raincloak'?'#718a51':s.clothing==='trailCloak'?'#456e66':'#d1b884'")
  once("updateTransition(dt);restTick()} }","updateTransition(dt);restTick();Trail96.step()} }")
  once("g.drawImage(groundTile(x,y),x*CHUNK,y*CHUNK,CHUNK,CHUNK);let os=[];","g.drawImage(groundTile(x,y),x*CHUNK,y*CHUNK,CHUNK,CHUNK);Trail96.draw();let os=[];")
- once("function resetRuntime(){talentFx92=null;","function resetRuntime(){Trail96.clear();talentFx92=null;")
+ once("function resetRuntime(){talentFx92=null;","function resetRuntime(){Trail96.clear();Inventory97.reset();talentFx92=null;")
+ # Replace the HTML rebuild only; all game input bindings and slot appearance
+ # stay intact. No new timers or frame callbacks.
+ start=s.index("let entries=[];for(const [k,n] of Object.entries(s.inv))",s.index("function hud(){"))
+ end=s.index("setHudText($('bagCount')",start)
+ assert "inv!==invMarkup" in s[start:end]
+ s=s[:start]+"Inventory97.render();"+s[end:]
+
  once("window.__survival={lighting93:","window.__survival={expedition96:travelStatus96,lighting93:")
  # Four distinct seasonal details drawn only when existing cached ground
  # tiles are created: bounded 9 extra marks maximum, never every frame.
