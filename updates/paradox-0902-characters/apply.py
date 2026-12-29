@@ -83,7 +83,7 @@ s=s.replace('</style>','</style>'+css,1)
 # offscreen. Keep the original eight collapsed controls unchanged.
 polishcss='''<style>
 html[data-controls29="icons"] #actions #talent92{left:53px;right:auto;top:auto;bottom:calc(105px + var(--minor) + 8px)}
-@media(max-height:450px){html[data-controls29="icons"] #actions #talent92{left:48px;bottom:calc(90px + var(--minor) + 8px)}}
+@media(orientation:landscape) and (max-width:700px){html[data-controls29="icons"] #actions #talent92{left:48px;bottom:calc(90px + var(--minor) + 8px)}}
 .stat[data-risk94="warn"],#hudPhase90[data-risk94="warn"]{box-shadow:inset 0 -2px #cda76f}
 .stat[data-risk94="danger"]{box-shadow:inset 0 -2px #ee9381;background-color:#613b3066}
 #survivalAlert94{margin-top:6px;border-top:1px solid #bfa36b66;padding-top:6px;color:#f1cf99}
