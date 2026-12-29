@@ -55,4 +55,5 @@ def lobby_patch(s,HERE,standalone=False):
  once("window.__survival={expedition96:","window.__survival={lobby98:()=>({open:lobbyOpen98,entered:entered98,page:lobbyPage98,talents:Talents98.state(),effects:{restHP:Talents98.restHP(),cooldown:Talents98.cooldown()}}),expedition96:")
  once("qualityLabel();resize();hud();storageHUD();draw();if(recovered||storageBlocked)notice(storageStatus);start();notifyParent('paradox:survival:ready');","qualityLabel();hud();storageHUD();lobbyInit98();if(!lobbyOpen98){resize();draw();if(recovered||storageBlocked)notice(storageStatus);start()}notifyParent('paradox:survival:ready');")
  from world99 import world_patch
- return world_patch(s)
+ from workbench100 import workbench_patch
+ return workbench_patch(world_patch(s))
