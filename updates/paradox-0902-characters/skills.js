@@ -47,3 +47,21 @@ function drawTalent92(cx,cy){
   g.globalAlpha=(1-t)**2*.9;g.lineWidth=2;g.beginPath();g.moveTo(Math.cos(q)*r,Math.sin(q)*r*.58);g.quadraticCurveTo(Math.cos(q-.25)*(r+5),Math.sin(q-.25)*(r+5)*.58-5,Math.cos(q-.42)*(r+12),Math.sin(q-.42)*(r+12)*.58-9);g.stroke()}
  g.globalAlpha=(1-t)*.65;g.lineWidth=2.5;g.beginPath();g.ellipse(0,5,9+e*29,4+e*10,0,0,Math.PI*2);g.stroke();g.restore();metrics.talentFxFrames92=(metrics.talentFxFrames92||0)+1;
 }
+
+// Distinct, short-lived elemental accents, with a hard primitive cap.
+// Use progress from the existing simulation, not independent timers.
+function formAccents92(f,t,x,y,angle){
+ if(!CHIP_MODE||t>=1)return;
+ const form=s.chipForm,e=1-(1-t)**3,col=CHIP92[form].tone,n=renderQuality>24?6:3;
+ g.save();g.translate(x,y);g.rotate(angle);g.strokeStyle=col;g.fillStyle=col;g.lineCap='round';
+ for(let i=0;i<n;i++){const q=i*2.399+e*.8,r=8+e*26+i*2,px=Math.cos(q)*r,py=Math.sin(q)*r*.65;
+  g.globalAlpha=(1-t)**2*(.88-i*.045);g.lineWidth=1.5;
+  g.beginPath();
+  if(form==='rain'){g.moveTo(px-1,py-9*t);g.quadraticCurveTo(px-5,py+2,px,py+5);g.quadraticCurveTo(px+5,py+2,px-1,py-9*t);g.fill()}
+  else if(form==='storm'){g.moveTo(px-7,py+3);g.lineTo(px-2,py-4);g.lineTo(px+1,py+1);g.lineTo(px+8,py-7);g.stroke()}
+  else if(form==='dusk'||form==='chaos'){g.moveTo(px,py);g.quadraticCurveTo(px-8,py-6,px-1,py-8);g.quadraticCurveTo(px+8,py-4,px,py);g.fill()}
+  else if(form==='sun'){g.moveTo(px-4*Math.cos(q),py-4*Math.sin(q));g.lineTo(px+5*Math.cos(q),py+5*Math.sin(q));g.stroke()}
+  else {g.ellipse(px,py,2.4*(1-t)+.7,1.7, q,0,Math.PI*2);g.fill()}
+ }
+ g.restore();
+}
