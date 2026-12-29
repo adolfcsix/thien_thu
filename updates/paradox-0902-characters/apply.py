@@ -156,6 +156,8 @@ once("Chọn nhóm và vật phẩm." if "Chọn nhóm và vật phẩm." in s e
 # Last stylesheet wins over original responsive offsets, retaining their
 # 44px hit targets and separate desktop/mobile layout.
 once('</style><body>','</style><style>'+ (HERE/'ui95.css').read_text()+'</style><body>')
+from expedition import expedition_patch
+s=expedition_patch(s,HERE)
 p.write_text(s)
 # Rebuild release exactly like the previous candidate, preserving other games.
 catpath=ROOT/'integration/games.json';cat=read(catpath);assert cat['hubVersion']=='1.35.11'
