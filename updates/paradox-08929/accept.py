@@ -36,7 +36,7 @@ try:
             page.goto(url,wait_until='domcontentloaded')
             card=page.locator('#featured [data-game-id=paradox]')
             card.wait_for()
-            assert '0.90.0' in card.inner_text(),card.inner_text()
+            assert '0.90.1' in card.inner_text(),card.inner_text()
             assert page.locator('#spotDots button').count()==5
             wait(page,"navigator.serviceWorker.controller && navigator.serviceWorker.controller.scriptURL.endsWith('/sw.js')")
             page.evaluate("(ns)=>localStorage.setItem(ns+'paradox-trials41',JSON.stringify({unlocked:21,deaths:19,best:{20:{seconds:78.3,deaths:2}}}))",ns)
