@@ -34,6 +34,10 @@ def lobby_patch(s,HERE,standalone=False):
  once("if(!CHIP_MODE)return AdvancedCombat.damage(k,p,mode,counter,recovery);","if(!CHIP_MODE)return Talents98.damage(AdvancedCombat.damage(k,p,mode,counter,recovery));")
  once("return Math.round(base*a.dmg*(mode==='skill'?a.mult:1))","return Talents98.damage(Math.round(base*a.dmg*(mode==='skill'?a.mult:1)))")
  once('s.talentUntil92=s.t+24;','s.talentUntil92=s.t+Talents98.cooldown();')
+ once("actionRes95(talentResource92())+', hồi 24 giây.'","actionRes95(talentResource92())+', hồi '+Talents98.cooldown()+' giây.'")
+ once('hồi 8 máu và 12 tinh thần. Cần nơi','hồi 8 máu cơ bản và 12 tinh thần. Bổ trợ Dưỡng sức tăng thêm 3 máu. Cần nơi')
+ once('hồi 8 máu, 12 tinh thần. Không thay thế','hồi 8 máu cơ bản, 12 tinh thần (Dưỡng sức +3 máu). Không thay thế')
+
  once("Hồi chiêu 24 giây. '+effect", "Hồi chiêu '+Talents98.cooldown()+' giây. '+effect")
  once('s.hp+Field96.hp','s.hp+Talents98.restHP()')
  once("notice('Nghỉ xong · +8 máu, +12 tinh thần.')","notice('Nghỉ xong · +'+Talents98.restHP()+' máu, +12 tinh thần.')")
