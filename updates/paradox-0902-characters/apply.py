@@ -90,7 +90,7 @@ a=s.index('  if(t<1){g.save();g.strokeStyle=color;',s.index('function drawSkills
 b=s.index('metrics.skillImpactFxFrames=',a)
 s=s[:a]+"""  if(t<1){const e=1-(1-t)**3;g.save();g.translate(x,y);g.rotate(angle);g.fillStyle=color;g.strokeStyle=color;g.lineCap='round';
   for(let i=0;i<(renderQuality>24?3:2);i++){const r=12+e*23+i*5,start=-1.75+e*.95+i*.13,end=start+1.75;g.globalAlpha=(1-t)**2*(.91-i*.12);g.beginPath();g.arc(0,0,r,start,end);g.quadraticCurveTo(r*.42,r*.25,r*.53*Math.cos(start),r*.53*Math.sin(start));g.closePath();g.fill()}
-  g.globalAlpha=(1-t)*.8;g.lineWidth=1.6;g.beginPath();for(let i=0;i<(renderQuality>24?6:3);i++){const q=-1.2+i*.52,r=8+e*31;g.moveTo(Math.cos(q)*r,Math.sin(q)*r);g.lineTo(Math.cos(q)*(r+6*(1-t)),Math.sin(q)*(r+6*(1-t)))}g.stroke();g.restore();"""+s[b:]
+  g.globalAlpha=(1-t)*.8;g.lineWidth=1.6;g.beginPath();for(let i=0;i<(renderQuality>24?6:3);i++){const q=-1.2+i*.52,r=8+e*31;g.moveTo(Math.cos(q)*r,Math.sin(q)*r);g.lineTo(Math.cos(q)*(r+6*(1-t)),Math.sin(q)*(r+6*(1-t)))}g.stroke();g.restore();formAccents92(f,t,x,y,angle);"""+s[b:]
 once("combatSkill88:role==='moon'?'Ảnh kích · Z':'Phân tích · Z'","combatSkill88:role==='chip'?text.replace(' / ',' · '):role==='moon'?'Ảnh kích · Z':'Phân tích · Z'")
 once('drawMouseGoal90(cx,cy);drawSkills90(cx,cy);','drawMouseGoal90(cx,cy);drawSkills90(cx,cy);drawTalent92(cx,cy);')
 once("window.__survival={mouseNavigation:","window.__survival={character92:()=>({profile:{...profile()},skill:activeSkill92(),talent:talent92(),talentRemaining:talentRemaining92(),scholar:Scholar92.status()}),mouseNavigation:")
