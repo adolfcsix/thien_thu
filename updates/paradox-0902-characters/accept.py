@@ -29,6 +29,20 @@ try:
    p.keyboard.press('k');wait(p,"__survival.character92().talentRemaining>0&&(__survival.metrics().talentCasts92||0)>0")
    assert p.evaluate('__survival.snapshot().talentGuard92>__survival.snapshot().t')
    snap(p,mode+'-ward')
+   # Touch and desktop both retain the 44px acceptance gate, including K.
+   p.locator('#actionsExpand29').click()
+   boxes=p.evaluate("""()=>[...document.querySelectorAll('#actions button')].map(b=>{const r=b.getBoundingClientRect();return {id:b.id,x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,bottom:r.bottom}})""")
+   assert len(boxes)==12 and all(b['w']>=44 and b['h']>=44 and b['x']>=0 and b['y']>=0 and b['right']<=w+1 and b['bottom']<=h+1 for b in boxes),boxes
+   talent=next(b for b in boxes if b['id']=='talent92')
+   assert all(b['id']=='talent92' or min(b['right'],talent['right'])<=max(b['x'],talent['x'])+1 or min(b['bottom'],talent['bottom'])<=max(b['y'],talent['y'])+1 for b in boxes),boxes
+   snap(p,mode+'-expanded')
+   p.locator('#actionsExpand29').click()
+   assert not p.locator('#talent92').is_visible()
+   p.locator('#pause').click();p.locator('#guideOpen91').click();p.locator('#guideTabs91 [data-guide=combat]').click()
+   expect(p.locator('#liveSkills94')).to_contain_text('Ấn hộ tri thức')
+   assert p.locator('#liveSkills94 .skillrow94').count()==4
+   snap(p,mode+'-live-skills')
+
    p.goto(url+'?character=chip');wait(p,"window.__survival&&__survival.roster().id==='chip'&&__survival.roster().asset.drawn>0")
    seed=p.evaluate('__survival.snapshot()');base=p.evaluate('__survival.character92()');key=p.evaluate('__survival.roster().saveKey')
    ctx.close()
@@ -38,6 +52,8 @@ try:
     ctx.add_init_script("localStorage.setItem("+json.dumps(key)+","+json.dumps(json.dumps(seed))+")")
     p=ctx.new_page();p.on('pageerror',lambda e:errors.append(str(e)));p.set_default_timeout(90000)
     p.goto(url+'?character=chip');wait(p,f"window.__survival&&__survival.roster().form==='{form}'&&__survival.roster().asset.last?.form==='{form}'")
+    wait(p,f"document.querySelector('#combatSkill88').dataset.art94==='{form}'")
+    assert p.evaluate("getComputedStyle(document.querySelector('#combatSkill88'),'::before').backgroundImage.includes('data:image/svg+xml')")
     if form!='base':
      stats=p.evaluate('__survival.character92()');assert stats['skill']['name']!=base['skill']['name']
      wait(p,"__survival.roster().asset.last.bodyHeight>0")
@@ -56,6 +72,12 @@ try:
     p.goto(url+'?character=chip');wait(p,"window.__survival&&__survival.roster().asset.drawn>0")
     assert time<=p.evaluate('__survival.snapshot().t')<time+10
     snap(p,mode+'-lighting-'+label)
+    if label=='dusk':
+     expect(p.locator('#hudPhase90')).to_have_attribute('data-risk94','warn')
+     p.locator('#worldDetail90 summary').click()
+     expect(p.locator('#survivalAlert94')).to_contain_text('chuẩn bị đuốc')
+     snap(p,mode+'-dusk-warning')
+
     ctx.close()
    assert not errors,errors
    print('PASS',args.engine,mode,'scholar overlay, ward, six Chip forms')
