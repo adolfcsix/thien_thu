@@ -3,7 +3,7 @@ import re
 
 HTML = '''
 <div id="bagShade100" hidden aria-hidden="true"></div><section id="bagPanel100" hidden aria-label="Túi hành trang"><header class="bagTop100"><div><h2>Hành trang <span id="bagSpace100"></span></h2><small>Thời gian vẫn trôi</small></div><button id="bagClose100" type="button" aria-label="Đóng túi">×</button></header>
-<div class="bagBody100"><div class="bagLeft100"><div id="bagEquip100" class="bagEquip100"></div><div class="bagTools100"><select id="bagFilter100" aria-label="Lọc túi đồ"><option value="all">Tất cả</option><option value="food">Thức ăn</option><option value="gear">Trang bị</option><option value="utility">Vật dụng</option><option value="material">Vật liệu</option></select><button id="bagSort100" type="button" aria-pressed="false">A–Z</button></div><div id="bagGrid100" class="bagGrid100"></div></div>
+<div class="bagBody100"><div class="bagLeft100"><div id="bagEquip100" class="bagEquip100"></div><div class="bagTools100"><select id="bagFilter100" aria-label="Lọc túi đồ"><option value="all">Tất cả</option><option value="food">Thức ăn</option><option value="gear">Trang bị</option><option value="utility">Vật dụng</option><option value="material">Vật liệu</option></select><button id="bagSort100" type="button" aria-pressed="false">A–Z</button><button id="bagQuick100" type="button" aria-pressed="false" title="Mở hoặc thu gọn thanh đồ nhanh">Thanh nhanh</button></div><div id="bagGrid100" class="bagGrid100"></div></div>
 <div class="bagRight100"><div id="bagDetail100" class="bagDetail100"><div class="bagItem100"><i id="bagArt100"></i><div><strong id="bagName100">Chọn vật phẩm</strong><small id="bagAmount100"></small></div></div><p id="bagExplain100"></p><div id="bagStats100" class="bagStats100"></div><div class="bagAction100"><button id="bagUse100" type="button">Dùng</button><button id="bagRecipes100" type="button">Công thức</button></div><div class="bagAction100 bagDrop100"><button id="bagDropOne100" type="button">Thả 1</button><button id="bagDropStack100" type="button">Thả chồng</button></div></div>
 <section class="bagUpgrade100"><div><strong id="bagUpgradeTitle100">Gia cố túi</strong><small id="bagUpgradeHint100"></small></div><div id="bagUpgradeMats100"></div><button id="bagUpgrade100" type="button">Mở rộng +8 ô</button></section><p id="bagMsg100" role="status"></p></div></div></section>
 '''
@@ -44,7 +44,7 @@ function fitPickup100(d){for(let n=d.n;n>0;n--)if(canAdd(d.k,n))return n;return 
 let bagFocus100=null,bagSorted100=false,bagGridKey100='',bagDetailKey100='',bagEquipKey100='',bagUpgradeKey100='';
 function bagIsOpen100(){return !$('bagPanel100').hidden}
 function bagClose100(){if(!bagIsOpen100())return;$('bagPanel100').hidden=true;$('bagShade100').hidden=true;$('bagCount').setAttribute('aria-expanded','false');clear()}
-function bagToggle100(){if(bagIsOpen100()){bagClose100();return}if(paused||lobbyOpen98||s.dead||placement||transition||leavingMode||pageSuspended)return;clear();$('craft').hidden=true;$('actionHelp95').hidden=true;$('bagPanel100').hidden=false;$('bagShade100').hidden=false;$('bagCount').setAttribute('aria-expanded','true');bagFocus100=selected&&has(selected)?selected:Object.keys(s.inv).find(k=>has(k))||null;$('bagMsg100').textContent='';bagRefresh100(true)}
+function bagToggle100(){if(bagIsOpen100()){bagClose100();return}if(paused||lobbyOpen98||s.dead||placement||transition||leavingMode||pageSuspended)return;clear();$('craft').hidden=true;$('actionHelp95').hidden=true;$('bagPanel100').hidden=false;$('bagShade100').hidden=false;$('bagCount').setAttribute('aria-expanded','true');$('bagQuick100').setAttribute('aria-pressed',String($('inventory').classList.contains('expanded')));bagFocus100=selected&&has(selected)?selected:Object.keys(s.inv).find(k=>has(k))||null;$('bagMsg100').textContent='';bagRefresh100(true)}
 function bagArt100(k){return k?artImage95(k):''}
 function bagRefresh100(force=false){
  if(!bagIsOpen100())return;if(paused||lobbyOpen98||s.dead||placement||leavingMode){bagClose100();return}
@@ -73,13 +73,13 @@ function upgradeBag100(){
  poseAction('craft',.5);notice('Túi đã gia cố · 24 ô');uiText95($('bagMsg100'),'Đã mở rộng túi lên 24 ô.');hud();return true
 }
 function bagInit100(){
- $('bagClose100').onclick=bagClose100;$('bagShade100').onclick=bagClose100;$('bagFilter100').onchange=()=>bagRefresh100(true);$('bagSort100').onclick=()=>{bagSorted100=!bagSorted100;$('bagSort100').setAttribute('aria-pressed',String(bagSorted100));bagRefresh100(true)};
+ $('bagClose100').onclick=bagClose100;$('bagShade100').onclick=bagClose100;$('bagQuick100').onclick=()=>{$('inventory').classList.toggle('expanded');$('bagQuick100').setAttribute('aria-pressed',String($('inventory').classList.contains('expanded')))};$('bagFilter100').onchange=()=>bagRefresh100(true);$('bagSort100').onclick=()=>{bagSorted100=!bagSorted100;$('bagSort100').setAttribute('aria-pressed',String(bagSorted100));bagRefresh100(true)};
  $('bagPanel100').addEventListener('click',e=>{const b=e.target.closest('[data-bag100]');if(!b)return;bagFocus100=b.dataset.bag100;$('bagMsg100').textContent='';bagRefresh100(true)});
  $('bagUse100').onclick=()=>{if(!bagFocus100||busy100())return;selected=bagFocus100;useSelected();bagRefresh100()};
  $('bagRecipes100').onclick=()=>{if(bagFocus100){const k=bagFocus100;bagClose100();openRecipesFor100(k)}};
  const drop=n=>{const k=bagFocus100;if(!k||busy100())return;const count=dropCount100(k,n);if(!count)return;if((count>1||items[k].uses&&(s.equip===k||s.armor===k||s.clothing===k))&&!confirm('Thả '+count+' '+names[k]+' xuống đất?'))return;selected=k;dropItem(count);bagRefresh100()};
  $('bagDropOne100').onclick=()=>drop(1);$('bagDropStack100').onclick=()=>{if(bagFocus100)drop(items[bagFocus100].max)};
- $('bagUpgrade100').onclick=upgradeBag100;$('bagCount').setAttribute('aria-label','Mở hành trang / I');$('bagCount').setAttribute('aria-expanded','false');
+ $('bagUpgrade100').onclick=upgradeBag100;$('bagCount').setAttribute('aria-label','Mở hành trang / I');$('bagCount').title='Hành trang / I';$('bagCount').setAttribute('aria-expanded','false');
 }
 // Recipe index supports typed search, material cross-reference and pinned recipes.
 let craftQuery100='',craftMat100=null,craftPinsOnly100=false,craftPins100=new Set(),batchQty100=new Map();
@@ -141,10 +141,10 @@ def workbench_patch(s):
  once('Túi giới hạn 16 ô. Chạm vật phẩm để chọn; chọn đồ rồi Dùng để trang bị hoặc sử dụng. Thả vật phẩm không cần hoặc chuyển vào rương.','Túi bắt đầu với 16 ô. Chạm biểu tượng túi hoặc I trên PC để xem đồ, lọc, thả chồng và xem công thức dùng vật liệu. Gia cố lên 24 ô bằng 6 cỏ, 2 dây, 2 ván khi gần bàn nghiên cứu. Thanh nhanh vẫn chọn và trang bị trực tiếp.')
  once('PC: WASD / phím mũi tên hoặc','PC: I mở hành trang; WASD / phím mũi tên hoặc')
  # Context-sensitive selected-art and gather target, derived from the existing HUD query.
- once("name=useCaption95(selected)+' '+names[selected];key='use';","name=useCaption95(selected)+' '+names[selected];key=Art95.itemUrl(selected)?'item:'+selected:'use';")
+ once("name=useCaption95(selected)+' '+names[selected];key='use';","name=useCaption95(selected)+' '+names[selected];key=Art95.itemUrl(selected)?.includes('data:image/png;base64,')?'item:'+selected:'use';")
  once('function actionHUD95(){','let gatherContext100=null;\nfunction actionHUD95(drop=null){gatherContext100=drop&&!focusId?drop.k:near?.k||null;')
  once('combatWeapon(),s.armor,s.clothing,$(\'actionsExpand29\')','combatWeapon(),s.armor,s.clothing,gatherContext100,$(\'actionsExpand29\')')
- once("if(id==='attack'){const w=combatWeapon();","if(id==='gather'&&gatherContext100){const k=gatherContext100;name='Thu thập '+(names[k]||k);body=base+' Mục tiêu: '+(names[k]||k)+'.';if(Art95.itemUrl(k))key='item:'+k}\n if(id==='attack'){const w=combatWeapon();")
+ once("if(id==='attack'){const w=combatWeapon();","if(id==='gather'&&gatherContext100){const k=gatherContext100;name='Thu thập '+(names[k]||k);body=base+' Mục tiêu: '+(names[k]||k)+'.';if(Art95.itemUrl(k)?.includes('data:image/png;base64,'))key='item:'+k}\n if(id==='attack'){const w=combatWeapon();")
  once("actionHUD95()}","actionHUD95(drop)}")
  once("window.__survival={world99:","window.__survival={workbench100:()=>({bagOpen:bagIsOpen100(),capacity:bagCapacity100(),upgraded:s.bagUpgrade100===1,material:craftMat100,pins:[...craftPins100]}),world99:")
  return s
