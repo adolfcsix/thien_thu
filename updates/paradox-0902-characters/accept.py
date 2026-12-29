@@ -147,6 +147,7 @@ try:
     button=p.locator('[data-recipe="'+item+'"]')
     expect(button).to_be_enabled()
     row=p.locator('.recipe95').filter(has=p.locator('[data-inspect95="'+item+'"]'))
+    row.scroll_into_view_if_needed()
     img=row.locator('.recipeArt95 img')
     assert img.evaluate("async i=>{await i.decode();return i.naturalWidth===112&&i.src.startsWith('data:image/png;base64,')}")
     p.locator('[data-inspect95="'+item+'"]').click()
