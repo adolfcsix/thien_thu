@@ -135,8 +135,23 @@ try:
                 assert not frame.locator('#worldInfo90').is_visible()
             check_world_hud('sun')
             snap(page,name+'-illustrated-world-hud')
+            def check_action_images():
+                # Both original vector HUD symbols and new embedded raster
+                # illustrations are valid. Test actual decode, not just URL text.
+                images=frame.evaluate("""async()=>{const bs=[...document.querySelectorAll('#actions button')].filter(b=>b.getBoundingClientRect().width>0);
+                  return await Promise.all(bs.map(async b=>{const bg=getComputedStyle(b,'::before').backgroundImage;
+                    const uri=bg.startsWith('url("')&&bg.endsWith('")')?bg.slice(5,-2):'';
+                    const valid=uri.startsWith('data:image/svg+xml,')||uri.startsWith('data:image/png;base64,');
+                    if(!valid)return {id:b.id,ok:false};
+                    const im=new Image();im.src=uri;
+                    try{await im.decode();return {id:b.id,ok:im.naturalWidth>0&&im.naturalHeight>0,raster:uri.startsWith('data:image/png;base64,')}}
+                    catch(e){return {id:b.id,ok:false,error:String(e)}}
+                  }))}""")
+                assert len(images)==8 and all(x['ok'] for x in images),images
+                assert all(next(x for x in images if x['id']==id)['raster'] for id in ('gather','useItem','attack','dodge88','craftBtn')),images
             def check_icons():
-                assert frame.evaluate("""()=>{const bs=[...document.querySelectorAll('#actions button')],visible=bs.filter(b=>b.getBoundingClientRect().width>0);return bs.length===12&&visible.length===8&&visible.every(b=>{const r=b.getBoundingClientRect(),s=getComputedStyle(b,'::before');return r.width>=44&&r.height>=44&&r.left>=0&&r.top>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1&&s.backgroundImage.includes('data:image/svg+xml')&&!!b.getAttribute('aria-label')})}""")
+                assert frame.evaluate("""()=>{const bs=[...document.querySelectorAll('#actions button')],visible=bs.filter(b=>b.getBoundingClientRect().width>0);return bs.length===12&&visible.length===8&&visible.every(b=>{const r=b.getBoundingClientRect(),s=getComputedStyle(b,'::before');return r.width>=44&&r.height>=44&&r.left>=0&&r.top>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1&&(s.backgroundImage.includes('data:image/svg+xml')||s.backgroundImage.includes('data:image/png;base64,'))&&!!b.getAttribute('aria-label')})}""")
+                check_action_images()
             def check_expanded():
                 frame.locator('#actionsExpand29').click()
                 assert frame.locator('#actionsExpand29').get_attribute('aria-expanded')=='true'
@@ -145,7 +160,8 @@ try:
                 frame.locator('#actionsExpand29').click()
                 assert frame.locator('#actionsExpand29').get_attribute('aria-expanded')=='false'
             def check_desktop():
-                assert frame.evaluate("""()=>{const root=document.documentElement,visible=[...document.querySelectorAll('#actions button')].filter(b=>b.getBoundingClientRect().width>0);return root.dataset.controls29==='text'&&root.dataset.touch29==='false'&&getComputedStyle(document.querySelector('#joy')).display==='none'&&getComputedStyle(document.querySelector('#pcHints90')).display==='flex'&&visible.map(b=>b.id).sort().join(',')==='actionsExpand29,attack,combatSkill88,craftBtn,dodge88,gather,switch,useItem'&&visible.every(b=>{const r=b.getBoundingClientRect(),art=getComputedStyle(b,'::before'),label=getComputedStyle(b,'::after');return r.width>0&&r.height>=44&&r.left>=0&&r.right<=innerWidth+1&&art.backgroundImage.includes('data:image/svg+xml')&&!!b.dataset.pcCaption90&&label.content!=='none'&&!!b.getAttribute('aria-label')})}""")
+                assert frame.evaluate("""()=>{const root=document.documentElement,visible=[...document.querySelectorAll('#actions button')].filter(b=>b.getBoundingClientRect().width>0);return root.dataset.controls29==='text'&&root.dataset.touch29==='false'&&getComputedStyle(document.querySelector('#joy')).display==='none'&&getComputedStyle(document.querySelector('#pcHints90')).display==='flex'&&visible.map(b=>b.id).sort().join(',')==='actionsExpand29,attack,combatSkill88,craftBtn,dodge88,gather,switch,useItem'&&visible.every(b=>{const r=b.getBoundingClientRect(),art=getComputedStyle(b,'::before'),label=getComputedStyle(b,'::after');return r.width>0&&r.height>=44&&r.left>=0&&r.right<=innerWidth+1&&(art.backgroundImage.includes('data:image/svg+xml')||art.backgroundImage.includes('data:image/png;base64,'))&&!!b.dataset.pcCaption90&&label.content!=='none'&&!!b.getAttribute('aria-label')})}""")
+                check_action_images()
             if not touch: check_desktop()
             if not touch:
                 bag_art=frame.evaluate("""()=>[...document.querySelectorAll('#bagCount,#bagTools button:not([hidden])')].map(b=>({id:b.id,art:getComputedStyle(b,'::before').backgroundImage,visible:b.getBoundingClientRect().width>0}))""")
