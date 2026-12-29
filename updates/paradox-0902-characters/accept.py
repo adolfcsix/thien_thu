@@ -132,7 +132,7 @@ try:
    # Actual new crafting, equipment, rest animation and recovery. Use a
    # deterministic, valid save with resources rather than manipulating the game.
    player='tut' if touch else 'chip'
-   fixture=dict(tut_seed if touch else seed,seed=1,t=60,bodyTemp=32,wet=0,hp=60,san=55,food=92,restUntil=0,torch=0,inv={'grass':12,'twig':4,'rope':2,'board':1},stations=[{'x':2048,'y':2020}],x=2048,y=2048,equip=None,armor=None,clothing=None,known=[],talentUntil92=0,talentGuard92=0,talentRush92=0)
+   fixture=dict(tut_seed if touch else seed,seed=1,t=60,bodyTemp=32,wet=0,hp=60,san=55,food=92,restUntil=0,torch=14,inv={'grass':12,'twig':4,'rope':2,'board':1},stations=[{'x':2048,'y':2020}],x=2048,y=2048,equip=None,armor=None,clothing=None,known=[],talentUntil92=0,talentGuard92=0,talentRush92=0)
    if not touch: fixture['chipForm']='base'
    save_key=tut_key if touch else key
    ctx=browser.new_context(viewport={'width':w,'height':h},has_touch=touch,device_scale_factor=1)
@@ -142,6 +142,13 @@ try:
    assert p.evaluate('__survival.snapshot().seed')==1
    assert p.evaluate('__survival.expedition96().recipeCount')==68
    assert p.evaluate('__survival.expedition96().blocked')==''
+   # Torch countdown must not recreate or detach an existing inventory slot.
+   wait(p,"!!document.querySelector('#inventory [data-item=grass]')")
+   p.evaluate("window.__qaSlot97=document.querySelector('#inventory [data-item=grass]')")
+   oldticks=p.evaluate("__survival.metrics().inventoryTorchTicks97||0")
+   wait(p,f"(__survival.metrics().inventoryTorchTicks97||0)>{oldticks}")
+   assert p.evaluate("window.__qaSlot97===document.querySelector('#inventory [data-item=grass]')")
+   assert p.evaluate("__survival.metrics().inventoryLiveSlots97") == 4
    p.locator('#craftBtn').click()
    for item in ('travelMat','trailCloak'):
     button=p.locator('[data-recipe="'+item+'"]')
@@ -154,6 +161,11 @@ try:
     snap(p,mode+'-expedition-'+item)
     button.click();wait(p,"__survival.snapshot().inv."+item+"===1")
    p.locator('#craftClose95').click()
+   # Original crafting auto-equips; a real inventory click toggles it off.
+   assert p.locator('#inventory [data-item="trailCloak"]').evaluate("e=>e.classList.contains('equipped')")
+   assert p.evaluate('__survival.snapshot().clothing')=='trailCloak'
+   p.locator('#inventory [data-item="trailCloak"]').click()
+   wait(p,"__survival.snapshot().clothing===null")
    p.locator('#inventory [data-item="trailCloak"]').click()
    wait(p,"__survival.snapshot().clothing==='trailCloak'")
    assert p.evaluate('__survival.snapshot().tools.trailCloak[0]')==70
