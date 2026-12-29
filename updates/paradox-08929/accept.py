@@ -129,7 +129,7 @@ try:
                 frame.locator('#actionsExpand29').click()
                 assert frame.locator('#actionsExpand29').get_attribute('aria-expanded')=='false'
             def check_desktop():
-                assert frame.evaluate("""()=>{const root=document.documentElement,visible=[...document.querySelectorAll('#actions button')].filter(b=>b.getBoundingClientRect().width>0);return root.dataset.controls29==='text'&&root.dataset.touch29==='false'&&getComputedStyle(document.querySelector('#joy')).display==='none'&&getComputedStyle(document.querySelector('#pcHints90')).display==='flex'&&visible.map(b=>b.id).sort().join(',')==='actionsExpand29,attack,combatSkill88,craftBtn,dodge88,gather,switch,useItem'&&visible.every(b=>{const r=b.getBoundingClientRect();return r.width>0&&r.height>=44&&r.left>=0&&r.right<=innerWidth+1})}""")
+                assert frame.evaluate("""()=>{const root=document.documentElement,visible=[...document.querySelectorAll('#actions button')].filter(b=>b.getBoundingClientRect().width>0);return root.dataset.controls29==='text'&&root.dataset.touch29==='false'&&getComputedStyle(document.querySelector('#joy')).display==='none'&&getComputedStyle(document.querySelector('#pcHints90')).display==='flex'&&visible.map(b=>b.id).sort().join(',')==='actionsExpand29,attack,combatSkill88,craftBtn,dodge88,gather,switch,useItem'&&visible.every(b=>{const r=b.getBoundingClientRect(),art=getComputedStyle(b,'::before'),label=getComputedStyle(b,'::after');return r.width>0&&r.height>=44&&r.left>=0&&r.right<=innerWidth+1&&art.backgroundImage.includes('data:image/svg+xml')&&!!b.dataset.pcCaption90&&label.content!=='none'&&!!b.getAttribute('aria-label')})}""")
             if not touch: check_desktop()
             check_expanded()
             if touch:
@@ -168,6 +168,19 @@ try:
                 if abs(after['x']-start['x'])+abs(after['y']-start['y'])>1: break
             assert abs(after['x']-start['x'])+abs(after['y']-start['y'])>1
             assert after['t']>t
+            if not touch:
+                # A real mouse click on open world terrain moves the player.
+                # Use both click types, then ensure keyboard takes over.
+                for button in ('left','right'):
+                    before=frame.evaluate('__survival.snapshot()')
+                    goals=frame.evaluate('__survival.metrics().mouseGoals90||0')
+                    box=frame.locator('#world').bounding_box()
+                    frame.locator('#world').click(button=button,position={'x':box['width']/2+(-150 if button=='right' else 150),'y':box['height']/2},force=True)
+                    wait(frame,f"(__survival.metrics().mouseGoals90||0)>{goals}")
+                    wait(frame,f"Math.hypot(__survival.snapshot().x-{before['x']},__survival.snapshot().y-{before['y']})>6")
+                hold(page,'w',200)
+                wait(frame,"__survival.mouseNavigation()===null")
+                snap(page,name+'-mouse-navigation')
             snap(page,name+'-survival')
             wait(frame,"!__survival.combat().pending&&!__survival.combat().evading")
             frame.locator('#actionsExpand29').click()
