@@ -28,6 +28,9 @@ async function brokenPriorShell(){if(!self.registration.active)return false;try{
     return s
 
 UNIT_CASES = r"""
+test('recovery activation is restricted to its own route and no active game windows',async()=>{const h=harness();await h.event('install');assert.equal(h.skipped(),0);assert.equal((await h.rpc('RECOVER_SHELL',null,{url:scope+'index.html'})).ok,false);assert.equal(h.skipped(),0);h.clients.push({url:scope+game.entry});assert.equal((await h.rpc('RECOVER_SHELL',null,{url:scope+'recover.html'})).ok,false);assert.equal(h.skipped(),0);h.clients.length=0;assert.equal((await h.rpc('RECOVER_SHELL',null,{url:scope+'recover.html'})).ok,true);assert.equal(h.skipped(),1)});
+test('automatic emergency activation happens only with missing prior shell and no game window',async()=>{const oldShell='xi:'+scope+':shell:1.35.9',healthy=()=>new Map(['index.html','hub.js','catalog-data.js'].map(p=>[scope+p,new Response('prior')]));const a=harness({active:true,maps:new Map([[oldShell,healthy()]])});await a.event('install');assert.equal(a.skipped(),0);const b=harness({active:true,maps:new Map([[oldShell,new Map()]])});b.clients.push({url:scope+game.entry});await b.event('install');assert.equal(b.skipped(),0);const c=harness({active:true,maps:new Map([[oldShell,new Map()]])});await c.event('install');assert.equal(c.skipped(),1)});
+
 test('evicted shell with current network bytes recovers, unusable shell has independent recovery link',async()=>{const h=harness();await h.event('install');await h.event('activate');h.maps.delete(shellName(scope));const req={method:'GET',url:scope,mode:'navigate'};let r=await h.event('fetch',{request:req});assert.equal(r.status,200);assert.equal(r.headers.get('X-Xi-Shell-Version'),globalThis.XI_CATALOG.HUB_VERSION);h.setOnline(false);r=await h.event('fetch',{request:req});assert.equal(r.status,503);assert.match(await r.text(),/recover\.html/);assert.equal(await h.event('fetch',{request:{method:'GET',url:scope+'recover.html',mode:'navigate'}}),undefined);assert((await h.rpc('STATUS')).value.legacy)});
 """
 
@@ -47,7 +50,18 @@ def main():
             if p.is_file() and p not in (kit,tmp): z.write(p,p.relative_to(ROOT).as_posix())
         z.writestr('README.txt',readme)
     tmp.replace(kit)
-    p=ROOT/'tests/worker.test.js';p.write_text(p.read_text()+UNIT_CASES)
+    p=ROOT/'tests/foundation.test.js';t=p.read_text()
+    t=once(t,"classic update path, no forced takeover","classic update path, takeover limited to guarded recovery")
+    t=once(t,"assert(!sw.includes('skipWaiting'))","assert.equal(sw.match(/self\.skipWaiting\(\)/g).length,2);assert(sw.includes('if(recover&&await noGameWindows())await self.skipWaiting()'));assert(sw.includes(\"if(!await noGameWindows())throw Error('Đóng các tab trò chơi trước khi khôi phục');await self.skipWaiting()\"))")
+    p.write_text(t)
+    p=ROOT/'tests/worker.test.js';t=p.read_text()
+    t=once(t,"version=game.version}={})","version=game.version,active=false}={})")
+    t=once(t,"wrong='',claimed=false;","wrong='',claimed=false,skipped=0;")
+    t=once(t,"registration:{scope},clients:","registration:{scope,active:active?{}:null},async skipWaiting(){skipped++},clients:")
+    t=once(t,"async function rpc(type,id){let result;await event('message',{data:{type,id},ports:","async function rpc(type,id,source){let result;await event('message',{data:{type,id},source,ports:")
+    t=once(t,"claimed:()=>claimed};","claimed:()=>claimed,skipped:()=>skipped};")
+    p.write_text(t+UNIT_CASES)
+
     for rel in ('tests/browser.py','tools/verify-source.py'):
         p=ROOT/rel;assert '1.35.9' in p.read_text();p.write_text(p.read_text().replace('1.35.9','1.35.10'))
     assert all(h(p)==digest for p,digest in locked.items()),'Existing games changed'
