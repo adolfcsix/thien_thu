@@ -143,6 +143,47 @@ try:
    p.reload();p.wait_for_function("window.__survival&&__survival.lobby98().open")
    assert p.evaluate('__survival.workbench100().capacity')==24
    assert p.evaluate('__survival.workbench100().pins')==['torch']
+   # Garden: genuine saved plot, explicit seeds, soil care, rotation and harvest.
+   garden=p.evaluate('__survival.snapshot()')
+   garden.update(t=60,hp=85,food=85,san=85,x=2048,y=2048,startSeason99=2,inv={'seed':2,'berryseed':2,'herbseed':2,'water':2,'compost':2,'herb':2},buildSeq=1,buildings=[dict(id=1,k='plot',x=2112,y=2048,hp=80,planted=False,growth=0,moisture=20,nutrients=20,pest=40,lastCrop='crop',repeatCrop=2)],equip=None,armor=None,clothing=None)
+   garden['tools']={k:[] for k in garden['tools']};garden['freshness']={k:[] for k in garden['freshness']}
+   if 'herb' in garden['freshness']:garden['freshness']['herb']=[600,600]
+   garden['endgame']=dict(year=0,day=0,seconds=0,settled=False,mask=0,years=0,claimed=0)
+   p.evaluate("([key,v])=>localStorage.setItem(key,JSON.stringify(v))",[key,garden])
+   p.reload();p.wait_for_function("window.__survival&&__survival.lobby98().open")
+   assert p.evaluate('__survival.snapshot().buildings[0].k')=='plot'
+   p.locator('#lobbyPlay98').click();p.wait_for_function("__survival.metrics().steps>0")
+   expect(p.locator('#plotJournal101')).to_be_visible();p.locator('#plotJournal101').click()
+   expect(p.locator('#plotPanel101')).to_be_visible()
+   expect(p.locator('[data-plot-action=berryseed] small')).to_contain_text('Hợp mùa')
+   p.screenshot(path=str(out/f'{args.engine}-{mode}-garden-empty.png'))
+   p.locator('[data-plot-action=water]').click()
+   assert p.evaluate('__survival.snapshot().inv.water')==1
+   assert p.evaluate('__survival.snapshot().buildings[0].moisture')>=74
+   p.locator('[data-plot-action=compost]').click()
+   assert p.evaluate('__survival.snapshot().inv.compost')==1
+   p.locator('[data-plot-action=berryseed]').click()
+   plot=p.evaluate('__survival.snapshot().buildings[0]')
+   assert plot['planted'] and plot['cropKind']=='berry' and plot['pest']<16
+   assert p.evaluate('__survival.snapshot().inv.berryseed')==1
+   expect(p.locator('[data-plot-action=seed]')).to_be_disabled()
+   p.screenshot(path=str(out/f'{args.engine}-{mode}-garden-growing.png'))
+   p.keyboard.press('Escape');expect(p.locator('#plotPanel101')).to_be_hidden()
+   p.locator('#pause').click()
+   mature=p.evaluate('__survival.snapshot()');mature['buildings'][0].update(growth=100,moisture=70,nutrients=80,pest=10)
+   p.evaluate("([key,v])=>localStorage.setItem(key,JSON.stringify(v))",[key,mature])
+   p.reload();p.wait_for_function("window.__survival&&__survival.lobby98().open");p.locator('#lobbyPlay98').click()
+   p.locator('#plotJournal101').click();p.screenshot(path=str(out/f'{args.engine}-{mode}-garden-harvest.png'))
+   p.locator('[data-plot-action=harvest]').click()
+   assert p.evaluate('__survival.snapshot().inv.berry')==3
+   assert p.evaluate('__survival.snapshot().inv.berryseed')==2
+   assert p.evaluate('__survival.snapshot().buildings[0].lastCrop')=='berry'
+   assert not p.evaluate('__survival.snapshot().buildings[0].planted')
+   expect(p.locator('[data-plot-action=harvest]')).to_be_disabled()
+   p.locator('#plotClose101').click();p.locator('#pause').click()
+   p.reload();p.wait_for_function("window.__survival&&__survival.lobby98().open")
+   assert p.evaluate('__survival.snapshot().inv.berry')==3
+   assert p.evaluate('__survival.snapshot().buildings[0].lastCrop')=='berry'
    assert not errors,errors
    print(f'PASS {args.engine} {mode}: lobby zero simulation, three branches, prerequisites, save, effects, character separation, gameplay return')
    ctx.close()
