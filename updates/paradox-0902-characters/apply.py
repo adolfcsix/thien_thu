@@ -45,7 +45,7 @@ once('g.drawImage(im,f.x,f.y,f.w,f.h,s.x-f.anchor[0]*z,s.y-f.anchor[1]*z,f.w*z,f
 # uses precisely the old draw parameters. Never stretch in one axis.
 once('let drawn=0,last=null;','let drawn=0,last=null;const alignment92='+json.dumps(calib,separators=(',',':'))+';')
 once("const n=clip.frames[i],z=.57;ctx.save();ctx.translate(x,y);ctx.scale(p.face==='W'?-z:z,z);ctx.drawImage(entry.im,n%f.cols*A.tile,Math.floor(n/f.cols)*A.tile,A.tile,A.tile,-A.anchor[0],-A.anchor[1],A.tile,A.tile);ctx.restore();",
-"""const n=clip.frames[i],norm=(['idle','walk','run','stop'].includes(act)?alignment92[form]?.[n]:null),z=.57*(norm?.[0]||1),ax=norm?.[1]??A.anchor[0],ay=norm?.[2]??A.anchor[1];ctx.save();ctx.translate(x,y);ctx.scale(p.face==='W'?-z:z,z);ctx.drawImage(entry.im,n%f.cols*A.tile,Math.floor(n/f.cols)*A.tile,A.tile,A.tile,-ax,-ay,A.tile,A.tile);ctx.restore();""")
+"""const n=clip.frames[i],norm=(['idle','walk','run','stop'].includes(act)?alignment92[form]?.[n]:null),z=.57*(norm?.[0]||alignment92[form]?.formScale||1),ax=norm?.[1]??A.anchor[0],ay=norm?.[2]??A.anchor[1];ctx.save();ctx.translate(x,y);ctx.scale(p.face==='W'?-z:z,z);ctx.drawImage(entry.im,n%f.cols*A.tile,Math.floor(n/f.cols)*A.tile,A.tile,A.tile,-ax,-ay,A.tile,A.tile);ctx.restore();""")
 once('last={form,action:act,index:n,face:p.face}','last={form,action:act,index:n,face:p.face,scale:z,anchor:[ax,ay],bodyHeight:norm?norm[3]*z:null}')
 # Correct the gait timing bug: use Chip's actual walk/run action for both phase
 # distance and stop pose, rather than its unrelated legacy Tút persona.
@@ -95,6 +95,18 @@ s=s[:a]+"""  if(t<1){const e=1-(1-t)**3;g.save();g.translate(x,y);g.rotate(angle
 once("combatSkill88:role==='moon'?'Ảnh kích · Z':'Phân tích · Z'","combatSkill88:role==='chip'?text.replace(' / ',' · '):role==='moon'?'Ảnh kích · Z':'Phân tích · Z'")
 once('drawMouseGoal90(cx,cy);drawSkills90(cx,cy);','drawMouseGoal90(cx,cy);drawSkills90(cx,cy);drawTalent92(cx,cy);')
 once("window.__survival={mouseNavigation:","window.__survival={character92:()=>({profile:{...profile()},skill:activeSkill92(),talent:talent92(),talentRemaining:talentRemaining92(),scholar:Scholar92.status()}),mouseNavigation:")
+# Continuous solar lighting; keep night darkness and survival mechanics.
+# Cave masks still run with opacity=1, world day/night phases and DAY unchanged.
+lighting=(HERE/'lighting.js').read_text()
+once('function nightMask(cx,cy){',lighting+'\nfunction nightMask(cx,cy,opacity=1){if(opacity<=.0001)return;')
+once("q.globalCompositeOperation='source-over';g.drawImage(lightCanvas,0,0,W,H)}", "q.globalCompositeOperation='source-over';g.save();g.globalAlpha*=opacity;g.drawImage(lightCanvas,0,0,W,H);g.restore()}")
+once("let p=phase();if(p!=='day'){if(p==='night'){nightMask(cx,cy)}else{g.fillStyle='#583a2b55';g.fillRect(0,0,W,H)}}Atmosphere.veil(g,W,H,s.t,p,climate().weather,visualSeason,renderQuality);",
+"""const p=phase(),light=solar93(s.t);if(light.warm>.0001){g.fillStyle='rgba(88,58,43,'+light.warm+')';g.fillRect(0,0,W,H)}if(light.night>.0001)nightMask(cx,cy,light.night);Atmosphere.veil(g,W,H,s.t,'day',climate().weather,visualSeason,renderQuality,1-light.night);""")
+once("function veil(g,w,h,t,phase,weather,season=0,quality=30){if(phase==='night')return;", "function veil(g,w,h,t,phase,weather,season=0,quality=30,blend=1){if(phase==='night'||blend<=.0001)return;")
+once("*(phase==='dusk'?.8:1)*(quality===24?.7:1);g.drawImage(stamp", "*(phase==='dusk'?.8:1)*(quality===24?.7:1)*blend;g.drawImage(stamp")
+once("const p=phase(),part=s.t%DAY/DAY,angle=(part/.77)*Math.PI,length=p==='dusk'?1.65:p==='night'?.6:.8+Math.abs(part-.28)*1.5;g.save();g.globalAlpha=p==='night'?.32:visualSeason===1?.7:1;",
+"""const part=s.t%DAY/DAY,angle=(part-.28)*Math.PI*2,light=solar93(s.t),length=(1.15+.35*Math.cos((part-.02)*Math.PI*2))*(1-light.night)+.6*light.night;g.save();g.globalAlpha=(visualSeason===1?.7:1)*(1-light.night)+.32*light.night;""")
+once("window.__survival={character92:", "window.__survival={lighting93:(time=s.t)=>solar93(time),character92:")
 p.write_text(s)
 # Rebuild release exactly like the previous candidate, preserving other games.
 catpath=ROOT/'integration/games.json';cat=read(catpath);assert cat['hubVersion']=='1.35.11'
