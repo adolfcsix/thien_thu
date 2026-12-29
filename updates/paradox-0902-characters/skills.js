@@ -65,3 +65,41 @@ function formAccents92(f,t,x,y,angle){
  }
  g.restore();
 }
+
+// Original illustrated skill glyphs. Built once, reused across mobile and PC.
+const SkillArt94=(()=>{
+ const art={
+  base:'<path d="M32 20C16 6 5 24 12 42S30 58 32 55C48 59 62 42 53 26 47 14 39 16 32 20Z" fill="#f1a083"/><path d="M32 21Q28 8 43 8Q43 18 32 21Z" fill="#94c691"/>',
+  sun:'<circle cx="32" cy="32" r="14" fill="#efbe63"/><path d="M32 3V12M32 52v9M3 32h9M52 32h9M11 11l7 7M46 46l7 7M11 53l7-7M46 18l7-7" stroke="#ffe2a0" stroke-width="5"/>',
+  rain:'<path d="M32 5Q8 32 14 46Q23 65 40 54Q56 45 50 30Z" fill="#95cce3"/><path d="M23 32Q18 43 28 48" stroke="#e4f8ff" stroke-width="4" fill="none"/>',
+  storm:'<path d="M36 4 13 34H30L25 60 54 26H35Z" fill="#d3baff" stroke="#fcf1ff" stroke-width="2"/>',
+  dusk:'<path d="M45 7A26 26 0 1 0 56 43 22 22 0 0 1 45 7Z" fill="#ddafe6"/><path d="M48 13v17M40 21h16" stroke="#ffedff" stroke-width="3"/>',
+  chaos:'<path d="M13 41Q6 10 36 13Q58 15 50 37Q42 54 25 46Q12 37 30 26Q42 20 43 34" fill="none" stroke="#f3ae94" stroke-width="8"/><path d="M10 49l12 7 8-6" fill="none" stroke="#ffe4af" stroke-width="3"/>',
+  guard:'<path d="M32 6 53 15v20Q48 54 32 59 16 54 11 35V15Z" fill="#9eaf84"/><path d="M32 17v30M20 32h24" stroke="#f4e3b1" stroke-width="5"/>',
+  heal:'<path d="M32 56C22 47 5 38 9 23Q14 7 27 15L32 22 37 15Q50 7 55 23C59 38 42 47 32 56Z" fill="#dc9c95"/><path d="M32 27v16M24 35h16" stroke="#fff0c0" stroke-width="4"/>',
+  rush:'<path d="M12 43 34 10 48 11 38 34H54L31 59 30 42Z" fill="#c1d3a0"/><path d="M6 18h14M3 29h13M9 51h10" stroke="#f5e2aa" stroke-width="3"/>'
+ };
+ const urls={};for(const [k,v] of Object.entries(art))urls[k]='url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" stroke-linecap="round" stroke-linejoin="round" stroke="#51483c" stroke-width="2">'+v+'</svg>')+'")';
+ return urls;
+})();
+function skillArt94(el,key){if(el.dataset.art94===key)return;el.dataset.art94=key;el.style.setProperty('--control-icon29',SkillArt94[key]);el.style.setProperty('--pcArt90',SkillArt94[key])}
+function survivalPolish94(){
+ if(CHIP_MODE)skillArt94($('combatSkill88'),s.chipForm);
+ skillArt94($('talent92'),talent92().kind);
+ const alerts=[];
+ const risk=(id,value,critical,warning,msg)=>{const el=$(id),box=el.closest('.stat')||el,level=value<=critical?'danger':value<=warning?'warn':'';if(box.dataset.risk94!==level)box.dataset.risk94=level;if(level)alerts.push({level,msg})};
+ risk('hp',s.hp,25,45,'Máu thấp · dùng thuốc đắp hoặc món có hồi máu.');
+ risk('food',s.food,15,30,'Đói · chọn thức ăn rồi Ăn.');
+ risk('san',s.san,20,40,'Tinh thần thấp · nghỉ ngơi hoặc dùng món hồi tinh thần.');
+ const day=$('hudPhase90');if(day){const level=phase()==='dusk'?'warn':'';if(day.dataset.risk94!==level)day.dataset.risk94=level;if(level)alerts.push({level,msg:'Sắp tối · chuẩn bị đuốc hoặc lửa trại.'})}
+ const world=$('worldInfo90');if(world){let el=$('survivalAlert94');if(!el){el=document.createElement('div');el.id='survivalAlert94';el.className='small';world.append(el)}const txt=alerts.sort((a,b)=>(a.level==='danger'?-1:0)-(b.level==='danger'?-1:0)).slice(0,3).map(a=>a.msg).join(' · ');el.hidden=!txt;if(el.textContent!==txt)el.textContent=txt}
+}
+function guideSkillDetails94(root){
+ const card=document.createElement('section');card.className='guide-card91';card.id='liveSkills94';card.append(guideText91('h3','Kỹ năng hiện tại · '+profile().name));
+ const a=activeSkill92(),k=talent92(),resource=r=>r==='san'?'tinh thần':'độ no';
+ const cost=Number.isFinite(a.cost)?a.cost+' '+resource(a.resource)+' · ':'';
+ const effect=k.kind==='guard'?'Giảm 35% sát thương vật lý trong 6 giây':k.kind==='rush'?'Tăng 22% tốc độ trong 5 giây':'Hồi 10 máu';
+ const rows=[['combatSkill88',a.name+' · Z',cost+(Number.isFinite(a.wait)?'Hồi chiêu '+a.wait+' giây · ':'')+'Đòn chiến đấu, cần hướng về mục tiêu và đủ chỉ số.'],['talent92',k.talent+' · K',k.talentCost+' '+resource(talentResource92())+' · Hồi chiêu 24 giây. '+effect+'.'],['dodge88','Né · Shift','Né theo hướng di chuyển; tiêu hao độ no.'],['skill','Khảo sát · V','Kỹ năng sinh tồn, khác với đòn chiến đấu Z.']];
+ for(const [id,title,body] of rows){const row=document.createElement('div');row.className='skillrow94';const image=document.createElement('i');image.style.backgroundImage=getComputedStyle($(id),'::before').backgroundImage;const text=document.createElement('div');text.append(guideText91('strong',title),guideText91('p',body));row.append(image,text);card.append(row)}
+ root.append(card)
+}
