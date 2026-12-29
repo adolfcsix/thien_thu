@@ -94,6 +94,10 @@ try:
    p.locator('#lobbyPlay98').click();p.wait_for_function("__survival.metrics().steps>0")
    p.locator('#bagCount').click();expect(p.locator('#bagPanel100')).to_be_visible()
    assert p.evaluate('__survival.workbench100().capacity')==16
+   p.locator('#bagQuick100').click()
+   assert p.locator('#inventory').evaluate("e=>e.classList.contains('expanded')")
+   p.locator('#bagQuick100').click()
+   assert not p.locator('#inventory').evaluate("e=>e.classList.contains('expanded')")
    p.locator('#bagFilter100').select_option('food')
    assert p.locator('#bagGrid100 [data-bag100]').count()==1
    p.locator('#bagGrid100 [data-bag100=berry]').click()
