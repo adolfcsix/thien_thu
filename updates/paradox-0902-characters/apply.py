@@ -78,6 +78,24 @@ once('grid-template-areas:"feed eat scan" "dodge attack power" "gather use craft
 symbol='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M32 4 52 16v19Q50 50 32 60 14 50 12 35V16Z" fill="#af8e58" stroke="#f1db9c" stroke-width="3"/><path d="M32 13 36 26l13 6-13 4-4 14-4-14-13-4 13-6Z" fill="#fff2c2" stroke="#68543c" stroke-width="2"/></svg>'
 css='<style>#talent92{--control-icon29:url("data:image/svg+xml,'+quote(symbol)+'");--pcArt90:var(--control-icon29);--tile29:#4c5748;--edge29:#e0c78e;grid-area:talent}html[data-controls29="text"] #actions #talent92{grid-area:auto}#actions #talent92:disabled{opacity:.55}</style>'
 s=s.replace('</style>','</style>'+css,1)
+# The touch HUD is absolute-positioned, not a grid. Reserve a place above
+# the form switch for the new action; do not let static position place it
+# offscreen. Keep the original eight collapsed controls unchanged.
+polishcss='''<style>
+html[data-controls29="icons"] #actions #talent92{left:53px;right:auto;top:auto;bottom:calc(105px + var(--minor) + 8px)}
+@media(max-height:450px){html[data-controls29="icons"] #actions #talent92{left:48px;bottom:calc(90px + var(--minor) + 8px)}}
+.stat[data-risk94="warn"],#hudPhase90[data-risk94="warn"]{box-shadow:inset 0 -2px #cda76f}
+.stat[data-risk94="danger"]{box-shadow:inset 0 -2px #ee9381;background-color:#613b3066}
+#survivalAlert94{margin-top:6px;border-top:1px solid #bfa36b66;padding-top:6px;color:#f1cf99}
+.skillrow94{display:flex;align-items:center;gap:10px;margin-top:8px}
+.skillrow94 i{flex:0 0 40px;width:40px;height:40px;background-size:contain;background-position:center;background-repeat:no-repeat}
+.skillrow94 p{margin:3px 0 0}
+</style>'''
+# Put this after the existing responsive rules so the new absolute offsets win.
+once('</style><body>','</style>'+polishcss+'<body>')
+once('talentHUD92();','talentHUD92();survivalPolish94();')
+once("for(const [title,body] of GUIDE91[key])","if(key==='combat')guideSkillDetails94(root);for(const [title,body] of GUIDE91[key])")
+
 once("Chip dùng bộ chỉ số Sinh tồn chung; R đổi ngẫu nhiên hình thái, không lặp ngay.","Chip có chỉ số và kỹ năng riêng theo hình thái; R đổi ngẫu nhiên, không lặp ngay.")
 once("Mobile: dùng các nút kỹ năng, mở Thêm nếu nút bị ẩn.","K: kỹ năng bổ sung. Mobile: dùng các nút kỹ năng, mở Thêm để thấy K.")
 once("Chip: quả đào, R đổi hình thái ngẫu nhiên không lặp ngay.","Chip: quả đào, R đổi hình thái ngẫu nhiên không lặp ngay; từng hình thái có tốc độ, tiêu hao và chiêu riêng. K: kỹ năng bổ sung (hồi phục, phòng thủ hoặc tăng tốc).")
