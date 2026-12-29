@@ -41,8 +41,10 @@ try:
                 expect(frame.locator('#guideBody91')).to_contain_text(word)
                 assert frame.locator(f'#guideTabs91 [data-guide={key}]').get_attribute('aria-pressed')=='true'
                 if key=='craft':
-                    assert frame.locator('.guide-recipe91').count()==8
-                    assert frame.locator('.guide-recipe91 svg').count()>=8
+                    assert frame.locator('.guide-recipe91').count()==10
+                    assert frame.locator('.guide-recipe91 svg').count()>=10
+                    expect(frame.locator('.guide-recipe91').filter(has_text='Tấm nghỉ dã hành')).to_have_count(1)
+                    expect(frame.locator('.guide-recipe91').filter(has_text='Áo hành trình')).to_have_count(1)
                     frame.get_by_text('Công thức cơ bản',exact=True).scroll_into_view_if_needed()
                     page.screenshot(path=str(out/f'{args.engine}-{device}-recipes.png'))
                 if key=='recover':
