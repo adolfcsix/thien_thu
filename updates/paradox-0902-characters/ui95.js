@@ -23,9 +23,6 @@ const recipeOrder95=['axe','pick','torch','fire','science','spear','salve','rope
 let craftRows95=new Map(),craftFocus95=null,craftState95='',craftEnv95=null;
 function craftInit95(){
  const root=$('craft');root.innerHTML='<header class="craftHead"><div class="craftTitle95"><strong>Chế tạo</strong><button id="craftClose95" type="button" aria-label="Đóng chế tạo">×</button></div><div class="craftFilters95"><select id="recipeFilter" aria-label="Nhóm công thức"><option value="all">Tất cả công thức</option><option value="basic">Công cụ & vật liệu</option><option value="build">Công trình</option><option value="food">Thực phẩm</option><option value="advanced">Công nghệ cấp II</option><option value="tier3">Công nghệ cấp III</option><option value="ancient">Công nghệ Cổ Ấn</option><option value="endtech">Công nghệ Mạch Cổ</option></select><button id="craftReady95" type="button" aria-pressed="false">Chế được</button></div></header><div id="craftList95"></div><details class="research95"><summary>Công nghệ và sửa đồ</summary><small id="tier3State"></small><small id="ancientState"></small><small id="endTechState"></small><button id="repairGear">Chọn trang bị để sửa</button></details>';
- const order=Object.keys(recipes).sort((a,b)=>{const x=recipeOrder95.indexOf(a),y=recipeOrder95.indexOf(b);return(x<0?100:x)-(y<0?100:y)});
- const list=$('craftList95');list.innerHTML=order.map(k=>'<article class="recipe95" data-group="'+recipeGroup(k)+'"><div class="recipeLine95"><button type="button" class="recipeInspect95" data-inspect95="'+k+'" aria-expanded="false" aria-label="Xem '+names[k]+'"><span class="recipeArt95">'+artImage95(k)+'</span><span class="recipeText95"><strong>'+names[k]+'</strong><small>'+ITEM_INFO95[k]+'</small></span></button><button type="button" class="recipeMake95" data-recipe="'+k+'" data-group="'+recipeGroup(k)+'" aria-label="Chế tạo '+names[k]+'">'+(BUILD[k]?'Đặt':'Chế')+'</button></div><div class="recipeStatus95"></div><div class="recipeDetail95" hidden></div></article>').join('')+'<p id="craftEmpty95" hidden>Không có công thức phù hợp với bộ lọc.</p>';
- for(const el of list.querySelectorAll('.recipe95')){const b=el.querySelector('[data-recipe]');craftRows95.set(b.dataset.recipe,{el,b,inspect:el.querySelector('[data-inspect95]'),status:el.querySelector('.recipeStatus95'),detail:el.querySelector('.recipeDetail95'),ready:false})}
  $('craftClose95').onclick=()=>{root.hidden=true;craftState95=''};
  $('recipeFilter').onchange=()=>{craftFocus95=null;craftState95='';refreshCraft95(true);root.scrollTop=0};
  $('craftReady95').onclick=()=>{const b=$('craftReady95');b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'));craftState95='';refreshCraft95(true);root.scrollTop=0};
@@ -34,6 +31,12 @@ function craftInit95(){
   const info=e.target.closest('[data-inspect95]');if(info){craftFocus95=craftFocus95===info.dataset.inspect95?null:info.dataset.inspect95;refreshCraft95(true);if(craftFocus95)craftRows95.get(craftFocus95).detail.scrollIntoView({block:'nearest'});return}
   const b=e.target.closest('button[data-recipe]');if(b&&!b.disabled){craft(b.dataset.recipe);refreshCraft95(true)}
  };
+}
+function ensureCraftRows95(){
+ if(craftRows95.size)return;
+ const order=Object.keys(recipes).sort((a,b)=>{const x=recipeOrder95.indexOf(a),y=recipeOrder95.indexOf(b);return(x<0?100:x)-(y<0?100:y)});
+ const list=$('craftList95');list.innerHTML=order.map(k=>'<article class="recipe95" data-group="'+recipeGroup(k)+'"><div class="recipeLine95"><button type="button" class="recipeInspect95" data-inspect95="'+k+'" aria-expanded="false" aria-label="Xem '+names[k]+'"><span class="recipeArt95">'+artImage95(k)+'</span><span class="recipeText95"><strong>'+names[k]+'</strong><small>'+ITEM_INFO95[k]+'</small></span></button><button type="button" class="recipeMake95" data-recipe="'+k+'" data-group="'+recipeGroup(k)+'" aria-label="Chế tạo '+names[k]+'">'+(BUILD[k]?'Đặt':'Chế')+'</button></div><div class="recipeStatus95"></div><div class="recipeDetail95" hidden></div></article>').join('')+'<p id="craftEmpty95" hidden>Không có công thức phù hợp với bộ lọc.</p>';
+ for(const el of list.querySelectorAll('.recipe95')){const b=el.querySelector('[data-recipe]');craftRows95.set(b.dataset.recipe,{el,b,inspect:el.querySelector('[data-inspect95]'),status:el.querySelector('.recipeStatus95'),detail:el.querySelector('.recipeDetail95'),ready:false})}
 }
 function recipeLock95(k,e){
  if(e.busy)return 'Đang bận';
@@ -51,6 +54,7 @@ function recipeDetail95(k,row,ready,reason){
 }
 function refreshCraft95(force=false){
  const root=$('craft');if(!root||root.hidden)return;
+ ensureCraftRows95();
  const e={forge:!!nearBuild('forge'),pot:!!nearBuild('pot'),science:!!nearScience(),fire:!!nearbyFire(),ancient:ancientReady(),tier3:tier3Ready(),end:endTechReady(),cave:underground(),busy:paused||!!transition||!!job||!!placement||s.dead};
  const group=$('recipeFilter').value,readyOnly=$('craftReady95').getAttribute('aria-pressed')==='true';
  const state=[group,readyOnly,craftFocus95,Object.values(e).join(','),s.persona,s.chipForm,Object.entries(s.inv).map(([k,v])=>k+':'+v).join(','),s.known.join(',')].join('|');
@@ -101,7 +105,7 @@ function actionData95(id){
  if(id==='attack'){const w=combatWeapon();body=base+' '+(w?names[w]:'Tay không')+' · '+weaponDetail29(w)}
  if(id==='dodge88'){const d=AdvancedCombat.dodge[s.persona];body=base+' Tốn '+d.cost+' độ no, hồi '+d.wait+' giây.'}
  if(id==='combatSkill88'){const a=activeSkill92();name=a.name;key=CHIP_MODE?'chip'+s.chipForm:s.persona==='knowledge'?'analyze':'shadow';body=base+' '+a.cost+' '+actionRes95(a.resource)+', hồi '+a.wait+' giây. Cần hướng về mục tiêu.'}
- if(id==='useItem'){if(selected&&has(selected)){name='Dùng '+names[selected];key=Art95.itemUrl(selected)?'item:'+selected:'use';body=itemSummary95(selected)+' '+heldItem95(selected)}else body='Chọn vật phẩm trong túi trước.'}
+ if(id==='useItem'){if(selected&&has(selected)){name='Dùng '+names[selected];key='use';body=itemSummary95(selected)+' '+heldItem95(selected)}else body='Chọn vật phẩm trong túi trước.'}
  if(id==='eat'&&selected&&FOOD[selected]&&has(selected)){name='Ăn '+names[selected];body=itemSummary95(selected)}
  if(id==='skill'){const p=profile();name=p.skill;key=s.persona==='knowledge'?'scan':'lure';body=s.persona==='knowledge'?'Khảo sát tài nguyên lân cận. Tốn '+p.cost+' tinh thần, hồi '+p.wait+' giây.':'Tốn 1 quả mọng; khiến sinh vật thù địch mất mục tiêu 5 giây. Hồi '+p.wait+' giây.'}
  if(id==='talent92'){const k=talent92();name=k.talent;key=k.kind;body=(k.kind==='guard'?'Giảm 35% sát thương vật lý trong 6 giây.':k.kind==='rush'?'Tăng 22% tốc độ trong 5 giây.':'Hồi 10 máu.')+' Tốn '+k.talentCost+' '+actionRes95(talentResource92())+', hồi 24 giây.'}
