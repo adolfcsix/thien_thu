@@ -245,6 +245,7 @@ jobs:
           sha256sum -c release.sha256
           unzip -q release.zip -d release
           python3 release/tools/verify-source.py release
+          python -u updates/paradox-0902-characters/lobby_accept.py --engine ${{ matrix.engine }} --site release/site 2>&1 | tee -a browser-acceptance.log
           python -u release/tests/browser.py --engine ${{ matrix.engine }} --site release/site 2>&1 | tee -a browser-acceptance.log
           python -u updates/xi-learn/accept.py --engine ${{ matrix.engine }} --site release/site 2>&1 | tee -a browser-acceptance.log
           sha256sum -c baseline-paradox0391.sha256
