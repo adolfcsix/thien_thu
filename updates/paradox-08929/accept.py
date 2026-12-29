@@ -36,7 +36,7 @@ try:
             page.goto(url,wait_until='domcontentloaded')
             card=page.locator('#featured [data-game-id=paradox]')
             card.wait_for()
-            assert '0.90.1' in card.inner_text(),card.inner_text()
+            assert '0.90.2' in card.inner_text(),card.inner_text()
             assert page.locator('#spotDots button').count()==5
             wait(page,"navigator.serviceWorker.controller && navigator.serviceWorker.controller.scriptURL.endsWith('/sw.js')")
             page.evaluate("(ns)=>localStorage.setItem(ns+'paradox-trials41',JSON.stringify({unlocked:21,deaths:19,best:{20:{seconds:78.3,deaths:2}}}))",ns)
@@ -136,7 +136,7 @@ try:
             check_world_hud('sun')
             snap(page,name+'-illustrated-world-hud')
             def check_icons():
-                assert frame.evaluate("""()=>{const bs=[...document.querySelectorAll('#actions button')],visible=bs.filter(b=>b.getBoundingClientRect().width>0);return bs.length===11&&visible.length===8&&visible.every(b=>{const r=b.getBoundingClientRect(),s=getComputedStyle(b,'::before');return r.width>=44&&r.height>=44&&r.left>=0&&r.top>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1&&s.backgroundImage.includes('data:image/svg+xml')&&!!b.getAttribute('aria-label')})}""")
+                assert frame.evaluate("""()=>{const bs=[...document.querySelectorAll('#actions button')],visible=bs.filter(b=>b.getBoundingClientRect().width>0);return bs.length===12&&visible.length===8&&visible.every(b=>{const r=b.getBoundingClientRect(),s=getComputedStyle(b,'::before');return r.width>=44&&r.height>=44&&r.left>=0&&r.top>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1&&s.backgroundImage.includes('data:image/svg+xml')&&!!b.getAttribute('aria-label')})}""")
             def check_expanded():
                 frame.locator('#actionsExpand29').click()
                 assert frame.locator('#actionsExpand29').get_attribute('aria-expanded')=='true'
