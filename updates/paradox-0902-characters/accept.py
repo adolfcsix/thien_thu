@@ -19,6 +19,12 @@ try:
    p.goto(url);wait(p,"window.__survival&&__survival.metrics().steps>0")
    hold(p,'ArrowRight',450);wait(p,"__survival.character92().scholar.drawn>0")
    snap(p,mode+'-scholar')
+   # The day/night renderer is continuous across both dusk and midnight.
+   curve=p.evaluate("""()=>{const a=Array.from({length:7201},(_,i)=>__survival.lighting93(i/30));return {maxDelta:Math.max(...a.slice(1).map((v,i)=>Math.abs(v.night-a[i].night))),mid:a[0],end:a.at(-1),day:__survival.lighting93(100),night:__survival.lighting93(210),dusk:__survival.lighting93(150)}}""")
+   assert curve['maxDelta']<.002 and abs(curve['mid']['night']-curve['end']['night'])<1e-8,curve
+   assert curve['day']['night']==0 and curve['night']['night']==1 and abs(curve['night']['maskAlpha']-224/255)<1e-8,curve
+   assert 0<curve['dusk']['night']<1,curve
+
    stats=p.evaluate('__survival.character92()');assert stats['profile']['speed']==112
    p.keyboard.press('k');wait(p,"__survival.character92().talentRemaining>0&&(__survival.metrics().talentCasts92||0)>0")
    assert p.evaluate('__survival.snapshot().talentGuard92>__survival.snapshot().t')
@@ -35,10 +41,21 @@ try:
     if form!='base':
      stats=p.evaluate('__survival.character92()');assert stats['skill']['name']!=base['skill']['name']
      wait(p,"__survival.roster().asset.last.bodyHeight>0")
+     assert abs(p.evaluate("__survival.roster().asset.last.bodyHeight")-94.5*.57)<.1
      for keymove in ['ArrowRight','ArrowLeft']:
       p.keyboard.down(keymove);p.wait_for_timeout(200);snap(p,mode+'-'+form+'-'+keymove);p.keyboard.up(keymove)
      assert p.evaluate('__survival.roster().asset.resident<=2')
     else:snap(p,mode+'-base')
+    ctx.close()
+   # Real canvas captures with the same seed, position and character.
+   for label,time in [('daylight',100),('dusk',150),('night',210),('dawn',239)]:
+    fixture=dict(seed,chipForm='base',t=time,torch=0,talentUntil92=0,talentGuard92=0,talentRush92=0)
+    ctx=browser.new_context(viewport={'width':w,'height':h},has_touch=touch,device_scale_factor=1)
+    ctx.add_init_script("localStorage.setItem("+json.dumps(key)+","+json.dumps(json.dumps(fixture))+")")
+    p=ctx.new_page();p.on('pageerror',lambda e:errors.append(str(e)));p.set_default_timeout(90000)
+    p.goto(url+'?character=chip');wait(p,"window.__survival&&__survival.roster().asset.drawn>0")
+    assert time<=p.evaluate('__survival.snapshot().t')<time+10
+    snap(p,mode+'-lighting-'+label)
     ctx.close()
    assert not errors,errors
    print('PASS',args.engine,mode,'scholar overlay, ward, six Chip forms')
