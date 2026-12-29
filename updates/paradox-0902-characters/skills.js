@@ -91,15 +91,16 @@ function survivalPolish94(){
  risk('hp',s.hp,25,45,'Máu thấp · dùng thuốc đắp hoặc món có hồi máu.');
  risk('food',s.food,15,30,'Đói · chọn thức ăn rồi Ăn.');
  risk('san',s.san,20,40,'Tinh thần thấp · nghỉ ngơi hoặc dùng món hồi tinh thần.');
- const day=$('hudPhase90');if(day){const level=phase()==='dusk'?'warn':'';if(day.dataset.risk94!==level)day.dataset.risk94=level;if(level)alerts.push({level,msg:'Sắp tối · chuẩn bị đuốc hoặc lửa trại.'})}
+ const day=$('hudPhase90'),ph=phase();if(day){const level=ph==='night'&&!lit()?'danger':ph==='dusk'?'warn':'';if(day.dataset.risk94!==level)day.dataset.risk94=level;if(level)alerts.push({level,msg:level==='danger'?'Đang tối · thắp đuốc hoặc đến gần nguồn sáng.':'Sắp tối · chuẩn bị đuốc hoặc lửa trại.'})}
+ if(s.bodyTemp<8||s.bodyTemp>40)alerts.push({level:'danger',msg:s.bodyTemp<8?'Thân nhiệt thấp · đến gần lửa hoặc mặc đồ giữ ấm.':'Thân nhiệt cao · tìm bóng mát hoặc dùng nước.'});
  const world=$('worldInfo90');if(world){let el=$('survivalAlert94');if(!el){el=document.createElement('div');el.id='survivalAlert94';el.className='small';world.append(el)}const txt=alerts.sort((a,b)=>(a.level==='danger'?-1:0)-(b.level==='danger'?-1:0)).slice(0,3).map(a=>a.msg).join(' · ');el.hidden=!txt;if(el.textContent!==txt)el.textContent=txt}
 }
 function guideSkillDetails94(root){
  const card=document.createElement('section');card.className='guide-card91';card.id='liveSkills94';card.append(guideText91('h3','Kỹ năng hiện tại · '+profile().name));
- const a=activeSkill92(),k=talent92(),resource=r=>r==='san'?'tinh thần':'độ no';
+ const a=activeSkill92(),k=talent92(),d=AdvancedCombat.dodge[s.persona],p=profile(),resource=r=>r==='san'?'tinh thần':'độ no';
  const cost=Number.isFinite(a.cost)?a.cost+' '+resource(a.resource)+' · ':'';
  const effect=k.kind==='guard'?'Giảm 35% sát thương vật lý trong 6 giây':k.kind==='rush'?'Tăng 22% tốc độ trong 5 giây':'Hồi 10 máu';
- const rows=[['combatSkill88',a.name+' · Z',cost+(Number.isFinite(a.wait)?'Hồi chiêu '+a.wait+' giây · ':'')+'Đòn chiến đấu, cần hướng về mục tiêu và đủ chỉ số.'],['talent92',k.talent+' · K',k.talentCost+' '+resource(talentResource92())+' · Hồi chiêu 24 giây. '+effect+'.'],['dodge88','Né · Shift','Né theo hướng di chuyển; tiêu hao độ no.'],['skill','Khảo sát · V','Kỹ năng sinh tồn, khác với đòn chiến đấu Z.']];
+ const rows=[['combatSkill88',a.name+' · Z',cost+(Number.isFinite(a.wait)?'Hồi chiêu '+a.wait+' giây · ':'')+'Đòn chiến đấu, cần hướng về mục tiêu và đủ chỉ số.'],['talent92',k.talent+' · K',k.talentCost+' '+resource(talentResource92())+' · Hồi chiêu 24 giây. '+effect+'.'],['dodge88','Né · Shift',d.cost+' độ no · Hồi chiêu '+d.wait+' giây. Né theo hướng di chuyển.'],['skill',p.skill+' · V',(s.persona==='knowledge'?p.cost+' tinh thần · Khảo sát tài nguyên gần nhân vật.':'1 quả mọng · Đánh lạc hướng sinh vật thù địch trong 5 giây.')+' Hồi chiêu '+p.wait+' giây.']];
  for(const [id,title,body] of rows){const row=document.createElement('div');row.className='skillrow94';const image=document.createElement('i');image.style.backgroundImage=getComputedStyle($(id),'::before').backgroundImage;const text=document.createElement('div');text.append(guideText91('strong',title),guideText91('p',body));row.append(image,text);card.append(row)}
  root.append(card)
 }
