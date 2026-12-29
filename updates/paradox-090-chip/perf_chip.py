@@ -19,9 +19,10 @@ with sync_playwright() as pw:
   elapsed=time.monotonic()-t;end=page.evaluate('__survival.metrics()')
   page.screenshot(path=a.out/f'{a.engine}-{name}-sustained.png')
   page.locator('#pause').click();before=page.evaluate('__survival.metrics()');page.wait_for_timeout(1500);after=page.evaluate('__survival.metrics()')
-  result={'engine':a.engine,'platform_emulation':name,'seconds':round(elapsed,2),'draw_fps':round((end['drawSamples']-start['drawSamples'])/elapsed,2),'draw_p95_ms_rolling':end['drawP95'],'render_target':end['renderQuality'],'canvas_pixels':end['canvasPixels'],'backing_scale':end.get('backingScale',1),'dpr':end['dpr'],'discarded_sim_seconds':round(end.get('discardedWallSeconds',0)-start.get('discardedWallSeconds',0),3),'paused_frames':after['frames']-before['frames'],'paused_raf':after['raf'],'errors':errors,'atlas_resident':page.evaluate('__survival.roster().asset.resident')}
+  result={'engine':a.engine,'platform_emulation':name,'seconds':round(elapsed,2),'draw_fps':round((end['drawSamples']-start['drawSamples'])/elapsed,2),'draw_p95_ms_rolling':end['drawP95'],'render_target':end['renderQuality'],'canvas_pixels':end['canvasPixels'],'backing_scale':end.get('backingScale',1),'dpr':end['dpr'],'discarded_sim_seconds':round(end.get('discardedWallSeconds',0)-start.get('discardedWallSeconds',0),3),'paused_frames':after['frames']-before['frames'],'paused_raf':after['raf'],'errors':errors,'static_scenery_blits':end.get('staticBlits90',0)-start.get('staticBlits90',0),'transformed_scenery_blits':end.get('transformedBlits90',0)-start.get('transformedBlits90',0),'atlas_resident':page.evaluate('__survival.roster().asset.resident')}
   results.append(result);print(json.dumps(result),flush=True)
   (a.out/'performance.json').write_text(json.dumps(results,indent=2))
+  assert result['static_scenery_blits']>0, result
   assert not errors and result['paused_frames']==0 and not result['paused_raf'] and result['atlas_resident']<=2, result
   assert result['draw_fps']>=end['renderQuality']*.75 and result['draw_p95_ms_rolling']<=1000/end['renderQuality'] and result['discarded_sim_seconds']<=elapsed*.05, result
   # Isolated fixture derived from the game's own save (never player data).

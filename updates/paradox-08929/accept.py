@@ -147,6 +147,10 @@ try:
             def check_desktop():
                 assert frame.evaluate("""()=>{const root=document.documentElement,visible=[...document.querySelectorAll('#actions button')].filter(b=>b.getBoundingClientRect().width>0);return root.dataset.controls29==='text'&&root.dataset.touch29==='false'&&getComputedStyle(document.querySelector('#joy')).display==='none'&&getComputedStyle(document.querySelector('#pcHints90')).display==='flex'&&visible.map(b=>b.id).sort().join(',')==='actionsExpand29,attack,combatSkill88,craftBtn,dodge88,gather,switch,useItem'&&visible.every(b=>{const r=b.getBoundingClientRect(),art=getComputedStyle(b,'::before'),label=getComputedStyle(b,'::after');return r.width>0&&r.height>=44&&r.left>=0&&r.right<=innerWidth+1&&art.backgroundImage.includes('data:image/svg+xml')&&!!b.dataset.pcCaption90&&label.content!=='none'&&!!b.getAttribute('aria-label')})}""")
             if not touch: check_desktop()
+            if not touch:
+                bag_art=frame.evaluate("""()=>[...document.querySelectorAll('#bagCount,#bagTools button:not([hidden])')].map(b=>({id:b.id,art:getComputedStyle(b,'::before').backgroundImage,visible:b.getBoundingClientRect().width>0}))""")
+                assert bag_art and all('data:image/svg+xml' in b['art'] for b in bag_art if b['visible']),bag_art
+
             check_expanded()
             if touch:
                 check_icons()

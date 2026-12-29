@@ -381,6 +381,27 @@ function hud(){''')
 once("setHudText($('biome'),underground()?'Tầng '+(caveLevel()+1)+' · '+caveDef().name:WorldArt.palettes[WorldArt.biome(s.x,s.y,hash)].name);","const biome90=underground()?-1:WorldArt.biome(s.x,s.y,hash);setHudText($('biome'),biome90<0?'Tầng '+(caveLevel()+1)+' · '+caveDef().name:WorldArt.palettes[biome90].name);")
 once("$('persona').dataset.form=CHIP_MODE?s.chipForm:transition?transition.target:s.persona;setHudText($('switch')", "$('persona').dataset.form=CHIP_MODE?s.chipForm:transition?transition.target:s.persona;visualHud90(c,ph,biome90);setHudText($('switch')")
 
+# S0.90 render polish: static scenery draws in world coordinates without the
+# redundant save/translate/restore; preserve the original transform for sway
+# and occlusion fades. Cache hits no longer rebuild the season interpolation.
+once("function sprite(kind,b,v,season=0,day=season*7+6){const st=stageInfo(day);let key=[kind,b,v,day].join(':');if(cache.has(key)){const im=cache.get(key);cache.delete(key);cache.set(key,im);return im;}let c=document.createElement('canvas');",
+     "function sprite(kind,b,v,season=0,day=season*7+6){const key=kind+':'+b+':'+v+':'+day;if(cache.has(key)){const im=cache.get(key);cache.delete(key);cache.set(key,im);return im;}const st=stageInfo(day);let c=document.createElement('canvas');")
+once("const sway=PolishMotion.sway(k,x,s.t,worldWind89,Math.abs(x-s.x)<300&&Math.abs(y-s.y)<260);g.save();if(fade){g.globalAlpha=.28;metrics.treeFades=(metrics.treeFades||0)+1;}g.translate(x,y);if(sway&&renderQuality>24)g.rotate(sway);g.drawImage(im,-70*z,-131*z,140*z,152*z);g.restore()",
+     """const sway=renderQuality>24?PolishMotion.sway(k,x,s.t,worldWind89,Math.abs(x-s.x)<300&&Math.abs(y-s.y)<260):0;
+ if(!fade&&!sway){g.drawImage(im,x-70*z,y-131*z,140*z,152*z);metrics.staticBlits90=(metrics.staticBlits90||0)+1;return}
+ g.save();if(fade){g.globalAlpha=.28;metrics.treeFades=(metrics.treeFades||0)+1;}g.translate(x,y);if(sway)g.rotate(sway);g.drawImage(im,-70*z,-131*z,140*z,152*z);g.restore();metrics.transformedBlits90=(metrics.transformedBlits90||0)+1""")
+once("return !Object.hasOwn(takenHere(),o.id)||takenHere()[o.id]<=s.t}", "const taken=takenHere();return !Object.hasOwn(taken,o.id)||taken[o.id]<=s.t}")
+# Reuse the existing illustrated backpack asset for PC; retain readable key
+# captions and the existing mobile layout. No animation or extra image decode.
+once('html[data-controls29="icons"] #bagCount{--control-icon29:', '#bagCount{--control-icon29:')
+once('</style><body>', ''' 
+html[data-controls29="text"][data-touch29="false"] #bagCount,
+html[data-controls29="text"][data-touch29="false"] #bagTools button:not([hidden]){display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;font-weight:650;border:1px solid #a9966877;border-radius:7px;background:#343828e6;padding:4px 8px;min-height:32px}
+html[data-controls29="text"][data-touch29="false"] #bagCount::before,
+html[data-controls29="text"][data-touch29="false"] #bagTools button::before{content:"";display:inline-block;width:18px;height:18px;flex:0 0 18px;background:var(--control-icon29) center/contain no-repeat;pointer-events:none}
+html[data-controls29="text"][data-touch29="false"] #bagTools button:disabled{opacity:.48}
+</style><body>''')
+
 s=s.replace('S0.89.29','S0.90') # version handshake, help and diagnostics
 dest.parent.mkdir(parents=True,exist_ok=True);dest.write_text(s)
 print('PASS',dest,len(s),'original Tút branch preserved; CHIP art and separate save slot')
