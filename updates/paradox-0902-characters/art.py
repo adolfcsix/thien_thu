@@ -55,16 +55,29 @@ def encode(im):
     return 'data:image/webp;base64,'+base64.b64encode(b.getvalue()).decode()
 
 def overlay_sheet(im,frames):
-    out=Image.new('RGBA',im.size)
+    # Pack only modified garment pixels. Avoid decoding full-size duplicate
+    # 2048-pixel sheets on a mobile device.
+    crops=[];seen=set()
     for name,f in frames.items():
         x,y,w,h=(f[k] for k in ('x','y','w','h'))
+        key=f'{x},{y},{w},{h}'
+        if key in seen:continue
+        seen.add(key)
         if name.startswith('reaction') or f.get('source','').startswith('reaction'):continue
         face=next((z for z in 'SNEW' if '_'+z+'_' in name),name[0] if name[0] in 'SNEW' else 'S')
         tile=im.crop((x,y,x+w,y+h));updated=garment(tile,face)
         difference=ImageChops.difference(tile.convert('RGB'),updated.convert('RGB')).convert('L').point(lambda p:255 if p else 0)
         updated.putalpha(ImageChops.multiply(updated.getchannel('A'),difference))
-        out.paste(updated,(x,y))
-    return encode(out)
+        box=updated.getbbox()
+        if box:crops.append((key,box,updated.crop(box)))
+    placements=[];x=y=rowh=0;width=512
+    for key,box,tile in crops:
+        if x+tile.width>width:x=0;y+=rowh;rowh=0
+        placements.append((key,box,tile,x,y));x+=tile.width+1;rowh=max(rowh,tile.height+1)
+    height=max(1,y+rowh);out=Image.new('RGBA',(width,height));mapping={}
+    for key,box,tile,x,y in placements:
+        out.paste(tile,(x,y));mapping[key]=[x,y,tile.width,tile.height,box[0],box[1]]
+    return {'uri':encode(out),'frames':mapping,'pixels':width*height}
 
 def scholar_overlays(text):
     info,_,_=obj(text,'const ATLAS=')
