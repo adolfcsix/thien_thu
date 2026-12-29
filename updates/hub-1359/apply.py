@@ -29,6 +29,8 @@ def patch_hub(s):
         s=s.replace(old,new)
     s=s.replace("workerReady?'Chưa tải offline':'Đang kiểm tra bộ đệm'", "workerReady?'Chưa tải offline':canDownload()?'Chơi online · đang chuẩn bị offline':'Chưa xác minh offline'")
     s=s.replace("workerReady?'Chưa tải offline':'Đang kiểm tra tài nguyên'", "workerReady?'Chưa tải offline':canDownload()?'Có thể chơi online':'Chưa xác minh offline'")
+    # Decorative CSS arrows must not become part of the actionable name.
+    s=once(s,"$('gameDetailActions').replaceChildren(btn('Mở trò chơi','primary',()=>{gameDetail.close();launch(g)},busy||(!states[g.id]&&!canDownload())),btn('Thư viện game','secondary',()=>{gameDetail.close();manageGame(g)}));", "const openGame=btn('Mở trò chơi','primary',()=>{gameDetail.close();launch(g)},busy||(!states[g.id]&&!canDownload()));openGame.setAttribute('aria-label','Mở trò chơi');$('gameDetailActions').replaceChildren(openGame,btn('Thư viện game','secondary',()=>{gameDetail.close();manageGame(g)}));")
     s=once(s,".catch(err=>note('Không thể chuẩn bị offline: '+err.message))}else note('Trình duyệt không hỗ trợ chế độ offline.')", ".catch(()=>note('Chưa thể chuẩn bị offline. Bạn vẫn có thể chơi trực tuyến.'))}else note('Trình duyệt không hỗ trợ tải offline. Bạn vẫn có thể chơi trực tuyến.')")
     return s
 

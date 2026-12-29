@@ -240,7 +240,6 @@ jobs:
           sha256sum -c release.sha256
           unzip -q release.zip -d release
           python3 release/tools/verify-source.py release
-          python -u updates/hub-1359/accept.py --engine ${{ matrix.engine }} --site release/site --out hub-hotfix-evidence 2>&1 | tee -a browser-acceptance.log
           python -u release/tests/browser.py --engine ${{ matrix.engine }} --site release/site 2>&1 | tee -a browser-acceptance.log
           python -u updates/xi-learn/accept.py --engine ${{ matrix.engine }} --site release/site 2>&1 | tee -a browser-acceptance.log
           sha256sum -c baseline-paradox0391.sha256
@@ -266,10 +265,44 @@ jobs:
           path: |
             browser-acceptance.log
             paradox-screenshots/
+          if-no-files-found: warn
+  hub-access:
+    needs: validate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: xi-verified-candidate
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install selected browser
+        run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps ${{ matrix.engine }}
+      - name: Critical public lobby and offline-failure regression
+        run: |
+          set -o pipefail
+          sha256sum -c release.sha256
+          unzip -q release.zip -d release
+          python3 release/tools/verify-source.py release
+          python -u updates/hub-1359/accept.py --engine ${{ matrix.engine }} --site release/site --out hub-hotfix-evidence 2>&1 | tee hub-hotfix.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: xi-hub-access-${{ matrix.engine }}
+          path: |
+            hub-hotfix.log
             hub-hotfix-evidence/
           if-no-files-found: warn
   package:
-    needs: [validate, browser, release-browser]
+    needs: [validate, browser, release-browser, hub-access]
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-24.04
     steps:
@@ -305,7 +338,7 @@ jobs:
         uses: actions/deploy-pages@v4
 
   source-snapshot:
-    needs: [validate, browser, release-browser]
+    needs: [validate, browser, release-browser, hub-access]
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-24.04
     permissions:
