@@ -119,6 +119,18 @@ try:
             expected_controls='icons' if touch else 'text'
             wait(frame,f"document.documentElement.dataset.controls29==='{expected_controls}'")
             assert frame.locator('#controlMode29').input_value()=='auto'
+            def check_world_hud(role):
+                summary=frame.locator('#worldDetail90 summary')
+                assert summary.is_visible() and not frame.locator('#worldInfo90').is_visible()
+                assert frame.evaluate("""role=>{const d=document.querySelector('#worldDetail90'),a=d.getBoundingClientRect(),b=document.querySelector('#top .stats').getBoundingClientRect(),p=document.querySelector('#pause').getBoundingClientRect(),icons=[...document.querySelectorAll('#top .hudart90')];return icons.length===11&&icons.every(i=>{const r=i.getBoundingClientRect();return r.width>=18&&r.height>=18&&getComputedStyle(i).backgroundImage.includes('data:image/svg+xml')})&&a.left>=0&&a.top>=0&&a.right<=b.left+1&&b.right<=p.left+1&&p.right<=innerWidth+1&&a.height<=100&&document.querySelector('#hudRole90').dataset.art===role&&document.querySelector('#hudDay90').textContent.startsWith('Ngày ')&&document.querySelector('#hudAmbient90').textContent.endsWith('°')}""",role)
+                summary.click()
+                assert frame.locator('#worldInfo90').is_visible()
+                for field in ['clock','biome','climate','bodyClimate','persona','personaPerks']:
+                    assert frame.locator('#'+field).inner_text().strip()
+                summary.click()
+                assert not frame.locator('#worldInfo90').is_visible()
+            check_world_hud('sun')
+            snap(page,name+'-illustrated-world-hud')
             def check_icons():
                 assert frame.evaluate("""()=>{const bs=[...document.querySelectorAll('#actions button')],visible=bs.filter(b=>b.getBoundingClientRect().width>0);return bs.length===11&&visible.length===8&&visible.every(b=>{const r=b.getBoundingClientRect(),s=getComputedStyle(b,'::before');return r.width>=44&&r.height>=44&&r.left>=0&&r.top>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1&&s.backgroundImage.includes('data:image/svg+xml')&&!!b.getAttribute('aria-label')})}""")
             def check_expanded():
@@ -219,6 +231,8 @@ try:
             frame.locator('#resume').click()
             if not touch: check_desktop()
             else: check_icons()
+            check_world_hud('peach')
+            snap(page,name+'-chip-illustrated-world-hud')
             snap(page,name+'-chip-integrated')
             frame.locator('#pause').click()
             frame.locator('#controlMode29').select_option('icons')

@@ -290,6 +290,91 @@ once("if(b.dataset.state29!==state)b.dataset.state29=state;", '''if(b.dataset.st
   const labels={attack:state==='counter'?'Phản công · Space':'Đánh · Space',dodge88:'Né · Shift',combatSkill88:role==='moon'?'Ảnh kích · Z':'Phân tích · Z',gather:'Thu thập · E',useItem:'Dùng · Q',craftBtn:'Chế tạo · C',switch:state==='peach'?'Hình thái · R':state==='moon'?'Tra Nam · R':'Tri Thức · R',feedWild:'Cho ăn · H',eat:'Ăn · F',skill:role==='moon'?'Đánh lạc hướng · V':'Khảo sát · V'};
   const caption=badge?((labels[b.id]||text).split(' · ')[0]+' · '+badge):(labels[b.id]||text);if(b.dataset.pcCaption90!==caption)b.dataset.pcCaption90=caption;''')
 
+# S0.90 illustrated world dashboard — details remain accessible, no game-state changes.
+from urllib.parse import quote as hud_quote
+hud_art={
+'sun':'<g stroke="#f6cc76" stroke-width="3" stroke-linecap="round"><path d="M32 3v8m0 42v8M3 32h8m42 0h8M11 11l6 6m30 30 6 6m0-42-6 6M17 47l-6 6"/></g><circle cx="32" cy="32" r="18" fill="#e49a3c" stroke="#6d442a" stroke-width="2"/><circle cx="30" cy="29" r="13" fill="#f9d782"/><path d="M20 27q9-12 18-5" fill="none" stroke="#fff1be" stroke-width="3" stroke-linecap="round"/>',
+'moon':'<path d="M42 5A27 27 0 1 0 58 42C36 51 13 27 29 7Z" fill="#b8a7ea" stroke="#55476f" stroke-width="2"/><path d="M24 12Q5 42 40 54" fill="none" stroke="#eee0ff" stroke-width="3"/><path d="M48 7l2 8 8 2-8 2-2 8-2-8-8-2 8-2z" fill="#f3dba3"/>',
+'dusk':'<path d="M3 48h58v7H3z" fill="#52465c"/><path d="M13 48a19 19 0 0 1 38 0" fill="#f0a45d" stroke="#ffe0a1" stroke-width="3"/><path d="M4 40h56M10 55h44M32 15v10M10 24l8 8m36-8-8 8" stroke="#e7b681" stroke-width="3" stroke-linecap="round"/>',
+'cave':'<path d="M4 56L11 26 24 10 41 8 54 27 61 56Z" fill="#746a65" stroke="#322d2c" stroke-width="3"/><path d="M21 56V40q11-26 23 0v16" fill="#272a35"/><path d="m13 27 12 4 6-18m11 4 7 13 6 2" fill="none" stroke="#b3a798" stroke-width="3"/>',
+'autumn':'<path d="M31 59l1-15" stroke="#c7ad70" stroke-width="3"/><path d="M32 5l7 13 10-5-2 15 11 1-12 15-14 8-16-9L6 29l13-1-4-14 10 4Z" fill="#dc9551" stroke="#795239" stroke-width="2"/><path d="M32 15v36m0-12-11-8m11 8 12-8" stroke="#ffdb8e" stroke-width="2" fill="none"/>',
+'winter':'<g stroke="#c4e9ed" stroke-width="4" stroke-linecap="round" fill="none"><path d="M32 5v54M8 18l48 28M8 46l48-28M25 11l7 8 7-8M25 53l7-8 7 8M11 27l11-3 1-11M53 37l-11 3-1 11M11 37l11 3 1 11M53 27l-11-3-1-11"/></g><circle cx="32" cy="32" r="5" fill="#92c2db"/>',
+'spring':'<path d="M32 60V32q-20-15-24 2 6 13 24 12m0 2q19-23 25-10-5 15-25 15" stroke="#89b870" fill="#769b57" stroke-width="3"/><g fill="#f1b6b4" stroke="#bc777d" stroke-width="2"><circle cx="32" cy="17" r="10"/><circle cx="43" cy="24" r="10"/><circle cx="39" cy="36" r="10"/><circle cx="25" cy="36" r="10"/><circle cx="21" cy="24" r="10"/></g><circle cx="32" cy="27" r="8" fill="#f5d480"/>',
+'summer':'<path d="M9 51Q8 16 52 8q8 31-20 43-10 4-23 0" fill="#76ad5b" stroke="#42603b" stroke-width="2"/><path d="M6 58 44 19M20 44l-2-14m13 2 14 2" stroke="#d2df8c" stroke-width="3" fill="none"/>',
+'clear':'<circle cx="40" cy="23" r="15" fill="#f7cc69" stroke="#b98243" stroke-width="2"/><path d="M4 43q2-9 11-8q3-14 16-12 11 0 15 13 15-2 15 12 0 8-11 8H15Q3 53 4 43" fill="#d5d9ca" stroke="#76857e" stroke-width="2"/>',
+'rain':'<path d="M3 30q1-10 12-11 3-13 17-13 12 0 17 13 12 0 12 12 0 8-12 8H13Q3 38 3 30" fill="#9baab6" stroke="#596d78" stroke-width="2"/><path d="m16 44-5 10m20-10-5 10m20-10-5 10" stroke="#a0d7ed" stroke-width="4" stroke-linecap="round"/>',
+'snow':'<path d="M3 30q1-10 12-11 3-13 17-13 12 0 17 13 12 0 12 12 0 8-12 8H13Q3 38 3 30" fill="#ccd8dc" stroke="#84959f" stroke-width="2"/><g fill="#ecf8ff"><circle cx="15" cy="49" r="4"/><circle cx="32" cy="56" r="4"/><circle cx="49" cy="47" r="4"/></g>',
+'temp':'<path d="M26 10q0-9 12-9t12 9v27a17 17 0 1 1-24 0Z" fill="#d3c9b6" stroke="#877d73" stroke-width="3" transform="translate(-6 2)"/><path d="M32 12v34" stroke="#d57f60" stroke-width="8" stroke-linecap="round"/><circle cx="32" cy="48" r="10" fill="#e49a75"/><path d="M47 15h8m-8 10h6" stroke="#d9bfa0" stroke-width="2"/>',
+'wet':'<path d="M32 4C26 19 11 34 11 44a21 21 0 0 0 42 0C53 32 38 19 32 4Z" fill="#71b1c7" stroke="#32596b" stroke-width="2"/><path d="M23 33q-13 15 1 22" fill="none" stroke="#d5edf0" stroke-width="4" stroke-linecap="round"/>',
+'peach':'<path d="M32 13q-16-12-25 5-15 28 17 41 8 4 16 0 32-13 17-41Q51 1 32 13" fill="#edb398" stroke="#a65f60" stroke-width="2"/><path d="M32 17q-8 18-2 35" fill="none" stroke="#d58986" stroke-width="3"/><path d="M33 13q3-13 20-9Q46 16 33 13" fill="#80a86b" stroke="#4c754a" stroke-width="2"/><path d="M10 26q5-10 12-11" stroke="#ffe2be" stroke-width="4" fill="none" stroke-linecap="round"/>',
+'heart':'<path d="M32 58 8 34C-9 12 18 0 32 17 47 0 73 12 56 34Z" fill="#b9625b" stroke="#692f35" stroke-width="3"/><path d="M9 24q2-15 15-9" fill="none" stroke="#f2b2a2" stroke-width="5" stroke-linecap="round"/><path d="M33 52 51 34" stroke="#873f45" stroke-width="3"/>',
+'food':'<path d="M16 48 7 57q-8-8 0-14l9-4" fill="#e5c9a0" stroke="#82684c" stroke-width="2"/><path d="M12 40q-5-14 8-25 18-17 33-5 16 13 1 32-13 17-26 10Z" fill="#b87d4e" stroke="#764833" stroke-width="3"/><path d="M22 23q9-13 22-10" fill="none" stroke="#f3c68a" stroke-width="5" stroke-linecap="round"/>',
+'mind':'<path d="M33 5q18-4 23 16 12 12 0 25-4 15-22 12-11 7-20-5Q-2 48 7 34-1 22 13 13 17 2 33 5" fill="#b79ac9" stroke="#725b85" stroke-width="2"/><g stroke="#ebd9e7" stroke-width="3" fill="none" stroke-linecap="round"><path d="M32 8v48M17 13q-5 12 8 17-14 9-6 22M46 13q8 9-6 18 15 8 7 22"/></g>',
+'gear':'<path d="M32 5 55 13v20q-2 17-23 27Q10 50 9 33V13Z" fill="#968a6d" stroke="#514b3d" stroke-width="3"/><path d="M32 10v43M15 20l17-7 17 7" stroke="#d9c998" stroke-width="3" fill="none"/>',
+}
+terrain_shapes=[
+'<path d="M1 42Q16 20 32 41T63 31V60H1Z" fill="#88a061"/><path d="M8 49l6-18 3 12 5-14 4 18m19 4 3-15 5 10 3-17" fill="none" stroke="#d5d596" stroke-width="3"/>',
+'<path d="M4 60V42h56v18" fill="#5d815a"/><path d="M19 52V21m27 33V15" stroke="#9b784f" stroke-width="5"/><path d="M3 39 19 5 35 39ZM29 35 46 2 62 35Z" fill="#5e935d" stroke="#315f4b" stroke-width="2"/>',
+'<path d="M2 43Q19 32 32 44T63 38V60H2Z" fill="#749f9b"/><path d="M7 38l3-21 6 20m34-1-3-22-6 23" stroke="#9fbd83" stroke-width="4" fill="none"/><path d="M12 49h13m14 6h17" stroke="#d3ddd0" stroke-width="3"/>',
+'<path d="M1 58 16 32 26 37 39 9 63 49V59Z" fill="#8b887e" stroke="#545747" stroke-width="2"/><path d="M39 10 29 34l10-4 7 8 5-8" fill="#c7bba6"/>',
+'<path d="M1 35Q15 22 32 35T63 34V62H1Z" fill="#689eae"/><path d="M2 40q8-7 16 0t16 0 16 0 13 0M8 52q8-7 16 0t16 0" stroke="#c8e0d9" fill="none" stroke-width="3"/>',
+'<path d="M1 42Q16 24 32 41T63 30V60H1Z" fill="#ad8551"/><path d="M15 52V17m0 17-8-9m8 8 8-12" stroke="#bdc183" stroke-width="4" stroke-linecap="round"/><path d="M33 53h25" stroke="#e5c889" stroke-width="3"/>']
+for i,a in enumerate(terrain_shapes):hud_art['terrain'+str(i)]=a
+hud_css='''
+/* Compact artwork-led dashboard, independent of the control style. */
+#top{gap:8px}
+#top>.worldHUD90{width:202px;max-width:none;padding:0;border:1px solid #a89b6578;border-radius:13px;background:linear-gradient(145deg,#353d2dec,#222a23ed);position:relative;z-index:5;box-shadow:0 2px 6px #141c1b55}
+#worldDetail90>summary{list-style:none;cursor:pointer;padding:7px 9px;min-height:44px;display:grid;gap:5px;outline-offset:-2px}
+#worldDetail90>summary::-webkit-details-marker{display:none}
+#worldDetail90>summary:focus-visible{outline:2px solid #f3d89c}
+.hudrow90{display:flex;align-items:center;gap:7px;min-width:0}
+.hudart90{display:inline-block;flex:0 0 auto;width:26px;height:26px;background:var(--hudart90) center/contain no-repeat}
+.hudday90{display:flex;align-items:center;gap:6px;min-width:0;flex:1;color:#fae4b6;font-size:13px;font-weight:750}
+.hudday90>.hudart90{width:35px;height:35px}
+.hudchip90{display:flex;align-items:center;gap:3px;white-space:nowrap;color:#f0e7d1;font-size:11px;font-weight:650}
+.hudrow90+.hudrow90{padding-top:5px;border-top:1px solid #a19e7338;justify-content:space-between}
+.hudrow90+.hudrow90 .hudart90{width:20px;height:20px}
+#hudBody90[data-danger="true"]{color:#ff9e83}
+#hudGear90[data-equipped="false"]{opacity:.36}
+.hudcaret90{font-size:9px;color:#c9c3a8;line-height:1;margin-left:auto}
+#worldDetail90[open] .hudcaret90{transform:rotate(180deg)}
+#worldInfo90{position:absolute;left:0;top:calc(100% + 3px);width:min(220px,70vw);padding:10px 12px;border:1px solid #a89b6588;border-radius:10px;background:#23291ff8;box-shadow:0 3px 8px #1118;font-size:11px;max-height:40vh;overflow:auto}
+#worldInfo90 .small{max-width:none!important;line-height:1.5}
+#top #worldEvent{font-size:10px;padding:4px 8px 6px;max-width:none!important;background:#3a3327cc;border-top:1px solid #b69f6044;border-radius:0 0 10px 10px}
+#top #worldEvent:empty{display:none}
+#top .stats{padding:6px 9px 7px;border-radius:12px;gap:10px}
+#top .stat{display:grid;grid-template-columns:24px auto;align-items:center;column-gap:4px;min-width:52px}
+#top .stat .hudart90{width:24px;height:24px}
+#top .stat strong{font-size:15px;line-height:1;color:#f5ead3}
+#top .stat .bar{grid-column:1/-1;width:100%;margin-top:3px}
+#craft{top:116px;max-height:calc(100% - 220px)}
+@media(max-height:450px){#top>.worldHUD90{width:186px}#worldDetail90>summary{padding:5px 7px;gap:3px}.hudday90>.hudart90{width:29px;height:29px}.hudart90{width:23px;height:23px}.hudrow90+.hudrow90{padding-top:4px}.hudrow90+.hudrow90 .hudart90{width:18px;height:18px}#top .stats{gap:6px;padding:5px 7px}#top .stat{grid-template-columns:21px auto;min-width:42px;column-gap:2px}#top .stat .hudart90{width:20px;height:20px}#top .stat strong{font-size:13px}#craft{top:101px;max-height:calc(100% - 160px)}}
+'''
+for k,body in hud_art.items():hud_css+='\n.hudart90[data-art="'+k+'"]{--hudart90:url("data:image/svg+xml,'+hud_quote('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'+body+'</svg>')+'")}'
+once('</style><body>',hud_css+'</style><body>')
+old='<div class="panel"><div class="brand">PARADOX</div><div class="small" id="clock">Sinh tồn · Ngày 1</div><div class="small" id="biome">Đồng cỏ</div><div class="small" id="climate"></div><div class="small" id="worldEvent" aria-live="polite" style="max-width:160px;font-weight:700"></div><div class="small" id="bodyClimate"></div><div class="small" id="persona">Tri Thức</div><div class="small" id="personaPerks"></div><div class="small" id="gearStatus" style="font-size:9px;color:#e6d5a7;max-width:160px"></div></div>'
+once(old,'''<div class="panel worldHUD90"><details id="worldDetail90"><summary aria-label="Thông tin ngày, mùa, thời tiết và nhân vật"><span class="hudrow90"><span class="hudday90"><i class="hudart90" id="hudPhase90" data-art="sun" aria-hidden="true"></i><span id="hudDay90">Ngày 1</span></span><i class="hudart90" id="hudSeason90" data-art="autumn" aria-hidden="true"></i><i class="hudart90" id="hudTerrain90" data-art="terrain0" aria-hidden="true"></i><i class="hudart90" id="hudRole90" data-art="sun" aria-hidden="true"></i><span class="hudcaret90" aria-hidden="true">▾</span></span><span class="hudrow90"><span class="hudchip90"><i class="hudart90" id="hudWeather90" data-art="clear" aria-hidden="true"></i><span id="hudAmbient90">22°</span></span><span class="hudchip90" id="hudBody90"><i class="hudart90" data-art="temp" aria-hidden="true"></i><span id="hudTemp90">32°</span></span><span class="hudchip90"><i class="hudart90" data-art="wet" aria-hidden="true"></i><span id="hudWet90">0%</span></span><i class="hudart90" id="hudGear90" data-art="gear" data-equipped="false" aria-hidden="true"></i></span></summary><div id="worldInfo90"><div class="small" id="clock">Sinh tồn · Ngày 1</div><div class="small" id="biome">Đồng cỏ</div><div class="small" id="climate"></div><div class="small" id="bodyClimate"></div><div class="small" id="persona">Tri Thức</div><div class="small" id="personaPerks"></div><div class="small" id="gearStatus" style="color:#e6d5a7"></div></div></details><div class="small" id="worldEvent" aria-live="polite"></div></div>''')
+for label,ident,art in [('Máu','hp','heart'),('Đói','food','food'),('Tâm trí','san','mind')]:
+ once('<div class="stat">'+label+'<strong id="'+ident+'">','<div class="stat" title="'+label+'" aria-label="'+label+'"><i class="hudart90" data-art="'+art+'" aria-hidden="true"></i><strong id="'+ident+'">')
+once('function hud(){','''function visualHud90(c,ph,biome90){
+ const cave=underground(),form=$('persona').dataset.form;
+ const set=(id,k,v)=>{let el=$(id);if(el.dataset[k]!==v)el.dataset[k]=v};
+ const title=(id,v)=>{const e=$(id);if(e.title!==v)e.title=v};
+ set('hudPhase90','art',cave?'cave':({day:'sun',dusk:'dusk',night:'moon'}[ph]));title('hudPhase90',$('clock').textContent);
+ setHudText($('hudDay90'),'Ngày '+c.day);
+ set('hudSeason90','art',cave?'cave':['autumn','winter','spring','summer'][c.idx]);title('hudSeason90',c.season);
+ set('hudTerrain90','art',cave?'cave':'terrain'+biome90);title('hudTerrain90',$('biome').textContent);
+ set('hudRole90','art',CHIP_MODE?'peach':form==='knowledge'?'sun':'moon');title('hudRole90',$('persona').textContent);
+ set('hudWeather90','art',cave?'cave':c.weather);title('hudWeather90',$('climate').textContent);
+ setHudText($('hudAmbient90'),c.ambient+'°');title('hudAmbient90','Nhiệt độ môi trường '+c.ambient+'°C');
+ const temp=s.bodyTemp.toFixed(1);setHudText($('hudTemp90'),Math.round(s.bodyTemp)+'°');title('hudBody90','Thân nhiệt '+temp+'°C');
+ set('hudBody90','danger',String(s.bodyTemp<8||s.bodyTemp>40));setHudText($('hudWet90'),Math.round(s.wet)+'%');title('hudWet90','Độ ướt '+Math.round(s.wet)+'%');
+ set('hudGear90','equipped',String(!!(s.armor||s.clothing)));title('hudGear90',$('gearStatus').textContent||'Chưa trang bị giáp hoặc áo');
+}
+function hud(){''')
+once("setHudText($('biome'),underground()?'Tầng '+(caveLevel()+1)+' · '+caveDef().name:WorldArt.palettes[WorldArt.biome(s.x,s.y,hash)].name);","const biome90=underground()?-1:WorldArt.biome(s.x,s.y,hash);setHudText($('biome'),biome90<0?'Tầng '+(caveLevel()+1)+' · '+caveDef().name:WorldArt.palettes[biome90].name);")
+once("$('persona').dataset.form=CHIP_MODE?s.chipForm:transition?transition.target:s.persona;setHudText($('switch')", "$('persona').dataset.form=CHIP_MODE?s.chipForm:transition?transition.target:s.persona;visualHud90(c,ph,biome90);setHudText($('switch')")
+
 s=s.replace('S0.89.29','S0.90') # version handshake, help and diagnostics
 dest.parent.mkdir(parents=True,exist_ok=True);dest.write_text(s)
 print('PASS',dest,len(s),'original Tút branch preserved; CHIP art and separate save slot')
