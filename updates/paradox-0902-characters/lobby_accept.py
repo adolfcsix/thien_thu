@@ -56,6 +56,32 @@ try:
    p.locator('#lobbyPlay98').click();p.wait_for_function("__survival.metrics().steps>0")
    p.locator('#pause').click();p.locator('#lobbyBack98').click();expect(p.locator('#lobby98')).to_be_visible()
    stable=p.evaluate('__survival.snapshot().t');p.wait_for_timeout(700);assert p.evaluate('__survival.snapshot().t')==stable
+   # New world setup: invalid seed does not mutate; explicit creation saves while idle.
+   p.locator('#lobbyWorldTab99').click();expect(p.locator('#worldPlan99')).to_be_visible()
+   p.screenshot(path=str(out/f'{args.engine}-{mode}-world-plan.png'))
+   old=p.evaluate('__survival.snapshot()');oldRaw=p.evaluate(f'localStorage.getItem({json.dumps(key)})')
+   p.locator('#worldCreateTab99').click();p.locator('[data-season="1"]').click();p.locator('#worldSeed99').fill('4294967296')
+   p.locator('#worldCreate99 button[type=submit]').click()
+   expect(p.locator('#worldMessage99')).to_contain_text('không hợp lệ')
+   assert p.evaluate('__survival.snapshot()')==old
+   p.locator('#worldSeed99').fill('240901')
+   p.screenshot(path=str(out/f'{args.engine}-{mode}-world-create.png'))
+   p.locator('#worldCreate99 button[type=submit]').click()
+   expect(p.locator('#lobbyHome98')).to_be_visible()
+   w99=p.evaluate('__survival.world99()')
+   assert w99['seed']==240901 and w99['start']==1 and w99['plan']['day']==1 and w99['climate']['idx']==1 and w99['boss']=='Bạch Giác Băng' and w99['event']['idx']==1,w99
+   created=p.evaluate('__survival.snapshot()')
+   assert created['t']==0 and created['talents98']==[]
+   assert p.evaluate(f'localStorage.getItem({json.dumps(key+".backup")})')==oldRaw
+   p.reload();p.wait_for_function("window.__survival&&__survival.lobby98().open")
+   assert p.evaluate('__survival.world99()')==w99
+   # Advance an imported fixture to day 8: elapsed time is unchanged, season/event/boss all follow the charter.
+   created['t']=240*7;created['endgame']=dict(year=0,day=7,seconds=0,settled=False,mask=0,years=0,claimed=0)
+   p.evaluate("([key,v])=>localStorage.setItem(key,JSON.stringify(v))",[key,created])
+   p.reload();p.wait_for_function("window.__survival&&__survival.lobby98().open")
+   spring=p.evaluate('__survival.world99()')
+   assert spring['plan']['day']==8 and spring['climate']['idx']==2 and spring['event']['idx']==2 and spring['boss']=='Nữ Chúa Gai Hoa',spring
+   assert p.evaluate('__survival.metrics().steps')==0
    assert not errors,errors
    print(f'PASS {args.engine} {mode}: lobby zero simulation, three branches, prerequisites, save, effects, character separation, gameplay return')
    ctx.close()
