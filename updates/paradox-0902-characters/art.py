@@ -20,15 +20,21 @@ def garment(frame,face):
         if len(row)<4:continue
         L,R=min(row),max(row); width=R-L+1
         if width<4:continue
-        for x in row:
-            r,g,b,al=a[x,y]; v=(r+g+b)/3; u=(x-L)/max(1,width-1); t=(y-top)/max(1,bottom-top)
+        for x in range(L,R+1):
+            r,g,b,al=a[x,y];
+            if al<=100 or max(r,g,b)-min(r,g,b)>=26 or max(r,g,b)<=18:continue
+            # Neutral white logo is inside the dark vest region; remove it,
+            # but do not touch skin or exterior antialiased pixels.
+            if max(r,g,b)>=145 and not (face=='S' and .24<(x-L)/max(1,width-1)<.78 and y<top+(bottom-top)*.65):continue
+            v=(r+g+b)/3; u=(x-L)/max(1,width-1); t=(y-top)/max(1,bottom-top)
             # White shirt sleeves on the sides; brown vest on the torso.
             sleeve=t<.69 and (u<.24 or u>.76) and width>8
             collar=face!='N' and t<.24 and abs(u-.5)<.12*(1-t/.24)
             hem=t>.91 and .19<u<.81
             if sleeve or collar or hem:
-                z=max(70,min(231,110+1.3*v)); rgb=(z,min(238,z+2),min(230,z-5))
+                z=max(70,min(231,137+1.28*v)); rgb=(z,min(238,z+2),min(230,z-5))
             else:
+                v=min(v,70)
                 rgb=(min(165,v*1.12+24),min(125,v*.86+12),min(96,v*.68+6))
             p[x,y]=tuple(round(q) for q in rgb)+(al,)
     return out
@@ -113,5 +119,7 @@ def chip_calibrate(text):
             cx=(x0+x1)/2;dx=max(-10,min(10,cx-centers))
             tbl[name][n]=[round(ratio,4),round(cx-dx,3),round(y1,3),height]
         print(name,'idle target',target,'locomotion frames',len(bounds),'scale',min(v[0] for v in tbl[name].values()),max(v[0] for v in tbl[name].values()))
-        assert len(bounds)>=16
+        assert len(bounds)==len(frames) and len(bounds)>=3
+        final=[v[0]*v[3] for v in tbl[name].values()]
+        assert max(final)-min(final)<.1,(name,final)
     return tbl
