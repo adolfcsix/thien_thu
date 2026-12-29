@@ -112,6 +112,17 @@ def body_box(im):
 def chip_calibrate(text):
     atlas,_,_=obj(text,'const ChipPreview90=(()=>{\n const A=')
     tbl={};tile=atlas['tile']; ax,ay=atlas['anchor']
+    base=atlas['forms']['base'];bm=decode(base['image']);bb=[]
+    for n in base['actions']['idle']['frames']:
+        x=n%base['cols']*tile;y=n//base['cols']*tile
+        b=body_box(bm.crop((x,y,x+tile,y+tile)))
+        assert b
+        bb.append(b)
+    # Approved base peach is the common visual scale, not the idle height of
+    # each alternate form. Preserve its original frames and render scale.
+    common=median([b[3]-b[1] for b in bb])
+    base_center=median([(b[0]+b[2])/2 for b in bb])-ax
+    print('Chip shared body height',common,'base center offset',base_center)
     for name,form in atlas['forms'].items():
         if name=='base':continue
         im=decode(form['image']);clips=form['actions']
@@ -121,7 +132,7 @@ def chip_calibrate(text):
             x=n%form['cols']*tile;y=n//form['cols']*tile
             b=body_box(im.crop((x,y,x+tile,y+tile)))
             if b:bounds[n]=b
-        target=median([bounds[n][3]-bounds[n][1] for n in clips['idle']['frames'] if n in bounds])
+        idle_target=median([bounds[n][3]-bounds[n][1] for n in clips['idle']['frames'] if n in bounds]);target=common
         centers=median([(bounds[n][0]+bounds[n][2])/2 for n in clips['idle']['frames'] if n in bounds])
         tbl[name]={}
         for n,b in bounds.items():
@@ -130,9 +141,10 @@ def chip_calibrate(text):
             # Uniform scaling only. Foot anchor stays stable; preserve up to
             # four source pixels of authored bounce and horizontal travel.
             cx=(x0+x1)/2;dx=max(-10,min(10,cx-centers))
-            tbl[name][n]=[round(ratio,4),round(cx-dx,3),round(y1,3),height]
-        print(name,'idle target',target,'locomotion frames',len(bounds),'scale',min(v[0] for v in tbl[name].values()),max(v[0] for v in tbl[name].values()))
+            tbl[name][n]=[round(ratio,4),round(cx-dx-base_center/ratio,3),round(y1,3),height]
+        print(name,'shared target',target,'locomotion frames',len(bounds),'scale',min(v[0] for v in tbl[name].values()),max(v[0] for v in tbl[name].values()))
         assert len(bounds)==len(frames) and len(bounds)>=3
         final=[v[0]*v[3] for v in tbl[name].values()]
-        assert max(final)-min(final)<.1,(name,final)
+        assert max(abs(v-common) for v in final)<.1,(name,final)
+        tbl[name]['formScale']=round(common/idle_target,4)
     return tbl
