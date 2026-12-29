@@ -1,0 +1,126 @@
+"""S0.90.2 staged character and combat polish, on S0.90.1."""
+from pathlib import Path
+import hashlib,json,re,subprocess,sys,zipfile
+from urllib.parse import quote
+from art import scholar_overlays,chip_calibrate
+ROOT=Path(sys.argv[1]).resolve(); SITE=ROOT/'site'; HERE=Path(__file__).resolve().parent
+def h(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+def read(p):return json.loads(p.read_text())
+def write(p,v):p.write_text(json.dumps(v,ensure_ascii=False,indent=2)+'\n')
+def run(*cmd):subprocess.run(cmd,cwd=ROOT,check=True)
+run(sys.executable,'tools/verify-source.py','.')
+p=SITE/'games/paradox/survival.html';s=p.read_text()
+locked={f:h(f) for d in ('games','learn') for f in (SITE/d).rglob('*') if f.is_file() and f!=p}
+def once(a,b):
+ global s
+ assert s.count(a)==1,(a[:140],s.count(a))
+ s=s.replace(a,b,1)
+# The existing artwork is the only source. Precompute at build time, not a
+# per-frame pixel operation on the user's phone.
+overlays=scholar_overlays(s);calib=chip_calibrate(s)
+module="""const Scholar92=(()=>{
+ const data=__OVERLAYS__,cache=new Map();let drawn=0;
+ function get(key){if(!data[key])return null;if(!cache.has(key)){const im=new Image();im.decoding='async';im.src=data[key];cache.set(key,im)}return cache.get(key)}
+ function blit(g,pose,key,im,...a){g.drawImage(im,...a);if(!pose.scholar)return;const art=get(key);if(art?.complete&&art.naturalWidth){g.drawImage(art,...a);drawn++}}
+ function status(){return {drawn,loaded:[...cache].filter(([,i])=>i.complete&&i.naturalWidth).map(([k])=>k)}}
+ return {blit,status}
+})();"""
+once('const CharacterMotion=(()=>{',module.replace('__OVERLAYS__',json.dumps(overlays,separators=(',',':')))+'\nconst CharacterMotion=(()=>{')
+# Only Tút's approved Tri Thức costume; the source frames, face, body
+# geometry, timing, accessories, equipment and Tra Nam art do not change.
+a=s.index(' function draw(g,p,x,y,z){',s.index('const CharacterMotion='))
+b=s.index(' function releaseOptional()',a)
+seg=s[a:b]
+for old,new in [
+ ('g.drawImage(runImage,q.x','Scholar92.blit(g,p,"run",runImage,q.x'),
+ ('g.drawImage(armImage,r.x','Scholar92.blit(g,p,"arm",armImage,r.x'),
+ ('g.drawImage(im,f.x','Scholar92.blit(g,p,"walk",im,f.x')]:
+ assert seg.count(old)==1,old
+ seg=seg.replace(old,new)
+s=s[:a]+seg+s[b:]
+once('function baseActor(p=actorPose()){if(CharacterMotion.draw','function baseActor(p=actorPose()){p.scholar=!CHIP_MODE&&s.persona==="knowledge"&&!["fall","hurt","sit","tired","dodge"].includes(p.kind);if(CharacterMotion.draw')
+once('g.drawImage(im,f.x,f.y,f.w,f.h,s.x-f.anchor[0]*z,s.y-f.anchor[1]*z,f.w*z,f.h*z);return true;}','Scholar92.blit(g,p,"base"+f.page,im,f.x,f.y,f.w,f.h,s.x-f.anchor[0]*z,s.y-f.anchor[1]*z,f.w*z,f.h*z);return true;}')
+# Per-frame isotropic alignment for the five alternate Chip forms; base
+# uses precisely the old draw parameters. Never stretch in one axis.
+once('let drawn=0,last=null;','let drawn=0,last=null;const alignment92='+json.dumps(calib,separators=(',',':'))+';')
+once("const n=clip.frames[i],z=.57;ctx.save();ctx.translate(x,y);ctx.scale(p.face==='W'?-z:z,z);ctx.drawImage(entry.im,n%f.cols*A.tile,Math.floor(n/f.cols)*A.tile,A.tile,A.tile,-A.anchor[0],-A.anchor[1],A.tile,A.tile);ctx.restore();",
+"""const n=clip.frames[i],norm=(['idle','walk','run','stop'].includes(act)?alignment92[form]?.[n]:null),z=.57*(norm?.[0]||1),ax=norm?.[1]??A.anchor[0],ay=norm?.[2]??A.anchor[1];ctx.save();ctx.translate(x,y);ctx.scale(p.face==='W'?-z:z,z);ctx.drawImage(entry.im,n%f.cols*A.tile,Math.floor(n/f.cols)*A.tile,A.tile,A.tile,-ax,-ay,A.tile,A.tile);ctx.restore();""")
+once('last={form,action:act,index:n,face:p.face}','last={form,action:act,index:n,face:p.face,scale:z,anchor:[ax,ay],bodyHeight:norm?norm[3]*z:null}')
+# Correct the gait timing bug: use Chip's actual walk/run action for both phase
+# distance and stop pose, rather than its unrelated legacy Tút persona.
+once("gaitPhase896,traveled,s.persona==='rogue'?'run':'walk'","gaitPhase896,traveled,(CHIP_MODE?chipPace90>=.8:s.persona==='rogue')?'run':'walk'")
+once("settle8910={kind:s.persona==='rogue'?'run':'walk'","settle8910={kind:(CHIP_MODE?chipPace90>=.8:s.persona==='rogue')?'run':'walk'")
+# Character differentiation uses the same world, collision and save system.
+once('const profile=()=>PROFILES[s.persona];','const profile=()=>CHIP_MODE?{...PROFILES[s.persona],speed:CHIP92[s.chipForm].speed,hunger:CHIP92[s.chipForm].hunger,gather:CHIP92[s.chipForm].gather,name:ChipPreview90.labels[s.chipForm]}:PROFILES[s.persona];')
+once('let utilityFx90=null,missFx90=null;', (HERE/'skills.js').read_text()+'\nlet utilityFx90=null,missFx90=null;')
+once("function fxTone90(persona){return CHIP_MODE?'#ffc69c'","function fxTone90(persona){return CHIP_MODE?CHIP92[s.chipForm].tone")
+once("function physicalDamage(n){const k=s.armor;","function physicalDamage(n){if((s.talentGuard92||0)>s.t)n=Math.max(1,Math.round(n*.65));const k=s.armor;")
+once("function migrate(v){v.combatSkillUntil", "function migrate(v){v.talentUntil92=v.talentUntil92??0;v.talentGuard92=v.talentGuard92??0;v.talentRush92=v.talentRush92??0;v.combatSkillUntil")
+once("function valid(v){return v&&(CHIP_MODE?", "function valid(v){return v&&['talentUntil92','talentGuard92','talentRush92'].every(k=>v[k]===undefined||Number.isFinite(v[k])&&v[k]>=0&&v[k]<=v.t+25)&&(CHIP_MODE?")
+once("profile().speed)*(caveWater(s.x,s.y)?.68:1)","profile().speed*((s.talentRush92||0)>s.t?1.22:1))*(caveWater(s.x,s.y)?.68:1)")
+once("s.chipForm=next;notice('Chip", "s.chipForm=next;s.talentGuard92=s.talentRush92=0;notice('Chip")
+once("s.persona=transition.target;s.cooldown=30;", "s.persona=transition.target;s.talentGuard92=s.talentRush92=0;s.cooldown=30;")
+once("const cfg=AdvancedCombat.weapon(w,s.persona),skill=AdvancedCombat.skill[s.persona];","const cfg=AdvancedCombat.weapon(w,s.persona),skill=activeSkill92();")
+once("c.damage=AdvancedCombat.damage(c.weapon,c.persona,c.mode,c.counter,recovery);","c.damage=combatDamage92(c.weapon,c.persona,c.mode,c.counter,recovery);")
+once("const p=AdvancedCombat.skill[s.persona],a=$('attack')","const p=activeSkill92(),a=$('attack')")
+once("hit=AdvancedCombat.damage(k,p,'normal',false,false),skill=AdvancedCombat.damage(k,p,'skill',false,false)","hit=combatDamage92(k,p,'normal',false,false),skill=combatDamage92(k,p,'skill',false,false)")
+# Expose actual rates and current skill, not fabricated max HP bars.
+once("$('personaPerks').textContent=CHIP_MODE?'Chỉ số Sinh tồn chung':s.persona==='knowledge'?'Dây/ván không cần bàn · thu thập nhanh':'Chạy nhanh · đánh mạnh · đói nhanh';",
+"""const stats=profile(),dmg=CHIP_MODE?CHIP92[s.chipForm].dmg:stats.damage;
+ setHudText($('personaPerks'),(CHIP_MODE?activeSkill92().name:s.persona==='knowledge'?'Nghiên cứu · thu thập nhanh':'Cơ động · chiến đấu')+' · Tốc độ '+stats.speed+' · Đói '+(stats.hunger*60).toFixed(1)+'/phút · Sát thương ×'+dmg.toFixed(2)+' · K: '+talent92().talent);talentHUD92();""")
+once("function resetRuntime(){utilityFx90=missFx90=null;", "function resetRuntime(){talentFx92=null;utilityFx90=missFx90=null;")
+once('<button id="skill">Khảo sát / V</button>','<button id="skill">Khảo sát / V</button><button id="talent92" aria-label="Kỹ năng bổ sung / K">Kỹ năng / K</button>')
+once("$('skill').onclick=personaSkill;","$('skill').onclick=personaSkill;$('talent92').onclick=talentCast92;")
+once("'t','v','h','z','shift'","'t','v','h','z','k','shift'")
+once("if(k==='v')personaSkill();","if(k==='v')personaSkill();if(k==='k')talentCast92();")
+once('grid-template-areas:"feed eat scan" "dodge attack power" "gather use craft" "persona more more"','grid-template-areas:"feed eat scan" "dodge attack power" "gather use craft" "persona talent more"')
+symbol='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M32 4 52 16v19Q50 50 32 60 14 50 12 35V16Z" fill="#af8e58" stroke="#f1db9c" stroke-width="3"/><path d="M32 13 36 26l13 6-13 4-4 14-4-14-13-4 13-6Z" fill="#fff2c2" stroke="#68543c" stroke-width="2"/></svg>'
+css='<style>#talent92{--control-icon29:url("data:image/svg+xml,'+quote(symbol)+'");--pcArt90:var(--control-icon29);--tile29:#4c5748;--edge29:#e0c78e;grid-area:talent}html[data-controls29="text"] #actions #talent92{grid-area:auto}#actions #talent92:disabled{opacity:.55}</style>'
+s=s.replace('</style>','</style>'+css,1)
+once("Chip dùng bộ chỉ số Sinh tồn chung; R đổi ngẫu nhiên hình thái, không lặp ngay.","Chip có chỉ số và kỹ năng riêng theo hình thái; R đổi ngẫu nhiên, không lặp ngay.")
+once("Mobile: dùng các nút kỹ năng, mở Thêm nếu nút bị ẩn.","K: kỹ năng bổ sung. Mobile: dùng các nút kỹ năng, mở Thêm để thấy K.")
+once("Chip: quả đào, R đổi hình thái ngẫu nhiên không lặp ngay.","Chip: quả đào, R đổi hình thái ngẫu nhiên không lặp ngay; từng hình thái có tốc độ, tiêu hao và chiêu riêng. K: kỹ năng bổ sung (hồi phục, phòng thủ hoặc tăng tốc).")
+# Improve wind-up and strike trails using eased travel, tapered filled arcs,
+# and form-specific palettes. Fixed primitive budget; no additional RAF.
+a=s.index('  g.save();g.strokeStyle=color;g.lineWidth=2.5;g.globalAlpha=.45+t*.48;',s.index('function drawSkills90'))
+b=s.index('metrics.skillWindFxFrames=',a)
+s=s[:a]+"""  const ease=t*t*(3-2*t);g.save();g.translate(x,y);g.rotate(angle);g.fillStyle=color;g.globalAlpha=.76*ease;
+  for(let i=0;i<(renderQuality>24?3:2);i++){const r=13+ease*14+i*4;g.beginPath();g.arc(0,0,r,-1.18+ease*.42,.64+ease*.32);g.arc(0,0,Math.max(1,r-2-i),.64+ease*.32,-1.18+ease*.42,true);g.closePath();g.fill()}g.restore();"""+s[b:]
+a=s.index('  if(t<1){g.save();g.strokeStyle=color;',s.index('function drawSkills90'))
+b=s.index('metrics.skillImpactFxFrames=',a)
+s=s[:a]+"""  if(t<1){const e=1-(1-t)**3;g.save();g.translate(x,y);g.rotate(angle);g.fillStyle=color;g.strokeStyle=color;g.lineCap='round';
+  for(let i=0;i<(renderQuality>24?3:2);i++){const r=12+e*23+i*5,start=-1.75+e*.95+i*.13,end=start+1.75;g.globalAlpha=(1-t)**2*(.91-i*.12);g.beginPath();g.arc(0,0,r,start,end);g.quadraticCurveTo(r*.42,r*.25,r*.53*Math.cos(start),r*.53*Math.sin(start));g.closePath();g.fill()}
+  g.globalAlpha=(1-t)*.8;g.lineWidth=1.6;g.beginPath();for(let i=0;i<(renderQuality>24?6:3);i++){const q=-1.2+i*.52,r=8+e*31;g.moveTo(Math.cos(q)*r,Math.sin(q)*r);g.lineTo(Math.cos(q)*(r+6*(1-t)),Math.sin(q)*(r+6*(1-t)))}g.stroke();g.restore();"""+s[b:]
+once("combatSkill88:role==='moon'?'Ảnh kích · Z':'Phân tích · Z'","combatSkill88:role==='chip'?text.replace(' / ',' · '):role==='moon'?'Ảnh kích · Z':'Phân tích · Z'")
+once('drawMouseGoal90(cx,cy);drawSkills90(cx,cy);','drawMouseGoal90(cx,cy);drawSkills90(cx,cy);drawTalent92(cx,cy);')
+once("window.__survival={mouseNavigation:","window.__survival={character92:()=>({profile:{...profile()},skill:activeSkill92(),talent:talent92(),talentRemaining:talentRemaining92(),scholar:Scholar92.status()}),mouseNavigation:")
+p.write_text(s)
+# Rebuild release exactly like the previous candidate, preserving other games.
+catpath=ROOT/'integration/games.json';cat=read(catpath);assert cat['hubVersion']=='1.35.11'
+g=next(g for g in cat['games'] if g['id']=='paradox');assert g['version']=='0.90.1';g['version']='0.90.2';cat['hubVersion']='1.35.12';write(catpath,cat)
+run('npm','run','catalog:build')
+baseline=json.loads(subprocess.check_output(['node','--input-type=module','-e',"import {released} from './site/catalog.js';console.log(JSON.stringify(released.map(({id,version,entry,save,integrity})=>({id,version,entry,save,integrity}))));"],cwd=ROOT,text=True))
+write(ROOT/'integration/release-baseline.json',baseline)
+p=SITE/'recover.html';p.write_text(p.read_text().replace('1.35.11','1.35.12'))
+p=SITE/'sw.js';s=p.read_text();m=re.search(r'^const XI_SHELL_INTEGRITY=(.*?);$',s,re.M);assert m
+pins={name:h(SITE/name) for name in json.loads(m[1])};s=s[:m.start()]+'const XI_SHELL_INTEGRITY='+json.dumps(pins,separators=(',',':'))+';'+s[m.end():];p.write_text(s);run('node','--check',str(p))
+kit=SITE/'xi-offline-kit.zip';tmp=kit.with_suffix('.tmp')
+with zipfile.ZipFile(kit) as z:readme=z.read('README.txt')
+with zipfile.ZipFile(tmp,'w',zipfile.ZIP_DEFLATED,compresslevel=6) as z:
+ for p in sorted(SITE.rglob('*')):
+  if p.is_file() and p not in (kit,tmp):z.write(p,p.relative_to(ROOT).as_posix())
+ z.writestr('README.txt',readme)
+tmp.replace(kit)
+for rel in ('tests/browser.py','tools/verify-source.py','tests/paradox29.test.js'):
+ p=ROOT/rel;p.write_text(p.read_text().replace('1.35.11','1.35.12').replace('0.90.1','0.90.2'))
+assert all(h(p)==v for p,v in locked.items())
+run('npm','test')
+lockpath=ROOT/'source-lock.json';lock=read(lockpath);lock['hubVersion']=cat['hubVersion'];lock['games']['paradox']=g['version']
+lock['files']={p.relative_to(ROOT).as_posix():h(p) for p in sorted(ROOT.rglob('*')) if p.is_file() and p!=lockpath};write(lockpath,lock)
+run(sys.executable,'tools/verify-source.py','.')
+out=ROOT.with_suffix('.zip');tmp=out.with_suffix('.tmp')
+with zipfile.ZipFile(tmp,'w',zipfile.ZIP_DEFLATED,compresslevel=6) as z:
+ for p in sorted(ROOT.rglob('*')):
+  if p.is_file():z.write(p,p.relative_to(ROOT).as_posix())
+tmp.replace(out)
+print('PASS character S0.90.2 staged')
