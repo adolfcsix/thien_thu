@@ -323,14 +323,14 @@ for i,a in enumerate(terrain_shapes):hud_art['terrain'+str(i)]=a
 hud_css='''
 /* Compact artwork-led dashboard, independent of the control style. */
 #top{gap:8px}
-#top>.worldHUD90{width:202px;max-width:none;padding:0;border:1px solid #a89b6578;border-radius:13px;background:linear-gradient(145deg,#353d2dec,#222a23ed);position:relative;z-index:5;box-shadow:0 2px 6px #141c1b55}
+#top>.worldHUD90{width:214px;max-width:none;padding:0;border:1px solid #a89b6578;border-radius:13px;background:linear-gradient(145deg,#353d2dec,#222a23ed);position:relative;z-index:5;box-shadow:0 2px 6px #141c1b55}
 #worldDetail90>summary{list-style:none;cursor:pointer;padding:7px 9px;min-height:44px;display:grid;gap:5px;outline-offset:-2px}
 #worldDetail90>summary::-webkit-details-marker{display:none}
 #worldDetail90>summary:focus-visible{outline:2px solid #f3d89c}
-.hudrow90{display:flex;align-items:center;gap:7px;min-width:0}
+.hudrow90{display:flex;align-items:center;gap:5px;min-width:0}
 .hudart90{display:inline-block;flex:0 0 auto;width:26px;height:26px;background:var(--hudart90) center/contain no-repeat}
-.hudday90{display:flex;align-items:center;gap:6px;min-width:0;flex:1;color:#fae4b6;font-size:13px;font-weight:750}
-.hudday90>.hudart90{width:35px;height:35px}
+.hudday90{display:flex;align-items:center;gap:5px;white-space:nowrap;min-width:0;flex:1;color:#fae4b6;font-size:13px;font-weight:750}
+.hudday90>.hudart90{width:32px;height:32px}
 .hudchip90{display:flex;align-items:center;gap:3px;white-space:nowrap;color:#f0e7d1;font-size:11px;font-weight:650}
 .hudrow90+.hudrow90{padding-top:5px;border-top:1px solid #a19e7338;justify-content:space-between}
 .hudrow90+.hudrow90 .hudart90{width:20px;height:20px}
@@ -344,20 +344,26 @@ hud_css='''
 #top #worldEvent:empty{display:none}
 #top .stats{padding:6px 9px 7px;border-radius:12px;gap:10px}
 #top .stat{display:grid;grid-template-columns:24px auto;align-items:center;column-gap:4px;min-width:52px}
-#top .stat .hudart90{width:24px;height:24px}
+#top .stat .hudart90{width:24px;height:24px;background:var(--hudart90) center/contain no-repeat}
 #top .stat strong{font-size:15px;line-height:1;color:#f5ead3}
 #top .stat .bar{grid-column:1/-1;width:100%;margin-top:3px}
 #craft{top:116px;max-height:calc(100% - 220px)}
-@media(max-height:450px){#top>.worldHUD90{width:186px}#worldDetail90>summary{padding:5px 7px;gap:3px}.hudday90>.hudart90{width:29px;height:29px}.hudart90{width:23px;height:23px}.hudrow90+.hudrow90{padding-top:4px}.hudrow90+.hudrow90 .hudart90{width:18px;height:18px}#top .stats{gap:6px;padding:5px 7px}#top .stat{grid-template-columns:21px auto;min-width:42px;column-gap:2px}#top .stat .hudart90{width:20px;height:20px}#top .stat strong{font-size:13px}#craft{top:101px;max-height:calc(100% - 160px)}}
+@media(max-height:450px){#top>.worldHUD90{width:194px} .hudrow90{gap:4px} .hudday90{gap:4px}#worldDetail90>summary{padding:5px 7px;gap:3px}.hudday90>.hudart90{width:29px;height:29px}.hudart90{width:23px;height:23px}.hudrow90+.hudrow90{padding-top:4px}.hudrow90+.hudrow90 .hudart90{width:18px;height:18px}#top .stats{gap:6px;padding:5px 7px}#top .stat{grid-template-columns:21px auto;min-width:42px;column-gap:2px}#top .stat .hudart90{width:20px;height:20px}#top .stat strong{font-size:13px}#craft{top:101px;max-height:calc(100% - 160px)}}
 '''
 for k,body in hud_art.items():hud_css+='\n.hudart90[data-art="'+k+'"]{--hudart90:url("data:image/svg+xml,'+hud_quote('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'+body+'</svg>')+'")}'
+# Chip's desktop form tile uses the peach rather than the legacy moon fallback.
+for state,art in [('peach','peach'),('sun','sun'),('moon','moon')]:
+ hud_css+='\nhtml[data-controls29="text"][data-touch29="false"] #actions #switch[data-state29="'+state+'"]{--pcArt90:url("data:image/svg+xml,'+hud_quote('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'+hud_art[art]+'</svg>')+'")}'
 once('</style><body>',hud_css+'</style><body>')
 old='<div class="panel"><div class="brand">PARADOX</div><div class="small" id="clock">Sinh tồn · Ngày 1</div><div class="small" id="biome">Đồng cỏ</div><div class="small" id="climate"></div><div class="small" id="worldEvent" aria-live="polite" style="max-width:160px;font-weight:700"></div><div class="small" id="bodyClimate"></div><div class="small" id="persona">Tri Thức</div><div class="small" id="personaPerks"></div><div class="small" id="gearStatus" style="font-size:9px;color:#e6d5a7;max-width:160px"></div></div>'
 once(old,'''<div class="panel worldHUD90"><details id="worldDetail90"><summary aria-label="Thông tin ngày, mùa, thời tiết và nhân vật"><span class="hudrow90"><span class="hudday90"><i class="hudart90" id="hudPhase90" data-art="sun" aria-hidden="true"></i><span id="hudDay90">Ngày 1</span></span><i class="hudart90" id="hudSeason90" data-art="autumn" aria-hidden="true"></i><i class="hudart90" id="hudTerrain90" data-art="terrain0" aria-hidden="true"></i><i class="hudart90" id="hudRole90" data-art="sun" aria-hidden="true"></i><span class="hudcaret90" aria-hidden="true">▾</span></span><span class="hudrow90"><span class="hudchip90"><i class="hudart90" id="hudWeather90" data-art="clear" aria-hidden="true"></i><span id="hudAmbient90">22°</span></span><span class="hudchip90" id="hudBody90"><i class="hudart90" data-art="temp" aria-hidden="true"></i><span id="hudTemp90">32°</span></span><span class="hudchip90"><i class="hudart90" data-art="wet" aria-hidden="true"></i><span id="hudWet90">0%</span></span><i class="hudart90" id="hudGear90" data-art="gear" data-equipped="false" aria-hidden="true"></i></span></summary><div id="worldInfo90"><div class="small" id="clock">Sinh tồn · Ngày 1</div><div class="small" id="biome">Đồng cỏ</div><div class="small" id="climate"></div><div class="small" id="bodyClimate"></div><div class="small" id="persona">Tri Thức</div><div class="small" id="personaPerks"></div><div class="small" id="gearStatus" style="color:#e6d5a7"></div></div></details><div class="small" id="worldEvent" aria-live="polite"></div></div>''')
 for label,ident,art in [('Máu','hp','heart'),('Đói','food','food'),('Tâm trí','san','mind')]:
  once('<div class="stat">'+label+'<strong id="'+ident+'">','<div class="stat" title="'+label+'" aria-label="'+label+'"><i class="hudart90" data-art="'+art+'" aria-hidden="true"></i><strong id="'+ident+'">')
-once('function hud(){','''function visualHud90(c,ph,biome90){
- const cave=underground(),form=$('persona').dataset.form;
+once('function hud(){','''let visualHudKey90='';
+function visualHud90(c,ph,biome90){
+ const cave=underground(),form=$('persona').dataset.form,roundedTemp=Math.round(s.bodyTemp),wet=Math.round(s.wet),danger=s.bodyTemp<8||s.bodyTemp>40;
+ const key=[c.day,c.idx,c.weather,c.ambient,cave,ph,biome90,form,roundedTemp,wet,danger,$('persona').textContent,$('biome').textContent,$('gearStatus').textContent,$('climate').textContent].join('|');
+ if(key===visualHudKey90)return;visualHudKey90=key;
  const set=(id,k,v)=>{let el=$(id);if(el.dataset[k]!==v)el.dataset[k]=v};
  const title=(id,v)=>{const e=$(id);if(e.title!==v)e.title=v};
  set('hudPhase90','art',cave?'cave':({day:'sun',dusk:'dusk',night:'moon'}[ph]));title('hudPhase90',$('clock').textContent);
@@ -367,8 +373,8 @@ once('function hud(){','''function visualHud90(c,ph,biome90){
  set('hudRole90','art',CHIP_MODE?'peach':form==='knowledge'?'sun':'moon');title('hudRole90',$('persona').textContent);
  set('hudWeather90','art',cave?'cave':c.weather);title('hudWeather90',$('climate').textContent);
  setHudText($('hudAmbient90'),c.ambient+'°');title('hudAmbient90','Nhiệt độ môi trường '+c.ambient+'°C');
- const temp=s.bodyTemp.toFixed(1);setHudText($('hudTemp90'),Math.round(s.bodyTemp)+'°');title('hudBody90','Thân nhiệt '+temp+'°C');
- set('hudBody90','danger',String(s.bodyTemp<8||s.bodyTemp>40));setHudText($('hudWet90'),Math.round(s.wet)+'%');title('hudWet90','Độ ướt '+Math.round(s.wet)+'%');
+ setHudText($('hudTemp90'),roundedTemp+'°');title('hudBody90','Thân nhiệt '+roundedTemp+'°C');
+ set('hudBody90','danger',String(danger));setHudText($('hudWet90'),wet+'%');title('hudWet90','Độ ướt '+wet+'%');
  set('hudGear90','equipped',String(!!(s.armor||s.clothing)));title('hudGear90',$('gearStatus').textContent||'Chưa trang bị giáp hoặc áo');
 }
 function hud(){''')

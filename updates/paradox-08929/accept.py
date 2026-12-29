@@ -122,7 +122,11 @@ try:
             def check_world_hud(role):
                 summary=frame.locator('#worldDetail90 summary')
                 assert summary.is_visible() and not frame.locator('#worldInfo90').is_visible()
-                assert frame.evaluate("""role=>{const d=document.querySelector('#worldDetail90'),a=d.getBoundingClientRect(),b=document.querySelector('#top .stats').getBoundingClientRect(),p=document.querySelector('#pause').getBoundingClientRect(),icons=[...document.querySelectorAll('#top .hudart90')];return icons.length===11&&icons.every(i=>{const r=i.getBoundingClientRect();return r.width>=18&&r.height>=18&&getComputedStyle(i).backgroundImage.includes('data:image/svg+xml')})&&a.left>=0&&a.top>=0&&a.right<=b.left+1&&b.right<=p.left+1&&p.right<=innerWidth+1&&a.height<=100&&document.querySelector('#hudRole90').dataset.art===role&&document.querySelector('#hudDay90').textContent.startsWith('Ngày ')&&document.querySelector('#hudAmbient90').textContent.endsWith('°')}""",role)
+                info=frame.evaluate("""()=>{const rect=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,right:r.right}},d=document.querySelector('#worldDetail90'),b=document.querySelector('#top .stats'),p=document.querySelector('#pause');return {hud:rect(d),stats:rect(b),pause:rect(p),width:innerWidth,icons:[...document.querySelectorAll('#top .hudart90')].map(i=>({art:i.dataset.art,...rect(i),image:getComputedStyle(i).backgroundImage.includes('data:image/svg+xml')})),role:document.querySelector('#hudRole90').dataset.art,day:document.querySelector('#hudDay90').textContent,ambient:document.querySelector('#hudAmbient90').textContent}}""")
+                assert len(info['icons'])==11 and all(i['w']>=18 and i['h']>=18 and i['image'] for i in info['icons']),info
+                a,b,p=info['hud'],info['stats'],info['pause']
+                assert a['x']>=0 and a['y']>=0 and a['right']<=b['x']+1 and b['right']<=p['x']+1 and p['right']<=info['width']+1 and a['h']<=100,info
+                assert info['role']==role and info['day'].startswith('Ngày ') and info['ambient'].endswith('°'),info
                 summary.click()
                 assert frame.locator('#worldInfo90').is_visible()
                 for field in ['clock','biome','climate','bodyClimate','persona','personaPerks']:
