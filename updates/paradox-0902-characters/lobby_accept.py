@@ -82,6 +82,63 @@ try:
    spring=p.evaluate('__survival.world99()')
    assert spring['plan']['day']==8 and spring['climate']['idx']==2 and spring['event']['idx']==2 and spring['boss']=='Nữ Chúa Gai Hoa',spring
    assert p.evaluate('__survival.metrics().steps')==0
+   # Satchel and batch crafting: use valid saved resources and the real UI.
+   fixture=p.evaluate('__survival.snapshot()')
+   fixture.update(t=60,hp=70,food=65,san=80,startSeason99=0,bagUpgrade100=0,seed=240901,inv={'grass':30,'rope':2,'board':2,'twig':20,'berry':5,'axe':1},stations=[{'x':2048,'y':2020}],x=2048,y=2048,equip=None,armor=None,clothing=None)
+   fixture['endgame']=dict(year=0,day=0,seconds=0,settled=False,mask=0,years=0,claimed=0)
+   fixture['tools']={k:[] for k in fixture['tools']};fixture['tools']['axe']=[12]
+   fixture['freshness']={k:[] for k in fixture['freshness']};fixture['freshness']['berry']=[300,320,340,360,380]
+   p.evaluate("([key,v])=>localStorage.setItem(key,JSON.stringify(v))",[key,fixture])
+   p.reload();p.wait_for_function("window.__survival&&__survival.lobby98().open")
+   assert p.evaluate('__survival.inventory().capacity')==16
+   p.locator('#lobbyPlay98').click();p.wait_for_function("__survival.metrics().steps>0")
+   p.locator('#bagCount').click();expect(p.locator('#bagPanel100')).to_be_visible()
+   assert p.evaluate('__survival.workbench100().capacity')==16
+   p.locator('#bagFilter100').select_option('food')
+   assert p.locator('#bagGrid100 [data-bag100]').count()==1
+   p.locator('#bagGrid100 [data-bag100=berry]').click()
+   expect(p.locator('#bagStats100')).to_contain_text('Còn')
+   p.locator('#bagFilter100').select_option('gear')
+   p.locator('#bagGrid100 [data-bag100=axe]').click()
+   assert p.evaluate('__survival.snapshot().equip') is None
+   p.locator('#bagUse100').click()
+   assert p.evaluate('__survival.snapshot().equip')=='axe'
+   p.screenshot(path=str(out/f'{args.engine}-{mode}-satchel.png'))
+   p.locator('#bagUpgrade100').click();expect(p.locator('#bagSpace100')).to_contain_text('/24')
+   p.wait_for_function('__survival.snapshot().bagUpgrade100===1')
+   assert p.evaluate('__survival.snapshot().inv.grass')==24
+   assert p.evaluate('__survival.snapshot().inv.rope')==0
+   assert p.evaluate('__survival.snapshot().inv.board')==0
+   p.locator('#bagFilter100').select_option('all')
+   p.locator('#bagGrid100 [data-bag100=berry]').click();p.locator('#bagDropStack100').click()
+   assert p.evaluate('__survival.snapshot().inv.berry')==0
+   assert p.evaluate("__survival.snapshot().drops.find(d=>d.k==='berry').exp")==fixture['freshness']['berry']
+   p.locator('#bagClose100').click();p.locator('#gather').click()
+   assert p.evaluate('__survival.snapshot().inv.berry')==5
+   assert p.evaluate('__survival.snapshot().freshness.berry')==fixture['freshness']['berry']
+   p.locator('#bagCount').click();p.locator('#bagGrid100 [data-bag100=twig]').click()
+   p.locator('#bagRecipes100').click();expect(p.locator('#craft')).to_be_visible()
+   expect(p.locator('#craftMat100')).to_contain_text('Cành')
+   expect(p.locator('[data-recipe=torch]')).to_be_visible()
+   expect(p.locator('[data-recipe=coat]')).to_be_hidden()
+   p.locator('#craftMat100').click();p.locator('#craftSearch100').fill('duoc')
+   expect(p.locator('[data-recipe=torch]')).to_be_visible()
+   expect(p.locator('[data-recipe=coat]')).to_be_hidden()
+   p.locator('[data-pin100=torch]').click()
+   p.locator('#craftPins100').click();expect(p.locator('[data-recipe=torch]')).to_be_visible()
+   p.locator('[data-inspect95=torch]').click()
+   p.locator('[data-batchqty100=torch]').select_option('3')
+   p.screenshot(path=str(out/f'{args.engine}-{mode}-workbench.png'))
+   p.locator('[data-batch100=torch]').click()
+   assert p.evaluate('__survival.snapshot().inv.torch')==3
+   assert p.evaluate('__survival.snapshot().inv.grass')==18
+   assert p.evaluate('__survival.snapshot().inv.twig')==14
+   p.locator('#craftClose95').click();p.locator('#pause').click()
+   # The upgrade and favorites persist; no other character's save is changed.
+   assert json.loads(p.evaluate(f'localStorage.getItem({json.dumps(key)})'))['bagUpgrade100']==1
+   p.reload();p.wait_for_function("window.__survival&&__survival.lobby98().open")
+   assert p.evaluate('__survival.workbench100().capacity')==24
+   assert p.evaluate('__survival.workbench100().pins')==['torch']
    assert not errors,errors
    print(f'PASS {args.engine} {mode}: lobby zero simulation, three branches, prerequisites, save, effects, character separation, gameplay return')
    ctx.close()
