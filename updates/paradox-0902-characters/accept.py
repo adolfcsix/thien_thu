@@ -19,6 +19,52 @@ try:
    p.goto(url);wait(p,"window.__survival&&__survival.metrics().steps>0")
    hold(p,'ArrowRight',450);wait(p,"__survival.character92().scholar.drawn>0")
    snap(p,mode+'-scholar')
+   # All recipes have real art and explanations. Inspecting a locked/ready
+   # recipe never spends anything; only the separate craft button may do so.
+   expect(p.locator('#actions #attack')).to_have_attribute('data-caption95','Đánh')
+   assert p.locator('#top .stat[data-label95]').count()==3
+   p.locator('#craftBtn').click();expect(p.locator('#craft')).to_be_visible()
+   assert p.locator('#craftList95 [data-recipe]').count()==66
+   assert p.locator('#craftList95 .recipeArt95 img').count()==66
+   assert p.locator('#craftList95 .recipeText95 small').count()==66
+   snap(p,mode+'-craft-catalog')
+   inv=p.evaluate('__survival.snapshot().inv')
+   p.locator('[data-inspect95="torch"]').click()
+   row=p.locator('.recipe95').filter(has=p.locator('[data-inspect95="torch"]'))
+   expect(row.locator('.recipeDetail95')).to_contain_text('45 giây')
+   assert row.locator('.material95').count()==2
+   assert p.evaluate('__survival.snapshot().inv')==inv
+   snap(p,mode+'-craft-detail')
+   p.locator('#recipeFilter').select_option('endtech')
+   assert p.locator('.recipe95:visible').count()==2
+   p.locator('[data-inspect95="glyphSpear"]').click()
+   expect(p.locator('[data-recipe="glyphSpear"]')).to_be_disabled()
+   expect(p.locator('.recipe95').filter(has=p.locator('[data-inspect95="glyphSpear"]')).locator('.recipeDetail95')).to_contain_text('Mạch Cổ')
+   assert p.evaluate('__survival.snapshot().inv')==inv
+   p.locator('#recipeFilter').select_option('all')
+   p.locator('#craftReady95').click()
+   assert p.evaluate("()=>[...document.querySelectorAll('.recipe95:not([hidden])')].every(e=>e.dataset.ready95==='true')")
+   p.locator('#craftReady95').click()
+   p.locator('#craftClose95').click();expect(p.locator('#craft')).to_be_hidden()
+   # Contextual information must never trigger the held action.
+   skill=p.locator('#combatSkill88')
+   before=p.evaluate('__survival.snapshot().combatSkillUntil')
+   skill.dispatch_event('pointerdown',{'pointerType':'touch','pointerId':7,'isPrimary':True,'clientX':1,'clientY':1})
+   expect(p.locator('#actionHelp95')).to_be_visible(timeout=4000)
+   expect(p.locator('#helpTitle95')).to_contain_text('Phân tích')
+   skill.dispatch_event('pointerup',{'pointerType':'touch','pointerId':7,'isPrimary':True})
+   skill.dispatch_event('click')
+   assert p.evaluate('__survival.snapshot().combatSkillUntil')==before
+   snap(p,mode+'-skill-help')
+   p.locator('#helpClose95').click()
+   if touch:
+    p.set_viewport_size({'width':568,'height':320})
+    p.locator('#craftBtn').click()
+    assert p.evaluate("()=>{const r=document.querySelector('#craft').getBoundingClientRect();return r.left>=0&&r.top>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&r.height>=180}")
+    snap(p,mode+'-compact-craft')
+    p.locator('#craftClose95').click()
+    p.set_viewport_size({'width':w,'height':h})
+
    # The day/night renderer is continuous across both dusk and midnight.
    curve=p.evaluate("""()=>{const a=Array.from({length:7201},(_,i)=>__survival.lighting93(i/30));return {maxDelta:Math.max(...a.slice(1).map((v,i)=>Math.abs(v.night-a[i].night))),mid:a[0],end:a.at(-1),day:__survival.lighting93(100),night:__survival.lighting93(210),dusk:__survival.lighting93(150)}}""")
    assert curve['maxDelta']<.002 and abs(curve['mid']['night']-curve['end']['night'])<1e-8,curve
