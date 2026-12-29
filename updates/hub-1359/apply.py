@@ -16,6 +16,10 @@ def patch_hub(s):
     # The online path must remain available even with blocked/failed SW/storage.
     a = s.index('function rpc(type,id){'); b = s.index('\nasync function refresh()', a)
     s = s[:a] + """function rpc(type,id){return new Promise((resolve,reject)=>{let ch,done=false;const finish=(err,value)=>{if(done)return;done=true;clearTimeout(timer);ch?.port1.close();err?reject(err):resolve(value)};const timer=setTimeout(()=>finish(Error('Bộ đệm chưa phản hồi. Vẫn có thể chơi trực tuyến.')),type==='DETAILS'?8000:120000);(async()=>{try{const sw=navigator.serviceWorker;if(!sw)throw Error('Trình duyệt không hỗ trợ tải offline');const worker=sw.controller||(await sw.getRegistration())?.active;if(done)return;if(!worker)throw Error('Bộ đệm chưa sẵn sàng');ch=new MessageChannel();ch.port1.onmessage=ev=>ev.data?.ok?finish(null,ev.data.value):finish(Error(ev.data?.error||'Không thể quản lý tài nguyên'));worker.postMessage({type,id},[ch.port2])}catch(err){finish(err)}})()})}""" + s[b:]
+    # Status probes can finish between pointer-down and pointer-up. Only rebuild
+    # the cards when the displayed state actually changes (including readiness).
+    a=s.index('async function refresh(){'); b=s.index('\n',a)
+    s=s[:a]+"""async function refresh(){const generation=++refreshGeneration;let next={},ready=false;try{const value=await rpc('DETAILS');if(value&&typeof value==='object'&&!Array.isArray(value)){next=value;ready=true}}catch{}if(generation!==refreshGeneration)return;const changed=ready!==workerReady||JSON.stringify(next)!==JSON.stringify(details);details=next;states=Object.fromEntries(Object.entries(next).map(([id,d])=>[id,d.ready]));workerReady=ready;if(changed)render()}"""+s[b:]
     a = s.index('async function launch(g){'); b = s.index('\nfunction card(', a)
     s = s[:a] + """async function launch(g){if(busy)return;if(!workerReady&&canDownload()){note('Đang mở trực tuyến; có thể tải offline sau.');enterGame(g);return}busy=true;render();try{await refresh()}finally{busy=false;render()}if(states[g.id]){if(g.preferLatestOnLaunch&&details[g.id]?.updateAvailable&&canDownload()&&workerReady)await task('UPDATE',g);if(states[g.id]){enterGame(g);return}}if(!canDownload()){note('Trò chơi chưa đủ tài nguyên offline. Hãy kết nối Internet.');return}if(workerReady){const ok=await task(details[g.id]?.needsRepair?'REPAIR':'INSTALL',g);if(ok&&states[g.id]){enterGame(g);return}}if(canDownload()){note('Không thể tải offline lúc này. Đang mở trực tuyến.');enterGame(g)}}""" + s[b:]
     for key in ('g.id','chosen.id','id'):
@@ -25,7 +29,7 @@ def patch_hub(s):
         s=s.replace(old,new)
     s=s.replace("workerReady?'Chưa tải offline':'Đang kiểm tra bộ đệm'", "workerReady?'Chưa tải offline':canDownload()?'Chơi online · đang chuẩn bị offline':'Chưa xác minh offline'")
     s=s.replace("workerReady?'Chưa tải offline':'Đang kiểm tra tài nguyên'", "workerReady?'Chưa tải offline':canDownload()?'Có thể chơi online':'Chưa xác minh offline'")
-    s=once(s,".catch(err=>note('Không thể chuẩn bị offline: '+err.message))}else note('Trình duyệt không hỗ trợ chế độ offline.')", ".catch(()=>{note('Chưa thể chuẩn bị offline. Bạn vẫn có thể chơi trực tuyến.');render()})}else note('Trình duyệt không hỗ trợ tải offline. Bạn vẫn có thể chơi trực tuyến.')")
+    s=once(s,".catch(err=>note('Không thể chuẩn bị offline: '+err.message))}else note('Trình duyệt không hỗ trợ chế độ offline.')", ".catch(()=>note('Chưa thể chuẩn bị offline. Bạn vẫn có thể chơi trực tuyến.'))}else note('Trình duyệt không hỗ trợ tải offline. Bạn vẫn có thể chơi trực tuyến.')")
     return s
 
 def patch_sw(s):

@@ -31,7 +31,7 @@ try:
         # Disable worker registration: browser without SW or registration blocked.
         for mobile in (False,True):
             ctx=b.new_context(viewport={'width':844,'height':390} if mobile else {'width':1280,'height':720},is_mobile=mobile,has_touch=mobile,reduced_motion='reduce',service_workers='block')
-            page=ctx.new_page();page.set_default_timeout(20000);lobby(page)
+            page=ctx.new_page();page.set_default_timeout(25000);errors=[];page.on('pageerror',lambda e:errors.append(str(e)));lobby(page)
             games=page.evaluate('XI_CATALOG.released.map(({id,entry})=>({id,entry}))');assert len(games)==10
             page.evaluate("localStorage.setItem('xi:game:paradox:music',JSON.stringify({enabled:false,volume:0.25}))")
             assert all(card(page,g['id']).get_by_role('button',name='Chơi ngay',exact=True).is_enabled() for g in games)
@@ -42,14 +42,35 @@ try:
                 with page.expect_navigation(wait_until='domcontentloaded') as nav:
                     card(page,g['id']).get_by_role('button',name='Chơi ngay',exact=True).click()
                 response=nav.value;assert response and response.ok and page.url.startswith(url+g['entry']),(g,page.url)
+                print('PASS catalog launch',a.engine,'mobile' if mobile else 'desktop',g['id'],flush=True)
                 lobby(page)
             assert page.evaluate("localStorage.getItem('xi:game:paradox:music')") is not None
-            page.locator('#featured article[data-game-id="paradox"]').get_by_role('button',name='Chi tiết',exact=True).click()
-            assert page.get_by_role('button',name='Mở trò chơi',exact=True).is_enabled()
+            detail=card(page,'paradox').get_by_role('button',name='Chi tiết',exact=True)
+            detail.scroll_into_view_if_needed();detail.click()
+            dialog=page.locator('#gameDetail')
+            try:
+                dialog.wait_for(state='visible',timeout=5000)
+                open_game=dialog.get_by_role('button',name='Mở trò chơi',exact=True)
+                assert open_game.is_enabled()
+                with page.expect_navigation(wait_until='domcontentloaded') as nav: open_game.click()
+                assert nav.value and nav.value.ok and page.url.startswith(url+'games/paradox/index.html')
+            except Exception:
+                print('DETAIL DIAGNOSTICS',mobile,page.url,errors,page.locator('#gameDetail').get_attribute('open'),flush=True)
+                page.screenshot(path=str(a.out/f'{a.engine}-detail-failure-{mobile}.png'),full_page=True)
+                raise
             ctx.close()
         print('PASS worker blocked: ten PC launch URLs, mobile PARADOX, detail launcher and preserved storage',flush=True)
         ctx=b.new_context(viewport={'width':1280,'height':720},reduced_motion='reduce');page=ctx.new_page();page.set_default_timeout(90000);lobby(page)
-        page.wait_for_function('navigator.serviceWorker.controller?.state===\"activated\"',timeout=90000)
+        # Natural foreground activation in WebKit may need one normal navigation.
+        import time
+        deadline=time.monotonic()+100; next_navigation=time.monotonic()+5
+        while time.monotonic()<deadline:
+            status=page.evaluate('''async()=>{const r=await navigator.serviceWorker.getRegistration();return {controlled:navigator.serviceWorker.controller?.state==='activated',active:r?.active?.state,installing:!!r?.installing,waiting:!!r?.waiting}}''')
+            if status['controlled']:break
+            if status['active']=='activated' and not status['installing'] and not status['waiting'] and time.monotonic()>=next_navigation:
+                lobby(page);next_navigation=time.monotonic()+10
+            page.wait_for_timeout(500)
+        else: raise AssertionError(('Worker not controlled',status))
         result=page.evaluate("""()=>new Promise(resolve=>{const c=new MessageChannel();c.port1.onmessage=e=>{c.port1.close();resolve(e.data)};navigator.serviceWorker.controller.postMessage({type:'VERSION'},[c.port2])})""")
         assert result['ok'] and result['value']['version']=='1.35.9';assert not hits,('ZIP requested automatically',hits)
         # A game without installed assets is available over verified network; no false offline marker.
