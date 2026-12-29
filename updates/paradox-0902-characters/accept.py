@@ -22,7 +22,9 @@ try:
    # All recipes have real art and explanations. Inspecting a locked/ready
    # recipe never spends anything; only the separate craft button may do so.
    expect(p.locator('#actions #attack')).to_have_attribute('data-caption95','Đánh')
+   assert p.evaluate("()=>{let a=document.querySelector('#gather'),b=document.querySelector('#useItem');return a.dataset.uiArt95==='gather'&&b.dataset.uiArt95==='use'&&getComputedStyle(a,'::before').backgroundImage.includes('data:image/png;base64,')&&getComputedStyle(b,'::before').backgroundImage.includes('data:image/png;base64,')&&getComputedStyle(a,'::before').backgroundImage!==getComputedStyle(b,'::before').backgroundImage}")
    assert p.locator('#top .stat[data-label95]').count()==3
+   assert p.locator('#craftList95 [data-recipe]').count()==0
    p.locator('#craftBtn').click();expect(p.locator('#craft')).to_be_visible()
    assert p.locator('#craftList95 [data-recipe]').count()==66
    assert p.locator('#craftList95 .recipeArt95 img').count()==66
@@ -60,7 +62,8 @@ try:
    if touch:
     p.set_viewport_size({'width':568,'height':320})
     p.locator('#craftBtn').click()
-    assert p.evaluate("()=>{const r=document.querySelector('#craft').getBoundingClientRect();return r.left>=0&&r.top>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&r.height>=180}")
+    rect=p.evaluate("()=>{const r=document.querySelector('#craft').getBoundingClientRect();return {x:r.x,y:r.y,right:r.right,bottom:r.bottom,height:r.height,w:innerWidth,h:innerHeight,maxHeight:getComputedStyle(document.querySelector('#craft')).maxHeight}}")
+    assert rect["x"]>=0 and rect["y"]>=0 and rect["right"]<=rect["w"] and rect["bottom"]<=rect["h"] and rect["height"]>=180,rect
     snap(p,mode+'-compact-craft')
     p.locator('#craftClose95').click()
     p.set_viewport_size({'width':w,'height':h})
