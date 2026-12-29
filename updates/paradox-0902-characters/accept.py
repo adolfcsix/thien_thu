@@ -17,6 +17,7 @@ try:
    ctx=browser.new_context(viewport={'width':w,'height':h},has_touch=touch,device_scale_factor=1)
    p=ctx.new_page();errors=[];p.on('pageerror',lambda e:errors.append(str(e)));p.set_default_timeout(90000)
    p.goto(url);wait(p,"window.__survival&&__survival.metrics().steps>0")
+   tut_seed=p.evaluate('__survival.snapshot()');tut_key=p.evaluate('__survival.roster().saveKey')
    hold(p,'ArrowRight',450);wait(p,"__survival.character92().scholar.drawn>0")
    snap(p,mode+'-scholar')
    # All recipes have real art and explanations. Inspecting a locked/ready
@@ -26,9 +27,9 @@ try:
    assert p.locator('#top .stat[data-label95]').count()==3
    assert p.locator('#craftList95 [data-recipe]').count()==0
    p.locator('#craftBtn').click();expect(p.locator('#craft')).to_be_visible()
-   assert p.locator('#craftList95 [data-recipe]').count()==66
-   assert p.locator('#craftList95 .recipeArt95 img').count()==66
-   assert p.locator('#craftList95 .recipeText95 small').count()==66
+   assert p.locator('#craftList95 [data-recipe]').count()==68
+   assert p.locator('#craftList95 .recipeArt95 img').count()==68
+   assert p.locator('#craftList95 .recipeText95 small').count()==68
    snap(p,mode+'-craft-catalog')
    inv=p.evaluate('__survival.snapshot().inv')
    p.locator('[data-inspect95="torch"]').click()
@@ -128,7 +129,58 @@ try:
      snap(p,mode+'-dusk-warning')
 
     ctx.close()
+   # Actual new crafting, equipment, rest animation and recovery. Use a
+   # deterministic, valid save with resources rather than manipulating the game.
+   player='tut' if touch else 'chip'
+   fixture=dict(tut_seed if touch else seed,seed=1,t=60,bodyTemp=32,wet=0,hp=60,san=55,food=92,restUntil=0,torch=0,inv={'grass':12,'twig':4,'rope':2,'board':1},stations=[{'x':2048,'y':2020}],x=2048,y=2048,equip=None,armor=None,clothing=None,known=[],talentUntil92=0,talentGuard92=0,talentRush92=0)
+   if not touch: fixture['chipForm']='base'
+   save_key=tut_key if touch else key
+   ctx=browser.new_context(viewport={'width':w,'height':h},has_touch=touch,device_scale_factor=1)
+   ctx.add_init_script("localStorage.setItem("+json.dumps(save_key)+","+json.dumps(json.dumps(fixture))+")")
+   p=ctx.new_page();p.on('pageerror',lambda e:errors.append(str(e)));p.set_default_timeout(90000)
+   p.goto(url+('' if touch else '?character=chip'));wait(p,"window.__survival&&__survival.metrics().steps>0")
+   assert p.evaluate('__survival.snapshot().seed')==1
+   assert p.evaluate('__survival.expedition96().recipeCount')==68
+   assert p.evaluate('__survival.expedition96().blocked')==''
+   p.locator('#craftBtn').click()
+   for item in ('travelMat','trailCloak'):
+    button=p.locator('[data-recipe="'+item+'"]')
+    expect(button).to_be_enabled()
+    row=p.locator('.recipe95').filter(has=p.locator('[data-inspect95="'+item+'"]'))
+    img=row.locator('.recipeArt95 img')
+    assert img.evaluate("async i=>{await i.decode();return i.naturalWidth===112&&i.src.startsWith('data:image/png;base64,')}")
+    p.locator('[data-inspect95="'+item+'"]').click()
+    snap(p,mode+'-expedition-'+item)
+    button.click();wait(p,"__survival.snapshot().inv."+item+"===1")
+   p.locator('#craftClose95').click()
+   p.locator('#inventory [data-item="trailCloak"]').click()
+   wait(p,"__survival.snapshot().clothing==='trailCloak'")
+   assert p.evaluate('__survival.snapshot().tools.trailCloak[0]')==70
+   assert p.evaluate('__survival.expedition96().cloak')=={'warm':7,'dry':.5}
+   p.locator('#inventory [data-item="travelMat"]').click()
+   expect(p.locator('#useItem')).to_have_attribute('data-caption95','Nghỉ')
+   before=p.evaluate('__survival.snapshot()')
+   p.locator('#useItem').click();wait(p,"__survival.expedition96().resting")
+   assert p.evaluate('__survival.snapshot().inv.travelMat')==0
+   assert p.evaluate('__survival.snapshot().food')<=before['food']-10
+   p.wait_for_timeout(600);snap(p,mode+'-expedition-rest')
+   wait(p,"(__survival.metrics().fieldRestComplete96||0)===1")
+   after=p.evaluate('__survival.snapshot()')
+   assert after['hp']>=before['hp']+7.9 and after['san']>=before['san']+11.9,(before['hp'],after['hp'],before['san'],after['san'])
+   assert 0<after['restUntil']-after['t']<90
+   assert p.evaluate('__survival.expedition96().trail.resident')<=12
+   ctx.close()
+   # In darkness without light the item cannot be consumed.
+   fixture.update(t=210,torch=0,inv={'travelMat':1},stations=[],restUntil=0)
+   ctx=browser.new_context(viewport={'width':w,'height':h},has_touch=touch,device_scale_factor=1)
+   ctx.add_init_script("localStorage.setItem("+json.dumps(save_key)+","+json.dumps(json.dumps(fixture))+")")
+   p=ctx.new_page();p.on('pageerror',lambda e:errors.append(str(e)));p.set_default_timeout(90000)
+   p.goto(url+('' if touch else '?character=chip'));wait(p,"window.__survival&&__survival.metrics().steps>0")
+   assert 'nguồn sáng' in p.evaluate('__survival.expedition96().blocked') or 'đuốc' in p.evaluate('__survival.expedition96().blocked')
+   p.locator('#inventory [data-item="travelMat"]').click();p.locator('#useItem').click()
+   assert p.evaluate('__survival.snapshot().inv.travelMat')==1 and not p.evaluate('__survival.expedition96().resting')
+   ctx.close()
    assert not errors,errors
-   print('PASS',args.engine,mode,'scholar overlay, ward, six Chip forms')
+   print('PASS',args.engine,mode,'scholar overlay, ward, six Chip forms, expedition crafting/rest and darkness gate')
   browser.close()
 finally:server.shutdown()
