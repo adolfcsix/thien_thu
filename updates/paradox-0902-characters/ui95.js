@@ -14,7 +14,21 @@ function itemSummary95(k){
  if(BUILD[k])return base+' · Độ bền '+BUILD[k].hp;
  return base;
 }
-function heldItem95(k){return items[k]?.uses?'Dùng / Q để mang hoặc cất.':FOOD[k]?'Ăn / F hoặc Dùng / Q.':['torch','lantern','deepLantern','echoLantern','water','salve'].includes(k)||BOSS_USE[k]?'Dùng / Q để sử dụng.':'Dùng làm nguyên liệu khi chế tạo.'}
+function useCaption95(k){
+ if(!k||!has(k))return 'Dùng';
+ if(['torch','lantern','deepLantern','echoLantern'].includes(k))return 'Thắp';
+ if(k==='salve')return 'Hồi';
+ if(k==='water')return 'Hạ nhiệt';
+ if(FOOD[k])return 'Ăn';
+ if(items[k]?.uses)return s[GEAR[k]?.slot||'equip']===k?'Cất':GEAR[k]?'Mặc':'Cầm';
+ return 'Dùng';
+}
+function heldItem95(k){
+ if(items[k]?.uses)return 'Chạm vật phẩm hoặc Dùng / Q để trang bị hay cất. Độ bền '+(s.tools[k]?.[0]??items[k].uses)+'/'+items[k].uses+'.';
+ if(FOOD[k])return 'Ăn / F hoặc Dùng / Q.';
+ if(['torch','lantern','deepLantern','echoLantern','water','salve'].includes(k)||BOSS_USE[k])return 'Chọn trong túi, sau đó Dùng / Q để sử dụng.';
+ return BUILD[k]?'Chế tạo và chọn vị trí đặt; không sử dụng như thức ăn.':'Vật liệu chế tạo; không tiêu thụ trực tiếp bằng nút Dùng.';
+}
 function artImage95(k){
  const v=Art95.itemUrl(k);
  return v?'<img alt="" decoding="async" loading="lazy" src="'+v.slice(5,-2)+'">':icon(k)
@@ -105,7 +119,7 @@ function actionData95(id){
  if(id==='attack'){const w=combatWeapon();body=base+' '+(w?names[w]:'Tay không')+' · '+weaponDetail29(w)}
  if(id==='dodge88'){const d=AdvancedCombat.dodge[s.persona];body=base+' Tốn '+d.cost+' độ no, hồi '+d.wait+' giây.'}
  if(id==='combatSkill88'){const a=activeSkill92();name=a.name;key=CHIP_MODE?'chip'+s.chipForm:s.persona==='knowledge'?'analyze':'shadow';body=base+' '+a.cost+' '+actionRes95(a.resource)+', hồi '+a.wait+' giây. Cần hướng về mục tiêu.'}
- if(id==='useItem'){if(selected&&has(selected)){name='Dùng '+names[selected];key='use';body=itemSummary95(selected)+' '+heldItem95(selected)}else body='Chọn vật phẩm trong túi trước.'}
+ if(id==='useItem'){if(selected&&has(selected)){name=useCaption95(selected)+' '+names[selected];key='use';body=itemSummary95(selected)+' '+heldItem95(selected)}else body='Chọn vật phẩm trong túi trước.'}
  if(id==='eat'&&selected&&FOOD[selected]&&has(selected)){name='Ăn '+names[selected];body=itemSummary95(selected)}
  if(id==='skill'){const p=profile();name=p.skill;key=s.persona==='knowledge'?'scan':'lure';body=s.persona==='knowledge'?'Khảo sát tài nguyên lân cận. Tốn '+p.cost+' tinh thần, hồi '+p.wait+' giây.':'Tốn 1 quả mọng; khiến sinh vật thù địch mất mục tiêu 5 giây. Hồi '+p.wait+' giây.'}
  if(id==='talent92'){const k=talent92();name=k.talent;key=k.kind;body=(k.kind==='guard'?'Giảm 35% sát thương vật lý trong 6 giây.':k.kind==='rush'?'Tăng 22% tốc độ trong 5 giây.':'Hồi 10 máu.')+' Tốn '+k.talentCost+' '+actionRes95(talentResource92())+', hồi 24 giây.'}
@@ -120,7 +134,7 @@ function setActionArt95(b,key){
 }
 function actionHUD95(){
  if(!actionButtons95)actionButtons95=[...$('actions').querySelectorAll('button')];
- const context=[s.persona,s.chipForm,selected,!!(selected&&has(selected)),combatWeapon(),$('actionsExpand29').getAttribute('aria-expanded')].join('|');
+ const context=[s.persona,s.chipForm,selected,!!(selected&&has(selected)),combatWeapon(),s.armor,s.clothing,$('actionsExpand29').getAttribute('aria-expanded')].join('|');
  if(context!==actionContext95){
   actionContext95=context;
   for(const b of actionButtons95){const a=actionData95(b.id);setActionArt95(b,a.key);const t=a.name+' · '+a.body;uiAttr95(b,'title',t)}
@@ -131,14 +145,14 @@ function actionHUD95(){
   const a=Action95[b.id];if(!a)continue;
   let label=a[0];if(b.id==='actionsExpand29'&&b.getAttribute('aria-expanded')==='true')label='Gọn';
   if(b.id==='skill'&&s.persona==='rogue')label='Dụ';
-  if(b.id==='useItem'&&selected&&has(selected)){if(['torch','lantern','deepLantern','echoLantern'].includes(selected))label='Thắp';else if(selected==='salve')label='Hồi';else if(FOOD[selected])label='Ăn'}
+  if(b.id==='useItem')label=useCaption95(selected);
   const badge=b.dataset.badge29;if(badge&&badge!=='0')label=/s$/.test(badge)?badge:badge+'s';
   uiData95(b,'caption95',label);
  }
 }
 function selectedInfo95(k){
  const b=$('foodInfo8918');if(!k||!has(k)){b.hidden=true;uiText95(b,'');return}
- b.hidden=false;uiData95(b,'fresh','item');uiText95(b,names[k]+' · '+(ITEM_INFO95[k]||'Vật liệu sinh tồn.'));uiAttr95(b,'title',itemSummary95(k)+' '+heldItem95(k))
+ b.hidden=false;uiData95(b,'fresh','item');uiText95(b,names[k]+' · '+(items[k]?.uses?'Bền '+(s.tools[k]?.[0]??items[k].uses)+'/'+items[k].uses+' · ':'')+(ITEM_INFO95[k]||'Vật liệu sinh tồn.'));uiAttr95(b,'title',itemSummary95(k)+' '+heldItem95(k))
 }
 function showHelp95(target){
  const button=target.closest('#actions button,.slot');if(!button)return;
