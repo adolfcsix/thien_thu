@@ -43,14 +43,14 @@ try:
         # Publish the new site without touching browser storage or unregistering workers.
         current[0]=a.site.resolve();broken[0]=False
         r=page.goto(url+'recover.html',wait_until='domcontentloaded');assert r and r.ok
-        page.wait_for_function("globalThis.XI_CATALOG?.HUB_VERSION==='1.35.10'",timeout=110000)
-        assert version(page)=='1.35.10'
+        page.wait_for_function("globalThis.XI_CATALOG?.HUB_VERSION==='1.35.11'",timeout=110000)
+        assert version(page)=='1.35.11'
         page.locator('#intro').wait_for(state='hidden');assert page.locator('#featured article').count()==10
         assert page.evaluate("localStorage.getItem('xi:game:paradox:music')")=='{"enabled":false,"volume":0.25}'
         assert set(games).issubset(set(page.evaluate("async()=>await caches.keys()")))
         page.screenshot(path=str(a.out/f'{a.engine}-recovered.png'),full_page=True)
-        ctx.set_offline(True);r=page.goto(url,wait_until='domcontentloaded');assert r and r.ok and r.header_value('x-xi-shell-version')=='1.35.10'
+        ctx.set_offline(True);r=page.goto(url,wait_until='domcontentloaded');assert r and r.ok and r.header_value('x-xi-shell-version')=='1.35.11'
         ctx.set_offline(False)
-        print('PASS real 1.35.9 shell eviction -> 503 -> 1.35.10 recovery, all 10 cards, intact saves/game caches and offline shell',flush=True)
+        print('PASS real 1.35.9 shell eviction -> 503 -> 1.35.11 recovery, all 10 cards, intact saves/game caches and offline shell',flush=True)
         ctx.close();b.close()
 finally:server.shutdown();server.server_close()
