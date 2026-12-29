@@ -85,7 +85,7 @@ polishcss='''<style>
 html[data-controls29="icons"] #actions #talent92{left:53px;right:auto;top:auto;bottom:calc(105px + var(--minor) + 8px)}
 @media(orientation:landscape) and (max-width:700px){html[data-controls29="icons"] #actions #talent92{left:48px;bottom:calc(90px + var(--minor) + 8px)}}
 .stat[data-risk94="warn"],#hudPhase90[data-risk94="warn"]{box-shadow:inset 0 -2px #cda76f}
-.stat[data-risk94="danger"]{box-shadow:inset 0 -2px #ee9381;background-color:#613b3066}
+.stat[data-risk94="danger"],#hudPhase90[data-risk94="danger"]{box-shadow:inset 0 -2px #ee9381;background-color:#613b3066}
 #survivalAlert94{margin-top:6px;border-top:1px solid #bfa36b66;padding-top:6px;color:#f1cf99}
 .skillrow94{display:flex;align-items:center;gap:10px;margin-top:8px}
 .skillrow94 i{flex:0 0 40px;width:40px;height:40px;background-size:contain;background-position:center;background-repeat:no-repeat}
@@ -94,6 +94,11 @@ html[data-controls29="icons"] #actions #talent92{left:53px;right:auto;top:auto;b
 # Put this after the existing responsive rules so the new absolute offsets win.
 once('</style><body>','</style>'+polishcss+'<body>')
 once('talentHUD92();','talentHUD92();survivalPolish94();')
+once('Nhân vật · S0.90</b>','Nhân vật · S0.90.2</b>')
+once('Hướng dẫn & phiên bản S0.90</summary>','Hướng dẫn & phiên bản S0.90.2</summary>')
+once('S0.90 · Survival Progression · năng lực Nhật–Nguyệt thử nghiệm.','S0.90.2 · Survival Progression · K: kỹ năng bổ sung. Nhật–Nguyệt và các hình thái Chip có sức mạnh riêng.')
+once("'Khảo sát tài nguyên quanh Tút · 4 tinh thần'","'Khảo sát tài nguyên quanh '+(CHIP_MODE?'Chip':'Tút')+' · 4 tinh thần'")
+
 once("for(const [title,body] of GUIDE91[key])","if(key==='combat')guideSkillDetails94(root);for(const [title,body] of GUIDE91[key])")
 
 once("Chip dùng bộ chỉ số Sinh tồn chung; R đổi ngẫu nhiên hình thái, không lặp ngay.","Chip có chỉ số và kỹ năng riêng theo hình thái; R đổi ngẫu nhiên, không lặp ngay.")
