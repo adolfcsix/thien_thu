@@ -11,7 +11,16 @@ def wait_for_worker(page, expression, *, arg=None, timeout=60_000):
         if page.evaluate(expression, arg):
             return
         page.wait_for_timeout(250)
-    raise AssertionError(f'Service worker did not reach the expected state: {expression}')
+    # Preserve strict failure, but expose which registration/cache stalled.
+    diagnostic = page.evaluate("""async scope => {
+        const registrations = await navigator.serviceWorker.getRegistrations();
+        const state = w => w ? {state: w.state, script: w.scriptURL} : null;
+        return {url: location.href, controller: state(navigator.serviceWorker.controller),
+            registrations: registrations.map(r => ({scope:r.scope, installing:state(r.installing),
+                waiting:state(r.waiting), active:state(r.active)})),
+            caches: await caches.keys()};
+    }""", arg)
+    raise AssertionError(f'Service worker did not reach the expected state: {expression}; state={diagnostic}')
 
 
 def acquire_first_worker(page, url, timeout=90_000):
@@ -48,3 +57,20 @@ def acquire_first_worker(page, url, timeout=90_000):
                 raise
         page.wait_for_timeout(250)
     raise AssertionError(f'No controlling service worker for {url}: {state}')
+
+
+def leave_worker_scope(page, url):
+    """Model leaving the old lobby before checking natural worker activation.
+
+    A background tab close can leave stale WebKit clients in the browser's
+    lifecycle machinery. Navigate the controlled tab itself outside the worker
+    scope, replacing its history entry rather than forcing the waiting worker.
+    No registration, cache, or save data is changed by this helper.
+    """
+    target = urljoin(url, '../probe.html')
+    page.bring_to_front()
+    with page.expect_navigation(url=target, wait_until='domcontentloaded'):
+        page.evaluate("(url) => { setTimeout(() => location.replace(url), 25); }", target)
+    assert page.url == target, page.url
+    assert page.evaluate('navigator.serviceWorker.controller === null')
+    return page

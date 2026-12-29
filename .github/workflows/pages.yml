@@ -96,6 +96,9 @@ jobs:
           python3 updates/xivora-0146/apply.py release updates/xivora-0146/original.html updates/xivora-0146/cover.jpg
           python3 updates/xi-learn/apply.py release
           python3 updates/paradox-038/apply.py release
+          cp release.zip baseline-paradox0391.zip
+          sha256sum baseline-paradox0391.zip > baseline-paradox0391.sha256
+          python3 updates/paradox-08929/apply.py release
           sha256sum release.zip > release.sha256
       - uses: actions/upload-artifact@v4
         with:
@@ -119,6 +122,8 @@ jobs:
             baseline-f119.zip
             baseline-f125.zip
             baseline-f125.sha256
+            baseline-paradox0391.zip
+            baseline-paradox0391.sha256
           if-no-files-found: error
   browser:
     needs: validate
@@ -236,14 +241,29 @@ jobs:
           python3 release/tools/verify-source.py release
           python -u release/tests/browser.py --engine ${{ matrix.engine }} --site release/site 2>&1 | tee -a browser-acceptance.log
           python -u updates/xi-learn/accept.py --engine ${{ matrix.engine }} --site release/site 2>&1 | tee -a browser-acceptance.log
-          python -u updates/paradox-038/accept.py --engine ${{ matrix.engine }} --site release/site 2>&1 | tee -a browser-acceptance.log
+          sha256sum -c baseline-paradox0391.sha256
+          unzip -q baseline-paradox0391.zip -d baseline-paradox0391
+          python -u updates/paradox-038/accept.py --engine ${{ matrix.engine }} --site baseline-paradox0391/site 2>&1 | tee -a browser-acceptance.log
           sha256sum -c baseline-f125.sha256
-          python -u updates/feather-162/upgrade.py --engine ${{ matrix.engine }} --site release/site --baseline baseline-f125.zip 2>&1 | tee -a browser-acceptance.log
+          python -u updates/feather-162/upgrade.py --engine ${{ matrix.engine }} --site release/site --baseline baseline-f125.zip --hub-version 1.35.8 --paradox-version 0.90.0 2>&1 | tee -a browser-acceptance.log
+      - name: PARADOX S0.90 independent gameplay and offline acceptance
+        if: ${{ !cancelled() }}
+        run: |
+          set -o pipefail
+          test -d release/site
+          python -u updates/paradox-08929/accept.py --engine ${{ matrix.engine }} --site release/site 2>&1 | tee -a browser-acceptance.log
+      - name: PARADOX S0.90 sustained render and pause gate
+        if: ${{ !cancelled() }}
+        run: |
+          set -o pipefail
+          python -u updates/paradox-090-chip/perf_chip.py --engine ${{ matrix.engine }} --site release/site/games/paradox --filename survival.html --out paradox-screenshots/performance 2>&1 | tee -a browser-acceptance.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: xi-release-acceptance-${{ matrix.engine }}
-          path: browser-acceptance.log
+          path: |
+            browser-acceptance.log
+            paradox-screenshots/
           if-no-files-found: warn
   package:
     needs: [validate, browser, release-browser]
