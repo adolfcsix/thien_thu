@@ -20,9 +20,9 @@ def once(a,b):
 overlays=scholar_overlays(s);calib=chip_calibrate(s)
 module="""const Scholar92=(()=>{
  const data=__OVERLAYS__,cache=new Map();let drawn=0;
- function get(key){if(!data[key])return null;if(!cache.has(key)){const im=new Image();im.decoding='async';im.src=data[key];cache.set(key,im)}return cache.get(key)}
- function blit(g,pose,key,im,...a){g.drawImage(im,...a);if(!pose.scholar)return;const art=get(key);if(art?.complete&&art.naturalWidth){g.drawImage(art,...a);drawn++}}
- function status(){return {drawn,loaded:[...cache].filter(([,i])=>i.complete&&i.naturalWidth).map(([k])=>k)}}
+ function get(key){if(!data[key])return null;if(!cache.has(key)){const im=new Image();im.decoding='async';im.src=data[key].uri;cache.set(key,im)}return cache.get(key)}
+ function blit(g,pose,key,im,...a){g.drawImage(im,...a);if(!pose.scholar)return;const art=get(key);if(art?.complete&&art.naturalWidth){const f=data[key].frames[a.slice(0,4).join(',')];if(f){const zx=a[6]/a[2],zy=a[7]/a[3];g.drawImage(art,f[0],f[1],f[2],f[3],a[4]+f[4]*zx,a[5]+f[5]*zy,f[2]*zx,f[3]*zy);drawn++}}}
+ function status(){return {drawn,pixels:[...cache.keys()].reduce((sum,k)=>sum+data[k].pixels,0),loaded:[...cache].filter(([,i])=>i.complete&&i.naturalWidth).map(([k])=>k)}}
  return {blit,status}
 })();"""
 once('const CharacterMotion=(()=>{',module.replace('__OVERLAYS__',json.dumps(overlays,separators=(',',':')))+'\nconst CharacterMotion=(()=>{')
@@ -38,6 +38,7 @@ for old,new in [
  assert seg.count(old)==1,old
  seg=seg.replace(old,new)
 s=s[:a]+seg+s[b:]
+once("function originalPose(a,i,details=false){const f=a.frames[i],z=.56", "function originalPose(a,i,details=false){const f=a.frames[i],z=a===personaArt.sun ? .51 : .56")
 once('function baseActor(p=actorPose()){if(CharacterMotion.draw','function baseActor(p=actorPose()){p.scholar=!CHIP_MODE&&s.persona==="knowledge"&&!["fall","hurt","sit","tired","dodge"].includes(p.kind);if(CharacterMotion.draw')
 once('g.drawImage(im,f.x,f.y,f.w,f.h,s.x-f.anchor[0]*z,s.y-f.anchor[1]*z,f.w*z,f.h*z);return true;}','Scholar92.blit(g,p,"base"+f.page,im,f.x,f.y,f.w,f.h,s.x-f.anchor[0]*z,s.y-f.anchor[1]*z,f.w*z,f.h*z);return true;}')
 # Per-frame isotropic alignment for the five alternate Chip forms; base
