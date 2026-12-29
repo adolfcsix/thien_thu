@@ -56,4 +56,5 @@ def lobby_patch(s,HERE,standalone=False):
  once("qualityLabel();resize();hud();storageHUD();draw();if(recovered||storageBlocked)notice(storageStatus);start();notifyParent('paradox:survival:ready');","qualityLabel();hud();storageHUD();lobbyInit98();if(!lobbyOpen98){resize();draw();if(recovered||storageBlocked)notice(storageStatus);start()}notifyParent('paradox:survival:ready');")
  from world99 import world_patch
  from workbench100 import workbench_patch
- return workbench_patch(world_patch(s))
+ from homestead101 import homestead_patch
+ return homestead_patch(workbench_patch(world_patch(s)))
