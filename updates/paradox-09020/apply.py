@@ -1,4 +1,4 @@
-"""Verified exact S0.90.20 Survival overlay. Never modify other game resources or storage keys."""
+"""Verified exact S0.90.21 Survival overlay. Never modify other game resources or storage keys."""
 from pathlib import Path
 import gzip, hashlib, json, re, subprocess, sys, zipfile
 
@@ -7,7 +7,8 @@ SITE = ROOT / 'site'
 HERE = Path(__file__).resolve().parent
 REL = 'games/paradox/survival.html'
 OLD_SHA = '9ec7f6038016b7eaf59bd94f6aea01caef315826c0d1cb5ab7fc44b4942b9e17'
-HTML_SHA = '1be0662e34898edd49797c37b98e6daac057fe7a859681bf1a5de4e2e9bcf4f7'
+BASE_HTML_SHA = '1be0662e34898edd49797c37b98e6daac057fe7a859681bf1a5de4e2e9bcf4f7'
+HTML_SHA = 'fd487b7a7b9eed4ef9631f44b4bb41405ce0e66589737d7bec0199c14696b513'
 ZIP_SHA = '55f6c7b34e720cb8418921b8f02290ef12e05d85e382e31a19d7bb06e60e762f'
 
 def h(p): return hashlib.sha256(p.read_bytes()).hexdigest()
@@ -25,7 +26,19 @@ def payload():
     packed=b''.join(p.read_bytes() for p in paths)
     assert len(packed)==19746087 and digest(packed)==ZIP_SHA
     raw=gzip.decompress(packed)
-    assert len(raw)==26637798 and digest(raw)==HTML_SHA
+    assert len(raw)==26637798 and digest(raw)==BASE_HTML_SHA
+    # Preserve the verified compressed candidate; deterministically apply only the
+    # first-playable-frame wildlife initialization fix and version labels.
+    html=raw.decode('utf-8')
+    html=once(html,'<title>PARADOX · S0.90.20 · Survival Release Candidate</title>','<title>PARADOX · S0.90.21 · Survival Stability Preview</title>')
+    html=once(html,'function lobbyStart98(){if(s.dead)',"""// Populate the current encounter before the first playable frame. No simulation time is advanced.
+function initWildlife121(){if(underground())refreshCaveWild();else refreshWild()}
+function lobbyStart98(){if(s.dead)""")
+    html=once(html,"delete document.documentElement.dataset.lobby98;resize();hud();storageHUD();draw();start()}","delete document.documentElement.dataset.lobby98;initWildlife121();resize();hud();storageHUD();draw();start()}")
+    html=once(html,"version:'S0.90.20'};qualityLabel()","version:'S0.90.21'};qualityLabel()")
+    html=once(html,"lobbyInit98();if(!lobbyOpen98){resize();draw();","lobbyInit98();if(!lobbyOpen98){if(!s.dead)initWildlife121();resize();draw();")
+    raw=html.encode('utf-8')
+    assert len(raw)==26638026 and digest(raw)==HTML_SHA
     return raw
 
 def main():
@@ -43,7 +56,7 @@ def main():
     assert old['version']=='0.90.0' and old['integrity'][REL]==OLD_SHA and old['save']==g['save']
     raw=payload()
     game.write_bytes(raw)
-    g['version']='0.90.20'
+    g['version']='0.90.21'
     cat['hubVersion']='1.35.11'
     write(catpath,cat)
     run('npm','run','catalog:build')
@@ -54,6 +67,10 @@ def main():
     assert all(new['integrity'][k]==v for k,v in old['integrity'].items() if k!=REL)
     assert [x for x in baseline if x['id']!='paradox']==[x for x in old_baseline if x['id']!='paradox']
     write(ROOT/'integration/release-baseline.json',baseline)
+    # Recovery is intentionally outside the worker scope interception. Keep its
+    # required controller version synchronized with the assembled catalog.
+    recover=SITE/'recover.html'
+    recover.write_text(once(recover.read_text(),"const target='1.35.10';","const target='1.35.11';"),encoding='utf-8')
     # Re-pin shell bytes only; no change to service-worker update/activation policy.
     p=SITE/'sw.js';s=p.read_text()
     m=re.search(r'^const XI_SHELL_INTEGRITY=(.*?);$',s,re.M);assert m
@@ -62,8 +79,8 @@ def main():
     run('node','--check',str(p))
     # Version expectations must match the actual new catalog, not the previous release.
     p=ROOT/'tests/browser.py';s=p.read_text();assert '1.35.10' in s;p.write_text(s.replace('1.35.10','1.35.11'))
-    p=ROOT/'tests/paradox29.test.js';p.write_text(once(p.read_text(),"assert.equal(g.version,'0.90.0')","assert.equal(g.version,'0.90.20')"))
-    p=ROOT/'tools/verify-source.py';p.write_text(p.read_text().replace("'1.35.10'","'1.35.11'").replace("'paradox':'0.90.0'","'paradox':'0.90.20'"))
+    p=ROOT/'tests/paradox29.test.js';p.write_text(once(p.read_text(),"assert.equal(g.version,'0.90.0')","assert.equal(g.version,'0.90.21')"))
+    p=ROOT/'tools/verify-source.py';p.write_text(p.read_text().replace("'1.35.10'","'1.35.11'").replace("'paradox':'0.90.0'","'paradox':'0.90.21'"))
     # Exact overlay contract and JS syntax check in the assembled release.
     check=ROOT/'tests/paradox120.test.js'
     check.write_text((HERE/'contract.test.js').read_text())
@@ -86,6 +103,6 @@ def main():
         for p in sorted(ROOT.rglob('*')):
             if p.is_file(): z.write(p,p.relative_to(ROOT).as_posix())
     tmp.replace(out)
-    print('PASS S0.90.20 exact bytes, original modes, save contract, tests and offline package',flush=True)
+    print('PASS S0.90.21 exact bytes, original modes, save contract, tests and offline package',flush=True)
 
 if __name__=='__main__':main()

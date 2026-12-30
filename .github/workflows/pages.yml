@@ -250,14 +250,14 @@ jobs:
           unzip -q baseline-paradox0391.zip -d baseline-paradox0391
           python -u updates/paradox-038/accept.py --engine ${{ matrix.engine }} --site baseline-paradox0391/site 2>&1 | tee -a browser-acceptance.log
           sha256sum -c baseline-f125.sha256
-          python -u updates/feather-162/upgrade.py --engine ${{ matrix.engine }} --site release/site --baseline baseline-f125.zip --hub-version 1.35.11 --paradox-version 0.90.20 2>&1 | tee -a browser-acceptance.log
-      - name: PARADOX S0.90.20 integrated gameplay, lifecycle and offline acceptance
+          python -u updates/feather-162/upgrade.py --engine ${{ matrix.engine }} --site release/site --baseline baseline-f125.zip --hub-version 1.35.11 --paradox-version 0.90.21 2>&1 | tee -a browser-acceptance.log
+      - name: PARADOX S0.90.21 integrated gameplay, lifecycle and offline acceptance
         if: ${{ !cancelled() }}
         run: |
           set -o pipefail
           test -d release/site
           python -u updates/paradox-09020/accept.py --engine ${{ matrix.engine }} --site release/site 2>&1 | tee -a browser-acceptance.log
-      - name: PARADOX S0.90.20 sustained render, skill impact and pause gate
+      - name: PARADOX S0.90.21 sustained render, skill impact and pause gate
         if: ${{ !cancelled() }}
         run: |
           set -o pipefail

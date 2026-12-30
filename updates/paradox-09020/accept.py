@@ -1,4 +1,4 @@
-"""S0.90.20 managed browser gate. Original Explore/Devil and real Survival lobby, lifecycle, saves and offline."""
+"""S0.90.21 managed browser gate. Original Explore/Devil and real Survival lobby, lifecycle, saves and offline."""
 import argparse, functools, http.server, json, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
@@ -36,7 +36,7 @@ try:
             page.goto(url,wait_until='domcontentloaded')
             card=page.locator('#featured [data-game-id=paradox]')
             card.wait_for()
-            assert '0.90.20' in card.inner_text(),card.inner_text()
+            assert '0.90.21' in card.inner_text(),card.inner_text()
             assert page.locator('#spotDots button').count()==5
             wait(page,"navigator.serviceWorker.controller && navigator.serviceWorker.controller.scriptURL.endsWith('/sw.js')")
             page.evaluate("(ns)=>localStorage.setItem(ns+'paradox-trials41',JSON.stringify({unlocked:21,deaths:19,best:{20:{seconds:78.3,deaths:2}}}))",ns)
@@ -112,7 +112,7 @@ try:
             def enter_survival(role='tut'):
                 wait(page,"__survivalHost12().ready")
                 fr=page.locator('#survivalHost12 iframe').element_handle().content_frame()
-                wait(fr,"window.__survival&&__survival.version==='S0.90.20'&&__survival.lobby98().open")
+                wait(fr,"window.__survival&&__survival.version==='S0.90.21'&&__survival.lobby98().open")
                 assert fr.evaluate('__survival.roster().id')==role
                 assert not fr.evaluate('__survival.metrics().raf')
                 assert fr.locator('#lobbyPlay98').is_visible()
@@ -230,7 +230,7 @@ try:
             assert not errors,errors
             results.append({'profile':name,'viewport':[w,h],'pass':True,'survivalPerfSample':perf,'note':'Real browser emulation; no physical FPS or temperature certification.'})
             (out/f'{args.engine}-s020-results.json').write_text(json.dumps(results,indent=2))
-            print('PASS',args.engine,name,'S0.90.20 original modes, skills, bag, warm resume, delayed trim, both saves and offline',flush=True)
+            print('PASS',args.engine,name,'S0.90.21 original modes, skills, bag, warm resume, delayed trim, both saves and offline',flush=True)
             ctx.close()
         browser.close()
 finally:

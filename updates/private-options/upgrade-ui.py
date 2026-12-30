@@ -74,7 +74,20 @@ with tempfile.TemporaryDirectory() as tmp:
    # The fixture values are intentionally non-game sentinel data; remove only these test keys before testing real saves.
    page.evaluate('(keys)=>keys.forEach(k=>localStorage.removeItem(k))',list(saves))
    page.get_by_role('button',name='Cài đặt',exact=True).click();page.locator('#themeChoices [data-theme=jade]').click();page.locator('#compactCards').check();page.reload();page.locator('html[data-theme=jade]').wait_for(state='attached');assert page.locator('html').get_attribute('data-theme')=='jade';assert page.locator('html').get_attribute('data-compact')=='true'
-   page.get_by_role('button',name='Khám phá',exact=True).click();ctx.set_offline(True);page.locator('#featured article').filter(has=page.locator('h3',has_text='CUBIQ')).get_by_role('button',name='Chơi ngay',exact=True).click();page.wait_for_url('**/games/cubiq/index.html');page.locator('[data-act=menu]').click();page.get_by_role('button',name='?',exact=True).click();page.locator('#xi-private-pin').fill('040804');page.get_by_role('button',name='Mở khóa',exact=True).click();page.locator('#xi-private-unlocked').fill('40');page.locator('#xi-private-jump').fill('20');page.locator('#xi-private-assist').fill('1');page.get_by_role('button',name='Áp dụng').click();assert page.locator('[data-el=level]').inner_text()=='Màn 20';assert page.locator('[data-el=hearts]').inner_text()=='∞';page.locator('[data-act=menu]').click();page.get_by_role('button',name='Về sảnh Xi').click();page.locator('#discover h2').wait_for();page.locator('html[data-theme=jade]').wait_for(state='attached');assert page.locator('html').get_attribute('data-theme')=='jade';assert page.locator('#recentGames .recent-tile').first.get_by_text('CUBIQ',exact=True).is_visible();assert json.loads(page.evaluate("localStorage.getItem('xi:ui:recent-v1')"))[0]=='cubiq'
+   # Observe the unchanged offline launch gate; do not retry or switch online.
+   failed_requests=[]
+   page.on('requestfailed',lambda request: failed_requests.append({'url':request.url,'failure':request.failure}))
+   page.get_by_role('button',name='Khám phá',exact=True).click();ctx.set_offline(True);page.locator('#featured article').filter(has=page.locator('h3',has_text='CUBIQ')).get_by_role('button',name='Chơi ngay',exact=True).click()
+   try:
+    page.wait_for_url('**/games/cubiq/index.html')
+   except Exception:
+    print('OFFLINE CUBIQ NAVIGATION FAILURE',{'engine':args.engine,'url':page.url,'requests':failed_requests[-20:]},flush=True)
+    try:
+     print('OFFLINE CUBIQ PAGE STATE',page.evaluate("""()=>({href:location.href,online:navigator.onLine,controller:navigator.serviceWorker.controller?.state||null,worker:navigator.serviceWorker.controller?.scriptURL||null,body:document.body?.innerText?.slice(0,1200)||''})"""),flush=True)
+    except Exception as diagnostic_error:
+     print('Offline page diagnostics unavailable:',str(diagnostic_error)[:500],flush=True)
+    raise
+   page.locator('[data-act=menu]').click();page.get_by_role('button',name='?',exact=True).click();page.locator('#xi-private-pin').fill('040804');page.get_by_role('button',name='Mở khóa',exact=True).click();page.locator('#xi-private-unlocked').fill('40');page.locator('#xi-private-jump').fill('20');page.locator('#xi-private-assist').fill('1');page.get_by_role('button',name='Áp dụng').click();assert page.locator('[data-el=level]').inner_text()=='Màn 20';assert page.locator('[data-el=hearts]').inner_text()=='∞';page.locator('[data-act=menu]').click();page.get_by_role('button',name='Về sảnh Xi').click();page.locator('#discover h2').wait_for();page.locator('html[data-theme=jade]').wait_for(state='attached');assert page.locator('html').get_attribute('data-theme')=='jade';assert page.locator('#recentGames .recent-tile').first.get_by_text('CUBIQ',exact=True).is_visible();assert json.loads(page.evaluate("localStorage.getItem('xi:ui:recent-v1')"))[0]=='cubiq'
    assert json.loads(page.evaluate("localStorage.getItem('xi:game:cubiq:save')"))['level']==20
    print('PASS F1.7 to F1.20 natural activation, four versioned updates, failed offline update, unchanged save keys, real offline CUBIQ and persistent appearance',flush=True);b.close()
  finally:server.shutdown();server.server_close()
