@@ -1,0 +1,21 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import vm from 'node:vm';
+import {getGame,HUB_VERSION} from '../site/catalog.js';
+const raw=readFileSync(new URL('../site/games/paradox/survival.html',import.meta.url));
+const html=raw.toString('utf8');
+test('S0.90.20 exact candidate, original host protocol and 37 syntactically valid scripts',()=>{
+  const g=getGame('paradox');
+  assert.equal(HUB_VERSION,'1.35.11');
+  assert.equal(g.version,'0.90.20');
+  assert.equal(createHash('sha256').update(raw).digest('hex'),'1be0662e34898edd49797c37b98e6daac057fe7a859681bf1a5de4e2e9bcf4f7');
+  assert.equal(g.integrity['games/paradox/survival.html'],'1be0662e34898edd49797c37b98e6daac057fe7a859681bf1a5de4e2e9bcf4f7');
+  assert(html.includes('version:"S0.90",session:window.name'));
+  assert(html.includes("version:'S0.90.20'"));
+  const scripts=[...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
+  assert.equal(scripts.length,37);
+  scripts.forEach((s,i)=>new vm.Script(s[1],{filename:'survival-script-'+i}));
+  assert(!/<script\b[^>]*\bsrc\s*=/i.test(html));
+});
