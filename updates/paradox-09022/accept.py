@@ -1,0 +1,293 @@
+"""S0.90.22 managed browser gate. Original Explore/Devil and real Survival lobby, lifecycle, saves and offline."""
+import argparse, functools, http.server, json, threading
+from pathlib import Path
+from playwright.sync_api import sync_playwright, expect
+
+ap=argparse.ArgumentParser()
+ap.add_argument('--engine',required=True,choices=['chromium','webkit'])
+ap.add_argument('--site',required=True)
+ap.add_argument('--screenshots',default='paradox-screenshots')
+args=ap.parse_args()
+out=Path(args.screenshots);out.mkdir(parents=True,exist_ok=True)
+server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(http.server.SimpleHTTPRequestHandler,directory=str(Path(args.site).resolve())))
+threading.Thread(target=server.serve_forever,daemon=True).start()
+url=f'http://127.0.0.1:{server.server_port}/'
+ns='xi:game:paradox:'
+results=[]
+def saved(page,key):
+    return page.evaluate('(key)=>localStorage.getItem(key)',ns+key)
+def snap(page,name):
+    page.screenshot(path=str(out/f'{args.engine}-{name}.png'),timeout=30000)
+def wait(page,expr):
+    page.wait_for_function(expr,timeout=90000)
+def hold(page,key,ms=280):
+    page.keyboard.down(key)
+    page.wait_for_timeout(ms)
+    page.keyboard.up(key)
+try:
+    with sync_playwright() as pw:
+        browser=getattr(pw,args.engine).launch()
+        for name,w,h,touch in [('mobile',844,390,True),('desktop',1280,720,False)]:
+            ctx=browser.new_context(viewport={'width':w,'height':h},has_touch=touch,device_scale_factor=1)
+            ctx.add_init_script("""if(window.AudioBufferSourceNode){const orig=AudioBufferSourceNode.prototype.start;window.__qaMusic=[];AudioBufferSourceNode.prototype.start=function(...a){const r=orig.apply(this,a);if(this.loop&&this.buffer?.duration>150)window.__qaMusic.push(this);return r}}""")
+            page=ctx.new_page();errors=[]
+            page.on('pageerror',lambda e:errors.append(str(e)))
+            page.set_default_timeout(90000)
+            page.goto(url,wait_until='domcontentloaded')
+            card=page.locator('#featured [data-game-id=paradox]')
+            card.wait_for()
+            assert '0.90.22' in card.inner_text(),card.inner_text()
+            assert page.locator('#spotDots button').count()==5
+            wait(page,"navigator.serviceWorker.controller && navigator.serviceWorker.controller.scriptURL.endsWith('/sw.js')")
+            page.evaluate("(ns)=>localStorage.setItem(ns+'paradox-trials41',JSON.stringify({unlocked:21,deaths:19,best:{20:{seconds:78.3,deaths:2}}}))",ns)
+            old=saved(page,'paradox-trials41')
+            snap(page,name+'-hub')
+            play=card.get_by_role('button',name='Chơi ngay',exact=True)
+            expect(play).to_be_enabled(timeout=120000)
+            if touch: play.tap()
+            else: play.click()
+            page.wait_for_url('**/games/paradox/index.html')
+            wait(page,"typeof __integration8919==='function' && pages.every(i=>i.complete&&i.naturalWidth)")
+            assert page.evaluate("(()=>{const x=__integration8919();return x.exploreCount===34&&x.devilCount===30&&trial41.unlocked===21&&trial41.totalDeaths===19})()")
+            assert saved(page,'paradox-trials41')==old
+            assert saved(page,'paradox-trials41-recovery21') is None
+            page.get_by_role('button',name='Bắt đầu với Tút',exact=True).click()
+            assert saved(page,'paradox-character40')=='tut'
+            # Real keyboard input after a deterministic room fixture.
+            page.evaluate("()=>{close();beginRoom(0);p={x:220,y:380};invalidate()}")
+            x=page.evaluate('__test().p.x')
+            hold(page,'ArrowRight')
+            assert page.evaluate('__test().p.x')>x
+            snap(page,name+'-explore')
+            if touch:
+                page.set_viewport_size({'width':390,'height':844})
+                wait(page,"__landscape29.blocked()&&!__integration8919().legacyRaf")
+                expect(page.locator('#portrait')).to_be_visible()
+                oldpos=page.evaluate('__test().p')
+                hold(page,'ArrowRight',250)
+                assert page.evaluate('__test().p')==oldpos
+                snap(page,name+'-explore-rotate-required')
+                page.set_viewport_size({'width':w,'height':h})
+                wait(page,"!__landscape29.blocked()&&__integration8919().legacyRaf")
+                expect(page.locator('#portrait')).to_be_hidden()
+
+            page.locator('#menu').click()
+            expect(page.locator('.modeRing122')).to_be_visible()
+            page.locator('.modeControls122 button').last.click()
+            assert page.locator('#modeEnter122').get_attribute('aria-label')=='Chơi Devil Mode'
+            page.locator('.modeControls122 button').first.click()
+            assert page.locator('#modeEnter122').get_attribute('aria-label')=='Chơi Khám phá'
+            snap(page,name+'-mode-wheel')
+            music=page.locator('#paradox-music')
+            expect(music.get_by_role('button',name='Nhạc nền: Bật')).to_be_visible()
+            wait(page,"window.__qaMusic?.length===1&&__qaMusic[0].context.state==='running'")
+            music.get_by_role('slider').fill('31')
+            assert json.loads(saved(page,'music'))['volume']==.31
+            music.get_by_role('button',name='Nhạc nền: Bật').click()
+            assert json.loads(saved(page,'music'))['enabled'] is False
+            music.get_by_role('button',name='Nhạc nền: Tắt').click()
+            wait(page,"__qaMusic.length===1&&__qaMusic[0].context.state==='running'")
+            page.get_by_role('button',name='Devil Mode',exact=True).click()
+            assert page.locator('#modeEnter122').get_attribute('aria-label')=='Chơi Devil Mode'
+            page.locator('#modeEnter122').click()
+            assert page.get_by_role('button',name='22 · Vực đá có nhịp',exact=True).is_enabled()
+            assert page.get_by_role('button',name='23 · Gai dưới chân',exact=True).is_disabled()
+            page.get_by_role('button',name='01 · Sàn không đáng tin',exact=True).click()
+            expect(page.locator('#trial41')).to_be_visible()
+            x=page.evaluate('__integration8919().trialX')
+            if touch:
+                b=page.locator('[data-trial=right]').bounding_box()
+                page.mouse.move(b['x']+b['width']/2,b['y']+b['height']/2);page.mouse.down();page.wait_for_timeout(180);page.mouse.up()
+            else:hold(page,'ArrowRight',180)
+            assert page.evaluate('__integration8919().trialX')>x
+            hold(page,'ArrowUp',100)
+            assert page.evaluate('__integration8919().trialY')<page.evaluate('floor41')
+            snap(page,name+'-devil')
+            if touch:
+                page.set_viewport_size({'width':390,'height':844})
+                wait(page,"__landscape29.blocked()&&!__integration8919().trialRaf")
+                oldtrial=page.evaluate('__integration8919().trialClock')
+                hold(page,'ArrowRight',250)
+                assert page.evaluate('__integration8919().trialClock')==oldtrial
+                page.set_viewport_size({'width':w,'height':h})
+                wait(page,"!__landscape29.blocked()&&__integration8919().trialRaf")
+
+            page.locator('[data-trial=leave]').click()
+            assert saved(page,'paradox-trials41-recovery21') is None
+            assert saved(page,'paradox-trials41')==old
+            assert page.evaluate('__qaMusic.length===1')
+            page.locator('#menu').click()
+            def lobby_ui(fr, role):
+                expect(fr.locator('#lobby98')).to_be_visible()
+                snap(page,name+'-lobby-'+role)
+                fr.locator('#lobbySettings98').click()
+                expect(fr.locator('#menuTitle122')).to_have_text('Cài đặt')
+                expect(fr.locator('#save')).to_be_hidden()
+                expect(fr.locator('#resume')).to_be_hidden()
+                expect(fr.locator('#lobbyBack98')).to_be_hidden()
+                fr.locator('#menu .panel').evaluate('(el)=>el.scrollTop=el.scrollHeight')
+                close=fr.locator('#menuClose122')
+                expect(close).to_be_visible()
+                rect=close.bounding_box();assert rect and rect['y']>=0 and rect['y']+rect['height']<=h+1,rect
+                snap(page,name+'-settings-scroll-'+role)
+                close.click()
+                expect(fr.locator('#lobby98')).to_be_visible()
+                expect(fr.locator('#menu')).to_be_hidden()
+                fr.locator('#lobbyWorldTab99').click()
+                expect(fr.locator('#lobbyWorld99')).to_be_visible()
+                expect(fr.locator('#save')).to_be_visible()
+                expect(fr.locator('#import')).to_be_visible()
+                expect(fr.locator('#quality')).to_be_hidden()
+                expect(fr.locator('#menu')).to_be_hidden()
+                snap(page,name+'-world-'+role)
+                fr.locator('#lobbyHomeTab98').click()
+            def enter_survival(role='tut'):
+                wait(page,"__survivalHost12().ready")
+                fr=page.locator('#survivalHost12 iframe').element_handle().content_frame()
+                wait(fr,"window.__survival&&__survival.version==='S0.90.22'&&__survival.lobby98().open")
+                assert fr.evaluate('__survival.roster().id')==role
+                assert not fr.evaluate('__survival.metrics().raf')
+                assert fr.locator('#lobbyPlay98').is_visible()
+                lobby_ui(fr,role)
+                fr.locator('#lobbyPlay98').click()
+                wait(fr,"!__survival.lobby98().open&&__survival.metrics().steps>0&&__survival.metrics().raf")
+                if role=='chip': wait(fr,"__survival.roster().asset.drawn>0")
+                else: wait(fr,"__survival.animation().ready")
+                return fr
+
+            page.locator('#survivalMode12').click()
+            assert page.locator('#modeEnter122').get_attribute('aria-label')=='Chơi Sinh tồn'
+            page.locator('#modeEnter122').click()
+            frame=enter_survival()
+            assert page.evaluate("(()=>{const x=__survivalHost12();return x.version==='S0.90'&&x.transport==='external'&&x.childCount===1&&!x.legacyRaf})()")
+            assert frame.evaluate('__survival.roster().saveKey')==ns+'survival'
+            assert frame.locator('#controlMode29').input_value()=='auto'
+            start=frame.evaluate('__survival.snapshot()')
+            if touch: frame.locator('#attack').tap()
+            else: frame.locator('#attack').click()
+            for key in ('d','s','a','w'):
+                hold(page,key,600)
+                after=frame.evaluate('__survival.snapshot()')
+                if abs(after['x']-start['x'])+abs(after['y']-start['y'])>3: break
+            assert abs(after['x']-start['x'])+abs(after['y']-start['y'])>3
+            assert after['t']>start['t']
+            wait(frame,"!__survival.combat().pending&&!__survival.combat().evading")
+            page.keyboard.press('v')
+            wait(frame,"(__survival.metrics().scanFxFrames||0)>0&&__survival.identity().skillRemaining>0")
+            snap(page,name+'-s020-tut-skill')
+            page.keyboard.press('Shift')
+            wait(frame,"(__survival.metrics().dodgeFxFrames||0)>0&&__survival.combat().dodgeRemaining>0")
+            wait(frame,"!__survival.combat().evading")
+            page.keyboard.press('i')
+            wait(frame,"__survival.workbench100().bagOpen")
+            snap(page,name+'-s020-inventory')
+            page.keyboard.press('Escape')
+            wait(frame,"!__survival.workbench100().bagOpen")
+            if touch:
+                page.set_viewport_size({'width':390,'height':844})
+                wait(frame,"__landscape29.blocked()&&!__survival.metrics().raf")
+                t=frame.evaluate('__survival.snapshot().t')
+                page.wait_for_timeout(500)
+                assert frame.evaluate('__survival.snapshot().t')==t
+                page.set_viewport_size({'width':w,'height':h})
+                wait(frame,"!__landscape29.blocked()&&__survival.metrics().raf")
+
+            # Browser event simulation: test short background grace and long trim without relying on focus heuristics.
+            before=frame.evaluate('__survival.release120()')
+            assert before['ground']>0 and before['bitmap']['pixels']<=before['bitmap']['cap']
+            frame.evaluate("Object.defineProperty(document,'hidden',{value:true,configurable:true});document.dispatchEvent(new Event('visibilitychange'))")
+            wait(frame,"!__survival.metrics().raf&&__survival.release120().trimScheduled")
+            t=frame.evaluate('__survival.snapshot().t')
+            retained=frame.evaluate('__survival.release120().ground')
+            assert retained>0
+            page.wait_for_timeout(700)
+            assert frame.evaluate('__survival.snapshot().t')==t
+            assert frame.evaluate('__survival.release120().ground')==retained
+            frame.evaluate("delete document.hidden;document.dispatchEvent(new Event('visibilitychange'))")
+            wait(frame,"__survival.metrics().raf&&__survival.release120().warmResumes>0")
+            frame.evaluate("Object.defineProperty(document,'hidden',{value:true,configurable:true});document.dispatchEvent(new Event('visibilitychange'))")
+            wait(frame,"!__survival.metrics().raf")
+            page.wait_for_timeout(10500)
+            wait(frame,"__survival.release120().ground===0&&!__survival.release120().trimScheduled")
+            frame.evaluate("delete document.hidden;document.dispatchEvent(new Event('visibilitychange'))")
+            wait(frame,"__survival.metrics().raf&&__survival.release120().ground>0")
+            perf=frame.evaluate('__survival.metrics()')
+            assert perf['canvasPixels']>0 and perf['steps']>0
+            snap(page,name+'-s020-resume')
+            frame.locator('#pause').click()
+            holdt=frame.evaluate('__survival.snapshot().t')
+            page.wait_for_timeout(500)
+            assert frame.evaluate('__survival.snapshot().t')==holdt and not frame.evaluate('__survival.metrics().raf')
+            expect(frame.get_by_role('button',name='Về sảnh Survival',exact=True)).to_have_count(1)
+            frame.locator('#lobbyBack98').click()
+            frame.locator('#lobbyWorldTab99').click()
+            frame.locator('#save').click()
+            frame.locator('#lobbyHomeTab98').click()
+            tut_raw=saved(page,'survival');sv=json.loads(tut_raw)
+            assert sv['schema']==1 and sv['t']>=start['t']
+            session=page.evaluate('__survivalHost12().session')
+            frame.evaluate("window.__qaLobbyToken='resident-frame'")
+            frame.locator('#lobbyCharacters98 [data-character=chip]').click()
+            wait(frame,"__survival.roster().id==='chip'&&__survival.lobby98().open")
+            assert page.evaluate('__survivalHost12().session')==session
+            assert frame.evaluate('window.__qaLobbyToken')=='resident-frame'
+            assert page.evaluate('__survivalHost12().childCount')==1
+            frame=enter_survival('chip')
+            assert saved(page,'survival')==tut_raw
+            assert frame.evaluate('__survival.roster().saveKey')==ns+'survival-chip'
+            snap(page,name+'-s020-chip')
+            frame.locator('#pause').click()
+            frame.locator('#lobbyBack98').click()
+            frame.locator('#lobbyWorldTab99').click()
+            frame.locator('#save').click()
+            frame.locator('#lobbyHomeTab98').click()
+            chip_raw=saved(page,'survival-chip');chip=json.loads(chip_raw)
+            assert chip['characterId']=='chip'
+            frame.locator('#lobbyCharacters98 [data-character=tut]').click()
+            wait(frame,"__survival.roster().id==='tut'&&__survival.lobby98().open")
+            assert page.evaluate('__survivalHost12().session')==session
+            assert frame.evaluate('window.__qaLobbyToken')=='resident-frame'
+            frame=enter_survival('tut')
+            assert frame.evaluate('__survival.snapshot().seed')==sv['seed']
+            assert frame.evaluate('__survival.snapshot().t')>=sv['t']
+            assert saved(page,'survival-chip')==chip_raw
+            frame.locator('#pause').click()
+            frame.locator('#exitMode').click()
+            wait(page,"!__survivalHost12().active")
+            assert saved(page,'paradox-trials41')==old
+            # Offline cache must serve the exact new child HTML and resume both saves.
+            ctx.set_offline(True)
+            page.reload(wait_until='domcontentloaded')
+            wait(page,"typeof __integration8919==='function'&&pages.every(i=>i.complete&&i.naturalWidth)")
+            assert saved(page,'paradox-trials41')==old
+            page.locator('#menu').click()
+            assert page.locator('#paradox-music input').input_value()=='31'
+            page.locator('#survivalMode12').click()
+            assert page.locator('#modeEnter122').get_attribute('aria-label')=='Chơi Sinh tồn'
+            page.locator('#modeEnter122').click()
+            frame=enter_survival('tut')
+            assert frame.evaluate('__survival.snapshot().seed')==sv['seed']
+            assert frame.evaluate('__survival.snapshot().t')>=sv['t']
+            snap(page,name+'-s020-offline-tut')
+            session=page.evaluate('__survivalHost12().session')
+            frame.locator('#pause').click();frame.locator('#lobbyBack98').click()
+            frame.locator('#lobbyCharacters98 [data-character=chip]').click()
+            wait(frame,"__survival.roster().id==='chip'&&__survival.lobby98().open")
+            assert page.evaluate('__survivalHost12().session')==session
+            frame=enter_survival('chip')
+            assert frame.evaluate('__survival.snapshot().seed')==chip['seed']
+            snap(page,name+'-s020-offline-chip')
+            frame.locator('#pause').click();frame.locator('#exitMode').click()
+            wait(page,"!__survivalHost12().active")
+            page.get_by_role('button',name='Về sảnh Xi Universe',exact=True).click()
+            card.wait_for()
+            assert not errors,errors
+            results.append({'profile':name,'viewport':[w,h],'pass':True,'survivalPerfSample':perf,'note':'Real browser emulation; no physical FPS or temperature certification.'})
+            (out/f'{args.engine}-s020-results.json').write_text(json.dumps(results,indent=2))
+            print('PASS',args.engine,name,'S0.90.22 original modes, skills, bag, warm resume, delayed trim, both saves and offline',flush=True)
+            ctx.close()
+        browser.close()
+finally:
+    server.shutdown()
+
+
