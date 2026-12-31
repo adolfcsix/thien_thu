@@ -1,0 +1,15 @@
+#researchNotebook127{background:#182b22;border:1px solid #96825780;border-radius:9px;padding:8px}
+#researchNotebook127 summary{cursor:pointer;min-height:40px;display:flex;align-items:center;gap:7px;font-weight:650;color:#ebd7a9}
+#researchNotebook127 summary::before{content:"✧";color:#d8bc7c}
+#researchNotebook127 .researchBody127{display:grid;gap:7px;padding-top:5px}
+#researchProject127{max-width:100%;min-width:0}
+#researchLevel127{font-size:12px;color:#d6bb82}
+#researchStudy127{width:100%;min-height:44px;white-space:normal;line-height:1.25}
+#researchStatus127:empty{display:none}
+#researchHint127{border-left:2px solid #b4a36b;padding:6px 8px;background:#24382c;line-height:1.45}
+#treePath127{display:grid;gap:5px;padding:9px;background:#192c23;border:1px solid #82784f;border-radius:8px;overflow-wrap:anywhere;line-height:1.35}
+#treePath127 strong{font-size:13px;color:#f1d8a0}#treePath127 span,#treePath127 small{font-size:12px}
+#treePath127 small{color:#c4c6a8}
+#codexTabs124{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(min-width:1050px){#codexTabs124{grid-template-columns:repeat(8,minmax(0,1fr))}}
+@media(max-width:520px){#codexTabs124{grid-template-columns:repeat(4,minmax(0,1fr))}#codexTabs124 button{font-size:11px;min-height:44px;padding:4px 2px}}
