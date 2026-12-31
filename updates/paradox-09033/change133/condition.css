@@ -1,0 +1,13 @@
+/* Compact condition telemetry; uses the existing HUD/details and lobby. */
+#conditionBadge133{display:block;max-width:100%;padding:3px 6px;margin-top:3px;border:1px solid #b69a655c;border-radius:5px;background:#463c25;color:#f3d69a;font-size:11px;line-height:1.15;font-weight:650;white-space:normal}
+#conditionBadge133[hidden],#conditionDetails133[hidden]{display:none!important}
+#conditionBadge133[data-level=danger]{border-color:#dc92798a;background:#583229;color:#ffcfbe}
+#conditionDetails133{padding:6px 0 4px;border-top:1px solid #c4a66d65;color:#f2d69e;font-size:11px;line-height:1.45;overflow-wrap:anywhere}
+#lobby98 .readyCondition133{display:grid;grid-template-columns:minmax(120px,auto) minmax(0,1fr);gap:8px 14px;align-items:center;margin:0 0 9px;padding:10px 12px;border-radius:8px;border:1px solid #8b9b7257;background:#172a22}
+#lobby98 .readyCondition133 strong{font-size:13px;line-height:1.25;color:#dfebce}
+#lobby98 .readyCondition133 span{font-size:12px;line-height:1.35;color:#c8cebe;overflow-wrap:anywhere}
+#lobby98 .readyCondition133[data-level=warn]{border-color:#bba57488;background:#353626}
+#lobby98 .readyCondition133[data-level=danger]{border-color:#df917a9c;background:#442d27}
+#lobby98 .readyCondition133[data-level=danger] strong{color:#ffd4c3}
+@media(max-width:649px){#lobby98 .readyCondition133{grid-template-columns:1fr;gap:4px;padding:8px}}
+@media(max-height:500px) and (min-width:650px){#conditionBadge133{font-size:10px;padding:2px 4px}#lobby98 .readyCondition133{padding:6px 8px;gap:5px 8px}#lobby98 .readyCondition133 span{font-size:11px}}
