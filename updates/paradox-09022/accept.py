@@ -1,4 +1,4 @@
-"""S0.90.22 managed browser gate. Original Explore/Devil and real Survival lobby, lifecycle, saves and offline."""
+"""S0.90.23 managed browser gate. Original Explore/Devil and real Survival lobby, lifecycle, saves and offline."""
 import argparse, functools, http.server, json, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
@@ -36,7 +36,7 @@ try:
             page.goto(url,wait_until='domcontentloaded')
             card=page.locator('#featured [data-game-id=paradox]')
             card.wait_for()
-            assert '0.90.22' in card.inner_text(),card.inner_text()
+            assert '0.90.23' in card.inner_text(),card.inner_text()
             assert page.locator('#spotDots button').count()==5
             wait(page,"navigator.serviceWorker.controller && navigator.serviceWorker.controller.scriptURL.endsWith('/sw.js')")
             page.evaluate("(ns)=>localStorage.setItem(ns+'paradox-trials41',JSON.stringify({unlocked:21,deaths:19,best:{20:{seconds:78.3,deaths:2}}}))",ns)
@@ -77,6 +77,20 @@ try:
             assert page.locator('#modeEnter122').get_attribute('aria-label')=='Chơi Devil Mode'
             page.locator('.modeControls122 button').first.click()
             assert page.locator('#modeEnter122').get_attribute('aria-label')=='Chơi Khám phá'
+            # Measure actual hit boxes after their CSS transition. No action may overlap another.
+            page.wait_for_timeout(260)
+            boxes=page.locator('.modeSlot122:not([hidden]),#modeEnter122').evaluate_all('(els)=>els.map(e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height}})')
+            assert len(boxes)==4 and all(b['w']>=44 and b['h']>=44 for b in boxes),boxes
+            for i,a in enumerate(boxes):
+                for b in boxes[i+1:]:
+                    assert min(a['x']+a['w'],b['x']+b['w'])<=max(a['x'],b['x'])+0.5 or min(a['y']+a['h'],b['y']+b['h'])<=max(a['y'],b['y'])+0.5,boxes
+            active=page.locator('.modeSlot122[aria-pressed=true]').bounding_box()
+            x,y=active['x']+active['width']/2,active['y']+active['height']/2
+            page.mouse.move(x,y);page.mouse.down();page.mouse.move(x-65,y,steps=6);page.mouse.up()
+            assert page.locator('#modeEnter122').get_attribute('aria-label')=='Chơi Devil Mode'
+            page.locator('.modeControls122 button').first.click()
+            assert page.locator('#modeEnter122').get_attribute('aria-label')=='Chơi Khám phá'
+            page.wait_for_timeout(260)
             snap(page,name+'-mode-wheel')
             music=page.locator('#paradox-music')
             expect(music.get_by_role('button',name='Nhạc nền: Bật')).to_be_visible()
@@ -125,6 +139,17 @@ try:
                 expect(fr.locator('#save')).to_be_hidden()
                 expect(fr.locator('#resume')).to_be_hidden()
                 expect(fr.locator('#lobbyBack98')).to_be_hidden()
+                expect(fr.locator('#rosterSwap90')).to_have_count(0)
+                fr.locator('#settingsSound123').click()
+                expect(fr.locator('#ambience')).to_be_visible()
+                expect(fr.locator('#quality')).to_be_hidden()
+                fr.locator('#settingsDisplay123').click()
+                expect(fr.locator('#quality')).to_be_visible()
+                expect(fr.locator('#ambience')).to_be_hidden()
+                snap(page,name+'-settings-display-'+role)
+                fr.locator('#settingsInput123').click()
+                expect(fr.locator('#controlMode29')).to_be_visible()
+                expect(fr.locator('#quality')).to_be_hidden()
                 fr.locator('#menu .panel').evaluate('(el)=>el.scrollTop=el.scrollHeight')
                 close=fr.locator('#menuClose122')
                 expect(close).to_be_visible()
@@ -140,11 +165,20 @@ try:
                 expect(fr.locator('#quality')).to_be_hidden()
                 expect(fr.locator('#menu')).to_be_hidden()
                 snap(page,name+'-world-'+role)
+                fr.locator('#worldPlanTab99').click()
+                expect(fr.locator('#worldCycle99')).to_be_visible()
+                expect(fr.locator('#save')).to_be_hidden()
+                snap(page,name+'-world-plan-'+role)
+                fr.locator('#worldCreateTab99').click()
+                expect(fr.locator('#worldCreate99')).to_be_visible()
+                expect(fr.locator('#save')).to_be_hidden()
+                fr.locator('#worldStorageTab123').click()
+                expect(fr.locator('#save')).to_be_visible()
                 fr.locator('#lobbyHomeTab98').click()
             def enter_survival(role='tut'):
                 wait(page,"__survivalHost12().ready")
                 fr=page.locator('#survivalHost12 iframe').element_handle().content_frame()
-                wait(fr,"window.__survival&&__survival.version==='S0.90.22'&&__survival.lobby98().open")
+                wait(fr,"window.__survival&&__survival.version==='S0.90.23'&&__survival.lobby98().open")
                 assert fr.evaluate('__survival.roster().id')==role
                 assert not fr.evaluate('__survival.metrics().raf')
                 assert fr.locator('#lobbyPlay98').is_visible()
@@ -222,6 +256,18 @@ try:
             frame.locator('#lobbyBack98').click()
             frame.locator('#lobbyWorldTab99').click()
             frame.locator('#save').click()
+            original_raw=saved(page,'survival');old_state=frame.evaluate('__survival.snapshot()')
+            imported=dict(old_state);imported['seed']=(old_state['seed']+1)%4294967296
+            frame.evaluate("window.__qaSet123=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k===__survival.roster().saveKey)throw new DOMException('QA quota','QuotaExceededError');return window.__qaSet123.call(this,k,v)}")
+            try:
+                page.once('dialog',lambda d:d.accept())
+                frame.locator('#file').set_input_files({'name':'qa-world.json','mimeType':'application/json','buffer':json.dumps(imported).encode()})
+                expect(frame.locator('#storageStatus')).to_contain_text('Thế giới hiện tại vẫn được giữ')
+                assert frame.evaluate('__survival.snapshot().seed')==old_state['seed']
+                assert saved(page,'survival')==original_raw
+            finally:
+                frame.evaluate('Storage.prototype.setItem=window.__qaSet123;delete window.__qaSet123')
+            frame.locator('#save').click()
             frame.locator('#lobbyHomeTab98').click()
             tut_raw=saved(page,'survival');sv=json.loads(tut_raw)
             assert sv['schema']==1 and sv['t']>=start['t']
@@ -284,7 +330,7 @@ try:
             assert not errors,errors
             results.append({'profile':name,'viewport':[w,h],'pass':True,'survivalPerfSample':perf,'note':'Real browser emulation; no physical FPS or temperature certification.'})
             (out/f'{args.engine}-s020-results.json').write_text(json.dumps(results,indent=2))
-            print('PASS',args.engine,name,'S0.90.22 original modes, skills, bag, warm resume, delayed trim, both saves and offline',flush=True)
+            print('PASS',args.engine,name,'S0.90.23 original modes, skills, bag, warm resume, delayed trim, both saves and offline',flush=True)
             ctx.close()
         browser.close()
 finally:
