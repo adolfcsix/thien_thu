@@ -1,4 +1,4 @@
-"""S0.90.23 managed browser gate. Original Explore/Devil and real Survival lobby, lifecycle, saves and offline."""
+"""S0.90.24 managed browser gate. Original Explore/Devil and real Survival lobby, lifecycle, saves and offline."""
 import argparse, functools, http.server, json, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
@@ -36,7 +36,7 @@ try:
             page.goto(url,wait_until='domcontentloaded')
             card=page.locator('#featured [data-game-id=paradox]')
             card.wait_for()
-            assert '0.90.23' in card.inner_text(),card.inner_text()
+            assert '0.90.24' in card.inner_text(),card.inner_text()
             assert page.locator('#spotDots button').count()==5
             wait(page,"navigator.serviceWorker.controller && navigator.serviceWorker.controller.scriptURL.endsWith('/sw.js')")
             page.evaluate("(ns)=>localStorage.setItem(ns+'paradox-trials41',JSON.stringify({unlocked:21,deaths:19,best:{20:{seconds:78.3,deaths:2}}}))",ns)
@@ -134,6 +134,36 @@ try:
             def lobby_ui(fr, role):
                 expect(fr.locator('#lobby98')).to_be_visible()
                 snap(page,name+'-lobby-'+role)
+                assert fr.locator('#lobbyHp124').inner_text().endswith('/100')
+                assert fr.locator('#lobbyBag124').inner_text()
+                state=fr.evaluate('__survival.snapshot()')
+                old_saves=[saved(page,'survival'),saved(page,'survival-chip')]
+                fr.locator('#lobbyCodexTab124').click()
+                expect(fr.locator('#lobbyHome98')).to_be_hidden()
+                expect(fr.locator('#codexGrid124 article')).to_have_count(12)
+                snap(page,name+'-codex-recipes-'+role)
+                fr.locator('#codexNext124').click()
+                expect(fr.locator('#codexCount124')).to_contain_text('Trang 2/')
+                fr.locator('#codexSearch124').fill('RIU')
+                expect(fr.locator('#codexGrid124')).to_contain_text('Rìu')
+                fr.locator('#codexSearch124').fill('zz-no-result')
+                expect(fr.locator('#codexGrid124')).to_contain_text('Không tìm thấy')
+                fr.locator('#codexTabs124 [data-category=food]').click()
+                expect(fr.locator('#codexGrid124 article')).to_have_count(12)
+                snap(page,name+'-codex-food-'+role)
+                fr.locator('#codexTabs124 [data-category=boss]').click()
+                expect(fr.locator('#codexGrid124 article')).to_have_count(6)
+                fr.locator('#codexTabs124 [data-category=inventory]').click()
+                expect(fr.locator('#codexGrid124')).to_be_visible()
+                fr.locator('#lobbyHomeTab98').click()
+                fr.locator('#lobbyProfile124').click()
+                expect(fr.locator('#codexGrid124 article')).to_have_count(6 if role=='chip' else 2)
+                snap(page,name+'-codex-character-'+role)
+                fr.locator('#lobbyHomeTab98').click()
+                assert fr.evaluate('__survival.snapshot()')==state
+                assert [saved(page,'survival'),saved(page,'survival-chip')]==old_saves
+                assert not fr.evaluate('__survival.metrics().raf')
+
                 fr.locator('#lobbySettings98').click()
                 expect(fr.locator('#menuTitle122')).to_have_text('Cài đặt')
                 expect(fr.locator('#save')).to_be_hidden()
@@ -178,7 +208,7 @@ try:
             def enter_survival(role='tut'):
                 wait(page,"__survivalHost12().ready")
                 fr=page.locator('#survivalHost12 iframe').element_handle().content_frame()
-                wait(fr,"window.__survival&&__survival.version==='S0.90.23'&&__survival.lobby98().open")
+                wait(fr,"window.__survival&&__survival.version==='S0.90.24'&&__survival.lobby98().open")
                 assert fr.evaluate('__survival.roster().id')==role
                 assert not fr.evaluate('__survival.metrics().raf')
                 assert fr.locator('#lobbyPlay98').is_visible()
@@ -258,7 +288,8 @@ try:
             frame.locator('#save').click()
             original_raw=saved(page,'survival');old_state=frame.evaluate('__survival.snapshot()')
             imported=dict(old_state);imported['seed']=(old_state['seed']+1)%4294967296
-            frame.evaluate("window.__qaSet123=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k===__survival.roster().saveKey)throw new DOMException('QA quota','QuotaExceededError');return window.__qaSet123.call(this,k,v)}")
+            frame.evaluate("()=>{window.__qaSet123=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k===__survival.roster().saveKey)throw new DOMException('QA quota','QuotaExceededError');return window.__qaSet123.call(this,k,v)}}")
+            assert frame.evaluate("()=>{try{localStorage.setItem(__survival.roster().saveKey,'qa');return false}catch(e){return e.name==='QuotaExceededError'}}")
             try:
                 page.once('dialog',lambda d:d.accept())
                 frame.locator('#file').set_input_files({'name':'qa-world.json','mimeType':'application/json','buffer':json.dumps(imported).encode()})
@@ -266,7 +297,7 @@ try:
                 assert frame.evaluate('__survival.snapshot().seed')==old_state['seed']
                 assert saved(page,'survival')==original_raw
             finally:
-                frame.evaluate('Storage.prototype.setItem=window.__qaSet123;delete window.__qaSet123')
+                frame.evaluate('()=>{Storage.prototype.setItem=window.__qaSet123;delete window.__qaSet123}')
             frame.locator('#save').click()
             frame.locator('#lobbyHomeTab98').click()
             tut_raw=saved(page,'survival');sv=json.loads(tut_raw)
@@ -330,7 +361,7 @@ try:
             assert not errors,errors
             results.append({'profile':name,'viewport':[w,h],'pass':True,'survivalPerfSample':perf,'note':'Real browser emulation; no physical FPS or temperature certification.'})
             (out/f'{args.engine}-s020-results.json').write_text(json.dumps(results,indent=2))
-            print('PASS',args.engine,name,'S0.90.23 original modes, skills, bag, warm resume, delayed trim, both saves and offline',flush=True)
+            print('PASS',args.engine,name,'S0.90.24 original modes, skills, bag, warm resume, delayed trim, both saves and offline',flush=True)
             ctx.close()
         browser.close()
 finally:

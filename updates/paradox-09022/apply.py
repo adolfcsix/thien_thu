@@ -1,11 +1,11 @@
-"""Apply only the PARADOX S0.90.23 interface overlay after verified S0.90.21."""
+"""Apply only the PARADOX S0.90.24 interface overlay after verified S0.90.21."""
 from pathlib import Path
 import hashlib,json,re,subprocess,sys,tempfile,zipfile
 ROOT=Path(sys.argv[1]).resolve();SITE=ROOT/'site';HERE=Path(__file__).resolve().parent
-OLD='1.35.11';NEW='1.35.12';OLD_GAME='0.90.21';NEW_GAME='0.90.23'
+OLD='1.35.11';NEW='1.35.12';OLD_GAME='0.90.21';NEW_GAME='0.90.24'
 INTEGRITY={
  'games/paradox/index.html':('320956d0b2d9f1c2f4af88998c96a57af01e0f0043b5e645010cb97334f20049','ea6f4bc4e9b8ce7be625ed743e8148057155ad2fbddfc7047fe24cdd0b4d0006'),
- 'games/paradox/survival.html':('fd487b7a7b9eed4ef9631f44b4bb41405ce0e66589737d7bec0199c14696b513','3f7e88d914521fdb34d1b473ae80bc14dc77387e64d39979e7376682e65ec172')}
+ 'games/paradox/survival.html':('fd487b7a7b9eed4ef9631f44b4bb41405ce0e66589737d7bec0199c14696b513','d79c1026513b505f8da386398eba3e0d61dd1cd4bb849ab1f0b8368a8a60ca52')}
 def h(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def read(p):return json.loads(p.read_text())
 def write(p,v):p.write_text(json.dumps(v,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
@@ -25,6 +25,8 @@ with tempfile.TemporaryDirectory() as d:
 assert h(SITE/'games/paradox/index.html')=='1658269f9231ba5f1a98968dbfe6f43273104781a407e5699dbd138da4bacb95'
 assert h(SITE/'games/paradox/survival.html')=='01ebea786805f83b1f42407f7f7d8e1acc9651ee3ada640af2cf95cdac2bd4e8'
 run(sys.executable,str(HERE/'polish123/polish.py'),str(SITE/'games/paradox'))
+assert h(SITE/'games/paradox/survival.html')=='3f7e88d914521fdb34d1b473ae80bc14dc77387e64d39979e7376682e65ec172'
+run(sys.executable,str(HERE/'lobby124/lobby.py'),str(SITE/'games/paradox'))
 for rel,(old,new) in INTEGRITY.items():assert h(SITE/rel)==new,(rel,h(SITE/rel))
 game['version']=NEW_GAME;cat['hubVersion']=NEW;write(catpath,cat)
 run('npm','run','catalog:build')
@@ -58,4 +60,4 @@ with zipfile.ZipFile(tmp,'w',zipfile.ZIP_DEFLATED,compresslevel=6) as z:
  for p in sorted(ROOT.rglob('*')):
   if p.is_file():z.write(p,p.relative_to(ROOT).as_posix())
 tmp.replace(out)
-print('PASS S0.90.23 lobby and wheel exact host + child, unchanged other games and save schema',flush=True)
+print('PASS S0.90.24 lobby and wheel exact host + child, unchanged other games and save schema',flush=True)
