@@ -1,0 +1,233 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import vm from 'node:vm';
+import {getGame,HUB_VERSION} from '../site/catalog.js';
+const raw=readFileSync(new URL('../site/games/paradox/survival.html',import.meta.url));
+const html=raw.toString('utf8');
+test('S0.90.30 exact candidate, original host protocol and 37 syntactically valid scripts',()=>{
+  const g=getGame('paradox');
+  assert.equal(HUB_VERSION,'1.35.16');
+  assert.equal(g.version,'0.90.30');
+  assert.equal(createHash('sha256').update(raw).digest('hex'),'3a111d30ee9f1065540bd55b38d401ac3d2bb018e9d0e8803bc0757fee05640f');
+  assert.equal(g.integrity['games/paradox/survival.html'],'3a111d30ee9f1065540bd55b38d401ac3d2bb018e9d0e8803bc0757fee05640f');
+  assert(html.includes('version:"S0.90",session:window.name'));
+  assert(html.includes("version:'S0.90.30'"));
+  const scripts=[...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
+  assert.equal(scripts.length,37);
+  scripts.forEach((s,i)=>new vm.Script(s[1],{filename:'survival-script-'+i}));
+  assert(!/<script\b[^>]*\bsrc\s*=/i.test(html));
+});
+
+test('recovery route expects the exact assembled catalog version',()=>{
+  const recovery=readFileSync(new URL('../site/recover.html',import.meta.url),'utf8');
+  assert(recovery.includes("const target='"+HUB_VERSION+"';"));
+});
+test('wildlife is initialized synchronously before first playable render',()=>{
+  assert(html.includes('function initWildlife121(){if(underground())refreshCaveWild();else refreshWild()}'));
+  assert(html.includes('delete document.documentElement.dataset.lobby98;initWildlife121();resize();hud();storageHUD();draw();start()'));
+  assert(html.includes('lobbyInit98();if(!lobbyOpen98){if(!s.dead)initWildlife121();resize();draw();'));
+});
+
+
+test('wheel host exact bytes, stable wire protocol, syntax and retained world management',()=>{
+ const host=readFileSync(new URL('../site/games/paradox/index.html',import.meta.url));
+ assert.equal(createHash('sha256').update(host).digest('hex'),'ea6f4bc4e9b8ce7be625ed743e8148057155ad2fbddfc7047fe24cdd0b4d0006');
+ assert.equal(getGame('paradox').integrity['games/paradox/index.html'],'ea6f4bc4e9b8ce7be625ed743e8148057155ad2fbddfc7047fe24cdd0b4d0006');
+ const text=host.toString('utf8');assert(text.includes('function buildModeWheel122'));assert(text.includes('function open(character)'));
+ [...text.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].forEach((s,i)=>new vm.Script(s[1],{filename:'host-script-'+i}));
+ assert(html.includes('function lobbySwitch98(id)'));assert(html.includes('function lobbyReturn122()'));assert(html.includes('id="menuClose122"'));assert(html.includes('class="worldStorage122"'));assert(!html.includes('id="rosterSwap90"'));assert(html.includes('id="settingsTabs123"'));assert(html.includes('id="worldStorageTab123"'));
+ assert(!html.includes("notifyParent('paradox:survival:roster'"));
+});
+
+test('wheel supports eight modes, wrap, swipe on slot and click suppression without entering',()=>{
+ const host=readFileSync(new URL('../site/games/paradox/index.html',import.meta.url),'utf8');
+ const a=host.indexOf('function buildModeWheel122(root,entries){'),b=host.indexOf('function arrangeMenu40(){',a);
+ assert(a>=0&&b>a);
+ class El{constructor(){this.children=[];this.attrs={};this.ev={};this.dataset={};this.style={setProperty:(k,v)=>this.style[k]=v};this.hidden=false}append(...n){this.children.push(...n)}setAttribute(k,v){this.attrs[k]=v}addEventListener(k,v){this.ev[k]=v}focus(){}setPointerCapture(){}}
+ let clock=1000;const c=vm.createContext({document:{createElement:()=>new El()},button40:(n,fn)=>Object.assign(new El(),{textContent:n,onclick:fn}),text40:(tag,value)=>Object.assign(new El(),{textContent:value}),performance:{now:()=>clock}});
+ vm.runInContext('let modeChoice122=0;'+host.slice(a,b)+';globalThis.build=buildModeWheel122;',c);
+ const root=new El(),entered=[];c.build(root,Array.from({length:8},(_,i)=>({name:'Mode '+i,desc:'Details '+i,glyph:'✧',run:()=>entered.push(i)})));
+ const [ring,controls]=root.children,slots=ring.children.slice(1,-1),center=ring.children.at(-1),[prev,info,next]=controls.children;
+ assert.equal(slots.filter(x=>!x.hidden).length,3);next.onclick();assert.equal(slots[1].attrs['aria-pressed'],'true');assert.equal(entered.length,0);center.onclick();assert.deepEqual(entered,[1]);prev.onclick();prev.onclick();assert.equal(slots[7].attrs['aria-pressed'],'true');
+ ring.ev.keydown({key:'Home',preventDefault(){}});assert.equal(slots[0].attrs['aria-pressed'],'true');
+ ring.ev.pointerdown({target:slots[0],clientX:100,clientY:80,pointerId:2});ring.ev.pointermove({clientX:70,clientY:81,pointerId:2});ring.ev.pointerup({clientX:40,clientY:80,pointerId:2});
+ assert.equal(slots[1].attrs['aria-pressed'],'true');slots[0].onclick();center.onclick();assert.equal(slots[1].attrs['aria-pressed'],'true');assert.deepEqual(entered,[1]);clock+=250;center.onclick();assert.deepEqual(entered,[1,1]);
+ ring.ev.wheel({deltaX:0,deltaY:50,preventDefault(){}});assert.equal(slots[2].attrs['aria-pressed'],'true');assert.equal(slots.filter(x=>!x.hidden).length,3);
+});
+
+test('S0.90.30 live codex data: fuel, food, boss, profile and inventory without mutation',()=>{
+ const a=html.indexOf('const CODEX_PAGE124='),b=html.indexOf('function codexRender124()',a);
+ assert(a>=0&&b>a);
+ const s={inv:{wood:2,crop:1,jerky:2},tools:{},freshness:{jerky:[700,800]},t:100,known:[],persona:'knowledge',chipForm:'base'};
+ const ctx=vm.createContext({s,EXPERIMENT126:{},recipeVisible126:()=>true,DAY:100,recipes:{rootbroth:{crop:1},axe:{wood:3}},COOK102:{rootbroth:9},END_TECH:[],ANCIENT_TECH:[],TIER3:[],FORGE_TECH:[],POT_TECH:[],TECH:[],items:{wood:{max:20},crop:{max:10},jerky:{max:10},axe:{uses:20,max:1}},names:{wood:'Gỗ',crop:'Củ',rootbroth:'Súp',axe:'Rìu',jerky:'Thịt khô'},GEAR:{},BUILD:{},FOOD:{jerky:1000},FOOD_STATS:{jerky:[30,4,2]},REPAIR_COST:{},profile:()=>({research:[]}),BOSSES:[],EXTRA_BOSSES:[],CHIP_MODE:false,PROFILES:{knowledge:{name:'Tri thức',skill:'Khảo sát',cost:4,wait:20,speed:112,hunger:.065,gather:.8,damage:1,research:[]}},AdvancedCombat:{skill:{knowledge:{name:'Phân tích',cost:6,resource:'san',wait:12}}}});
+ vm.runInContext(html.slice(a,b)+';globalThis.data=codexData124;globalThis.norm=codexNorm124;',ctx);
+ const before=JSON.stringify(s),all=ctx.data('recipes');assert.equal(all.find(x=>x.key==='rootbroth').ready,true);assert.equal(all.find(x=>x.key==='axe').ready,false);assert.equal(all.find(x=>x.key==='rootbroth').requirements.find(x=>x.key==='wood').need,1);
+ assert.equal(ctx.norm('ĐÁ LỬA'),'da lua');assert.match(ctx.data('food')[0].detail,/10 ngày/);assert.equal(ctx.data('character').length,1);assert.equal(ctx.data('inventory').length,3);assert.equal(JSON.stringify(s),before);
+ assert(html.includes('const CODEX_PAGE124=12;'));assert(html.includes('id="lobbyCodexTab124"'));assert(html.includes('id="worldReport124"')||html.includes('class="worldReport124"'));
+});
+
+test('S0.90.30 global base reports count damaged buildings, storage, farms, animals and actual cooking jobs without touching state',()=>{
+ const a=html.indexOf('function baseReport125(){'),b=html.indexOf('function journalBase125(){',a);assert(a>=0&&b>a);
+ const s={t:100,buildings:[{k:'plot',hp:70,planted:true,growth:100},{k:'plot',hp:100,planted:true,growth:50},{k:'chest',hp:100,store:[{k:'berry',n:3,exp:[105,300,80]}]},{k:'pot',hp:100,cook102:{ready:120}},{k:'pot',hp:100,cook102:{ready:90}},{k:'pen',hp:100,animals:[{},{}]}]};
+ const ctx=vm.createContext({s,BUILD:{plot:{hp:100},chest:{hp:100},pot:{hp:100},pen:{hp:100}},repairQuote23:b=>({material:'wood',units:Math.ceil((100-b.hp)/35)}),storageKind:k=>k==='chest',storageSummary23:()=>({soon:1,expired:1}),storageCap:()=>16});
+ const before=JSON.stringify(s);vm.runInContext(html.slice(a,b)+';globalThis.report=baseReport125;',ctx);
+ const r=ctx.report();assert.equal(r.buildings,6);assert.equal(r.damaged,1);assert.equal(r.wood,1);assert.equal(r.ready,1);assert.equal(r.planted,2);assert.equal(r.animals,2);assert.equal(r.slots,1);assert.equal(r.capacity,16);assert.equal(r.soon,1);assert.equal(r.expired,1);assert.equal(r.cooking,1);assert.equal(r.mealReady,1);assert.equal(JSON.stringify(s),before);
+});
+test('S0.90.30 talent detail is inspect-only; prior unlock validation and point rollback remain required',()=>{
+ const a=html.indexOf('function treeInfo125(key){'),b=html.indexOf('function treeDetail125(){',a);assert(a>=0&&b>a);
+ const branches=[{name:'Survival',nodes:[['one','One','Effect','berry',[],1],['two','Two','Effect 2','wood',['one'],1]]}],owned=[];
+ const ctx=vm.createContext({Talents98:{branches,state:()=>({available:2-owned.length}),has:k=>owned.includes(k),can:k=>!owned.includes(k)&&(k==='one'||owned.includes('one'))},s:{dead:false},storageBlocked:false,storageConflict:false,saveError:false});
+ vm.runInContext(html.slice(a,b)+';globalThis.info=treeInfo125;',ctx);
+ assert.equal(ctx.info('one').can,true);assert.equal(ctx.info('two').can,false);assert.match(ctx.info('two').reason,/One/);assert.equal(owned.length,0);owned.push('one');assert.equal(ctx.info('two').can,true);assert.equal(ctx.info('one').owned,true);ctx.saveError=true;assert.equal(ctx.info('two').can,false);assert(html.includes('if(!save()){s.talents98=old;return false}'));assert(html.includes("treeChoice125=key;$('lobbyTreeMsg98').textContent='';treeDetail125()"));
+});
+
+test('character change resets codex navigation without replacing the session',()=>{assert(html.includes('s=load();resetRoleUI125();pendingChip90=null;'));assert(html.includes("codexCategory124='recipes';codexPage124=0;codexQuery124='';codexFilter124='all'"));assert(!html.includes("notifyParent('paradox:survival:roster'"));});
+
+test('S0.90.30 branches are character-specific; costs and multiple prerequisites are validated',()=>{
+ const a=html.indexOf('const Talents98=(()=>{'),b=html.indexOf('const lobbyRequested98',a);assert(a>=0&&b>a);
+ const s={journey:{done:4095},ruins:Array.from({length:16},(_,i)=>i),cave:{claimed:true,deep:[{claimed:true},{claimed:true}]},archive:{claimed:true},circuit:{claimed:true},quest:{state:'done'},echoHall:{claimed:true},endgame:{years:2},talents98:[]};
+ const c=vm.createContext({s,Field96:{hp:8,san:12},COOK102:{hearthMedley:14},paused:true,lobbyOpen98:true,save:()=>true});vm.runInContext(html.slice(a,b)+';globalThis.tree=Talents98;',c);
+ const t=c.tree;assert.equal(t.branches.length,5);assert.equal(t.branches.flatMap(x=>x.nodes).length,20);assert.equal(t.state().earned,19);
+ assert.equal(t.can('recovery'),false);assert.equal(t.unlock('ration'),true);assert.equal(t.unlock('rest'),true);assert.equal(t.unlock('herbalCare'),true);assert.equal(t.unlock('recovery'),true);assert.equal(t.state().spent,5);assert.equal(t.restSan(),18);assert.equal(t.salveHP(),22);
+ assert.equal(t.valid({...s,talents98:['ration','recovery']}),false);assert.equal(t.valid({...s,talents98:['peachHeal']}),false);assert.equal(t.valid({...s,characterId:'chip',talents98:['dualStudy']}),false);
+ s.characterId='chip';assert(t.branches.flatMap(x=>x.nodes).some(x=>x[0]==='peachHeal'));
+});
+test('experimental recipe lookup is deterministic, exact and discovery-gated',()=>{
+ const a=html.indexOf('const EXPERIMENT126='),b=html.indexOf('let experimentOpen126=',a);assert(a>=0&&b>a);
+ const s={known:[]},c=vm.createContext({s,items:Object.fromEntries(['crop','mushroom','berry','water','grass','shedfiber','rope','wood','stone','herb','jerky','earthtruffle','flint'].map(k=>[k,{max:20}])),names:{},recipes:{},TECH:[],GEAR:{},TOOLS:[],FOOD:{},FOOD_STATS:{},DAY:100});
+ vm.runInContext(html.slice(a,b)+';globalThis.exp={match:experimentMatch126,visible:recipeVisible126,recipes:EXPERIMENT126};',c);
+ assert.equal(Object.keys(c.exp.recipes).length,12);assert.equal(c.exp.match('pot',{water:1,berry:1,mushroom:1,crop:1}),'hearthMedley');assert.equal(c.exp.match('workbench',{water:1,berry:1,mushroom:1,crop:1}),null);assert.equal(c.exp.match('pot',{water:1,berry:1}),null);
+ assert.equal(c.exp.match('workbench',{grass:2,shedfiber:1,rope:1}),'braidedMantle');assert.equal(c.exp.visible('hearthMedley'),false);s.known.push('hearthMedley');assert.equal(c.exp.visible('hearthMedley'),true);assert.equal(c.exp.visible('axe'),true);
+});
+
+test('S0.90.30 notes are bounded, migrate old saves, reduce costs only through actual talents and do not reveal locked recipes',()=>{
+ const a=html.indexOf('const RESEARCH127='),b=html.indexOf('function researchDesk127()',a);assert(a>=0&&b>a);
+ const c=vm.createContext({EXPERIMENT126:{hearthMedley:{station:'pot'},rootBerryCompote:{station:'pot'},stoneWeave:{station:'workbench'}},Talents98:{has:()=>false}});vm.runInContext(html.slice(a,b)+';globalThis.api={valid:researchValid127,level:researchLevel127,cost:researchCost127};',c);
+ const x=c.api;assert.equal(x.valid({}),true);assert.equal(x.valid({research27:{hearthMedley:1,stoneWeave:2}}),true);assert.equal(x.valid({research27:{hearthMedley:3}}),false);assert.equal(x.valid({research27:{mystery:1}}),false);assert.equal(x.valid({research27:[]}),false);assert.equal(x.level({},'hearthMedley'),0);
+ assert.equal(x.cost('rootBerryCompote',0).twig,1);assert.equal(x.cost('rootBerryCompote',0,k=>k==='dualStudy').grass,undefined);assert.equal(x.cost('rootBerryCompote',1).grass,2);assert.equal(x.cost('rootBerryCompote',1,k=>k==='kitchen').grass,1);assert.equal(x.cost('stoneWeave',1,k=>k==='repairPro').grass,1);
+ assert(html.includes('v.research27=v.research27??{}'));assert(html.includes('&&researchValid127(v)&&'));assert(html.includes('if(!ok){gearUndo(before);s.research27=notes;'));assert(html.includes("if(e.research)return researchCommit127(e)"));
+});
+test('S0.90.30 talent path cost includes all distinct unmet prerequisites without spending points',()=>{
+ const a=html.indexOf('function treePath127(key)'),b=html.indexOf('function treePathRender127',a);
+ const nodes=[['root','Root','','',[],1],['left','Left','','',['root'],1],['right','Right','','',['root'],1],['end','End','','',['left','right'],2]],owned=[];
+ const c=vm.createContext({Talents98:{branches:[{nodes}],has:k=>owned.includes(k),state:()=>({available:3})}});
+ vm.runInContext(html.slice(a,b)+';globalThis.path=treePath127;',c);assert.equal(c.path('end').required,5);assert.equal(c.path('end').missing.length,4);assert.equal(c.path('end').after,-2);owned.push('root','left');assert.equal(c.path('end').required,3);assert.equal(c.path('end').missing.length,2);
+});
+
+test('S0.90.30 conservative touch governor, desktop unchanged, long recovery and fixed work ring',()=>{
+ const a=html.indexOf('const Steady115={'),b=html.indexOf('let terrainPolicy=',a);
+ const ctx=vm.createContext({Steady112:{reset:v=>{v.hard=v.hotMs=v.coolMs=0}}});
+ vm.runInContext(html.slice(a,b)+';globalThis.g=Steady115;',ctx);
+ const fresh=()=>({hard:0,hotMs:0,coolMs:0}),touch=fresh(),desktop=fresh();
+ let mt=null,dt=null;
+ for(let i=0;i<24;i++){mt=mt||ctx.g.sample(touch,22,1000/30,30,1,30,true);dt=dt||ctx.g.sample(desktop,22,1000/30,30,1,30,false)}
+ assert.equal(mt.q,30);assert.equal(mt.scale,.84);assert.equal(dt,null);
+ let cool=fresh();for(let i=0;i<870;i++)assert.equal(ctx.g.sample(cool,3,1000/30,30,.84,30,true),null);
+ let recover=null;for(let i=0;i<50;i++)recover=recover||ctx.g.sample(cool,3,1000/30,30,.84,30,true);
+ assert.equal(recover.scale,1);
+ assert(html.includes('workCosts28=new Float32Array(120)'));assert(html.includes('observeRender(work26,drawWall90)'));
+ assert(html.includes('workCostPos28=workCostCount28=wallPos116=wallCount116=0'));
+});
+test('S0.90.30 discovery recipe list, stable controls, and fresh live permission at action contact',()=>{
+ assert(html.includes('craftCatalogKey28===key&&craftRows95.size'));
+ assert(html.includes('select.dataset.options28!==optionKey'));
+ assert(html.includes('list.dataset.slots28!==slotKey'));
+ assert(html.includes('permittedNow=!e.busy&&permitted(k,e)'));
+ assert(html.includes('function permitted(k,e=null){if(!e)return permittedLive28(k)'));
+ assert(html.includes('function permittedLive28(k){'));
+});
+
+test('S0.90.30 lobby actions keep unique semantic targets and original art without a new frame loop',()=>{
+ const a=html.indexOf('id="lobby98"'),b=html.indexOf('id="menu"',a),markup=html.slice(a,b);
+ for(const id of ['lobbySettings98','lobbyPlay98','lobbyPrepare29','lobbyJourneyBtn98','lobbyGuide98','lobbyHeaderRole29','lobbyExit98','lobbyCurrent98','lobbySaveState29','lobbyHp124','lobbyFood124','lobbySan124','lobbyGear124','lobbyPoints98','lobbyJourney98','lobbySeason124']){
+  assert.equal([...markup.matchAll(new RegExp('id="'+id+'"','g'))].length,1,id);
+ }
+ assert.equal([...markup.matchAll(/data-character="(?:tut|chip)"/g)].length,2);
+ assert(markup.indexOf('id="lobbySettings98"')<markup.indexOf('id="lobbyHome98"'));
+ assert(markup.includes('aria-controls="lobbyWorld99"'));
+ assert(markup.includes('aria-describedby="lobbyGoal124 lobbyGoalHint124 lobbyJourney98 lobbyJourneyLabel124"'));
+ const css=html.slice(html.indexOf('<style id="lobbyStyle29">'),html.indexOf('</style>',html.indexOf('<style id="lobbyStyle29">')));
+ assert(css.includes('var(--lobbyScene122)'));assert(css.includes('min-height:44px'));assert(!/animation\s*:|backdrop-filter|url\(['"]?https?:/.test(css));
+});
+
+test('S0.90.30 read-only dashboard uses real selected role, saves, rewards, season and stats',()=>{
+ const qa=new Map(),el=id=>{if(!qa.has(id))qa.set(id,{textContent:'',hidden:false,dataset:{},style:{},attributes:{},setAttribute(k,v){this.attributes[k]=v}});return qa.get(id)};
+ const roleButtons=['tut','chip'].map(id=>({dataset:{character:id},small:{},setAttribute(k,v){this[k]=v},querySelector(){return this.small}}));
+ el('lobbyCharacters98').querySelectorAll=()=>roleButtons;
+ for(const id of ['lobbyHp124Bar','lobbyFood124Bar','lobbySan124Bar','lobbyGear124'])el(id).parentElement=el(id+'parent');
+ const s={t:6*240,hp:84,food:61,san:95,dead:false,buildings:[{},{}],equip:'axe',armor:null,clothing:null,persona:'knowledge',chipForm:'base'};
+ const j={count:4,chapters:[{name:'Chương I',complete:true,claimed:false,goals:[{done:true,name:'Đã xong',hint:'x'}]},{name:'Chương II',complete:false,claimed:false,goals:[{done:false,name:'Thu gỗ',hint:'Gom cành cây'}]},{complete:false,claimed:false,goals:[]}]};
+ const ctx=vm.createContext({$:el,s,CHIP_MODE:false,DAY:240,lastGood:{},storageBlocked:false,storageConflict:false,saveError:false,storageStatus:'Bản lưu lỗi',Talents98:{state:()=>({available:3})},World99:{ordinal:()=>0,season:['Thu','Đông','Xuân','Hè'].map(name=>({name}))},journeyCount:()=>j.count,journeyStatus:()=>j,slots:()=>7,bagCapacity100:()=>16,names:{axe:'Rìu'},PROFILES:{knowledge:{name:'Tri Thức'}},ChipPreview90:{labels:{base:'Cơ bản'}}});
+ const a=html.indexOf('function lobbyDashboard124(){'),b=html.indexOf('function worldReport124(){',a),c=html.indexOf('function lobbySummary98(){'),d=html.indexOf('function lobbyTree98(){',c);
+ vm.runInContext(html.slice(a,b)+html.slice(c,d)+';globalThis.render=lobbySummary98',ctx);
+ const before=JSON.stringify(s);ctx.render();
+ assert.equal(el('lobbyPlay98').textContent,'Tiếp tục thế giới');assert.equal(el('lobbySaveState29').textContent,'Có bản lưu');
+ assert.equal(el('lobbyStatus98').hidden,true);assert.equal(el('lobbyHp124').textContent,'84/100');assert.equal(el('lobbyHp124Bar').parentElement.attributes['aria-valuenow'],'84');
+ assert.equal(el('lobbySeason124').textContent,'Đông · còn 1 ngày');assert.equal(el('lobbyJourneyBtn98').dataset.reward29,'true');
+ assert.equal(el('lobbyGoal124').textContent,'Phần thưởng đang chờ');
+ assert.equal(el('lobbyHeaderRole29').textContent,'Tút');assert.equal(roleButtons[0]['aria-pressed'],'true');
+ assert.equal(JSON.stringify(s),before);
+ ctx.CHIP_MODE=true;ctx.lastGood=null;j.chapters[0].claimed=true;ctx.render();
+ assert.equal(el('lobbyHeaderRole29').textContent,'Chip');assert.equal(el('lobbyPlay98').textContent,'Bắt đầu hành trình');assert.equal(roleButtons[1]['aria-pressed'],'true');assert.equal(el('lobbyGoal124').textContent,'Thu gỗ');assert.equal(el('lobbyJourneyBtn98').dataset.reward29,'false');
+ s.dead=true;ctx.render();assert.equal(el('lobbySaveState29').textContent,'Đã kết thúc');assert.equal(el('lobbyPlay98').textContent,'Quản lý thế giới');assert.equal(el('lobbyStatus98').hidden,false);
+ ctx.storageBlocked=true;ctx.render();assert.equal(el('lobbyStatus98').textContent,'Bản lưu lỗi');assert.equal(el('lobby98').dataset.world29,'blocked');
+});
+
+test('S0.90.30 direct plan, keyboard navigation and modal return preserve active route, focus and scroll',()=>{
+ const els=new Map(),calls=[];let focus='';
+ const el=id=>{if(!els.has(id))els.set(id,{hidden:false,scrollTop:0,attributes:{},dataset:{},setAttribute(k,v){this.attributes[k]=v},focus(){focus=id}});return els.get(id)};
+ const ctx=vm.createContext({$:el,lobbyPage98:'home',lobbyOpen98:true,prepare117:null,cancelPrepare117(){calls.push('cancel-preload')},document:{documentElement:{dataset:{}}},cancelImport(){calls.push('cancel')},lobbySummary98(){calls.push('home')},lobbyTree98(){calls.push('tree')},codexRender124(){calls.push('codex')},worldMode99(t){calls.push('world:'+t)},worldRefresh99(){calls.push('world:refresh')},storageHUD(){},journeyOpen(){},menuTitle122(){},menuTab123(){},guideOpen91(){}});
+ const a=html.indexOf("function lobbySet98(page='home',worldRoute29='storage'){"),b=html.indexOf('function lobbySummary98(){',a),c=html.indexOf('let lobbyModalReturn29=null;'),d=html.indexOf('// Populate the current encounter',c),e=html.indexOf('function lobbyNavInit29(){'),f=html.indexOf('function lobbyInit98(){',e);
+ assert(a>=0&&b>a&&c>=0&&d>c&&e>=0&&f>e);
+ vm.runInContext(html.slice(a,b)+html.slice(c,d)+html.slice(e,f)+';globalThis.nav=lobbyNavInit29;globalThis.panel=lobbyPanel98;globalThis.close=menuClose122',ctx);
+ ctx.nav();el('lobbyPrepare29').onclick();assert.equal(ctx.lobbyPage98,'world');assert.deepEqual(calls,['world:plan']);assert.equal(focus,'worldPlanTab99');assert.equal(el('lobbyWorld99').hidden,false);
+ el('lobby98').scrollTop=63;ctx.panel('settings');assert.equal(el('lobby98').hidden,true);assert.equal(focus,'menuClose122');el('lobby98').scrollTop=0;
+ ctx.close();assert.equal(ctx.lobbyPage98,'world');assert.equal(el('lobby98').scrollTop,63);assert.equal(focus,'lobbySettings98');assert.equal(calls.at(-1),'world:refresh');
+ let prevented=false;el('lobbyWorldTab99').onkeydown({key:'ArrowRight',preventDefault(){prevented=true}});assert(prevented);assert.equal(ctx.lobbyPage98,'codex');assert.equal(focus,'lobbyCodexTab124');
+ el('lobbyCodexTab124').onkeydown({key:'Home',preventDefault(){}});assert.equal(ctx.lobbyPage98,'home');assert.equal(focus,'lobbyHomeTab98');
+});
+
+// Execute actual entry/preparation/storage functions with instrumented DOM and RAF, rather than a separate implementation.
+function entryHarness(){
+ const els=new Map(),calls=[],state={x:100,y:100,t:700,dead:false,boss:{}};
+ const el=id=>{if(!els.has(id))els.set(id,{hidden:id==='menu'||id==='preload117',disabled:false,textContent:'',dataset:{},attrs:{},setAttribute(k,v){this.attrs[k]=v},removeAttribute(k){delete this.attrs[k]},focus(){calls.push('focus:'+id)}});return els.get(id)};
+ let now=200;
+ const ctx=vm.createContext({$:el,s:state,paused:true,lobbyOpen98:true,lobbyPage98:'home',entered98:false,pageSuspended:false,leavingMode:false,storageBlocked:false,storageConflict:false,saveError:false,KEY:'save',BACKUP_KEY:'backup',prepare117:null,prepareRaf117:0,metrics:{},W:320,H:200,SIZE:1000,CHIP_MODE:false,images:[],document:{hidden:false,documentElement:{dataset:{lobby98:'true'}}},window:{__landscape29:{blocked:()=>false}},performance:{now:()=>now},raf:0,checkStorage(){calls.push('check');return true},lobbySet98(page,route){calls.push(page+':'+route);ctx.lobbyPage98=page},storageHUD(){calls.push('storageHUD')},worldRefresh99(){calls.push('world:refresh')},lobbySummary98(){calls.push('summary')},initWildlife121(){calls.push('wildlife')},resize(){calls.push('resize')},hud(){calls.push('hud')},draw(){calls.push('draw')},start(){calls.push('start');ctx.raf=8},stop(){calls.push('stop');ctx.raf=0},cancelAnimationFrame(id){calls.push('cancel:'+id)},requestAnimationFrame(fn){calls.push('raf');return 7},prepareLabel117(){},clamp:(n,a,b)=>Math.min(b,Math.max(a,n)),zoneCells117:()=>[[0,0]],underground:()=>true,faunaPlan117:()=>[],cacheGround117(){calls.push('ground')},mobile115:()=>true});
+ const extract=(a,b)=>{const i=html.indexOf(a),j=html.indexOf(b,i+1);assert(i>=0&&j>i,[a,b]);return html.slice(i,j)};
+ vm.runInContext(extract('function lobbyMessage30','function lobbySwitch98')+extract('function cancelPrepare117','function draw(alpha=1)')+extract('function lobbyStorageChanged30','window.addEventListener(\'storage\',lobbyStorageChanged30)')+';globalThis.entry=lobbyStart98;globalThis.prepare=prepareLobby117;globalThis.tick=prepareTick117;globalThis.finish=finishPrepare117;globalThis.storageChanged=lobbyStorageChanged30;',ctx);
+ return {ctx,el,calls,state,setNow:t=>now=t};
+}
+test('S0.90.30 blocks entry when modal, route, orientation, hidden page, or leave state forbids it',()=>{
+ for(const block of [c=>c.lobbyPage98='tree',c=>c.document.hidden=true,c=>c.pageSuspended=true,c=>c.leavingMode=true,c=>c.window.__landscape29.blocked=()=>true,c=>c.paused=false,c=>c.lobbyOpen98=false]){
+  const {ctx,calls}=entryHarness();block(ctx);ctx.prepare();ctx.entry();assert(!calls.includes('start'));assert(!calls.includes('raf'));assert(!calls.includes('check'));
+ }
+ const {ctx,el,calls}=entryHarness();el('menu').hidden=false;ctx.prepare();ctx.entry();assert(!calls.includes('start'));
+});
+test('S0.90.30 duplicate play, stale completion and state changes never start simulation',()=>{
+ const {ctx,el,calls}=entryHarness();ctx.prepare();assert.equal(ctx.prepareRaf117,7);assert.equal(el('preload117').hidden,false);assert.equal(el('lobbyPlay98').attrs['aria-busy'],'true');
+ ctx.prepare();assert.equal(calls.filter(x=>x==='raf').length,1);ctx.lobbyPage98='codex';ctx.tick(205);assert.equal(ctx.prepare117,null);assert(el('preload117').hidden);assert(!el('lobbyPlay98').disabled);assert(!('aria-busy'in el('lobbyPlay98').attrs));ctx.finish(true);assert(!calls.includes('start'));
+ ctx.lobbyPage98='home';ctx.prepare();ctx.s={...ctx.s};ctx.finish(true);assert(!calls.includes('start'));assert.equal(ctx.prepare117,null);
+});
+test('S0.90.30 storage recheck blocks stale completion and directs ended worlds to creation only if storage is safe',()=>{
+ const {ctx,calls,state}=entryHarness();const before=JSON.stringify(state);
+ ctx.prepare();ctx.checkStorage=()=>{ctx.storageConflict=true;ctx.saveError=true;return false};ctx.finish(true);
+ assert(calls.includes('world:storage'));assert(!calls.includes('start'));assert.equal(JSON.stringify(state),before);assert.equal(ctx.entered98,false);
+ const b=entryHarness();b.state.dead=true;b.ctx.prepare();assert(b.calls.includes('world:create'));assert(!b.calls.includes('raf'));
+ const c=entryHarness();c.state.dead=true;c.ctx.checkStorage=()=>{c.ctx.storageConflict=true;return false};c.ctx.prepare();assert(c.calls.includes('world:storage'));assert(!c.calls.includes('world:create'));
+});
+test('S0.90.30 storage events cancel only relevant pending preload; summary is refreshed without navigating or saving',()=>{
+ const {ctx,el,calls}=entryHarness();ctx.prepare();ctx.checkStorage=()=>{ctx.storageConflict=true;return false};
+ ctx.storageChanged({key:'unrelated'});assert(ctx.prepare117);ctx.storageChanged({key:'backup'});assert.equal(ctx.prepare117,null);assert(el('preload117').hidden);assert(calls.includes('summary'));assert.equal(ctx.lobbyPage98,'home');assert(!calls.includes('start'));
+});
+test('S0.90.30 recoverable warmup and first-render errors leave controls usable, and retry starts once',()=>{
+ const {ctx,el,calls}=entryHarness();ctx.prepare();ctx.cacheGround117=()=>{throw Error('injected raster failure')};ctx.prepare117.stage=0;ctx.tick(205);
+ assert.equal(ctx.prepare117,null);assert.equal(ctx.metrics.preloadFailures30,1);assert(el('preload117').hidden);assert(!el('lobbyPlay98').disabled);assert(!el('lobbyStatus98').hidden);assert(!calls.includes('start'));
+ ctx.draw=()=>{throw Error('injected render failure')};ctx.entry();assert.equal(ctx.metrics.entryFailures30,1);assert(ctx.lobbyOpen98&&ctx.paused&&!ctx.entered98);assert.equal(ctx.raf,0);assert(!el('lobby98').hidden);assert.equal(ctx.document.documentElement.dataset.lobby98,'true');
+ ctx.draw=()=>calls.push('draw');ctx.entry();assert(!ctx.lobbyOpen98&&!ctx.paused&&ctx.entered98);assert.equal(calls.filter(x=>x==='start').length,1);assert.equal(ctx.raf,8);
+});
+test('S0.90.30 zero-sized view cannot start; normal timeout still permits a safe entry',()=>{
+ const {ctx,el,calls,setNow}=entryHarness();ctx.W=0;ctx.prepare();assert(!calls.includes('raf'));assert(!el('lobbyStatus98').hidden);assert(!calls.includes('start'));
+ ctx.W=320;ctx.prepare();setNow(5000);ctx.tick(5000);assert.equal(ctx.metrics.preloadDone117,false);assert(calls.includes('start'));assert.equal(ctx.prepare117,null);
+});
