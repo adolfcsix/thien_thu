@@ -1,0 +1,17 @@
+#modal .modeWheel122{position:relative;display:grid;place-items:center;gap:4px;margin:0 0 7px;padding:5px 0 0}
+#modal .modeRing122{--radius:77px;position:relative;width:100%;height:226px;max-width:370px;touch-action:pan-y;isolation:isolate}
+#modal .modeDial122{position:absolute;top:50%;left:50%;width:168px;height:168px;transform:translate(-50%,-50%);border:1px solid #ccbb8d7d;border-radius:50%;background:radial-gradient(circle,#243c40 0 28%,#2e4546 29% 48%,#a7a17a32 49% 50%,#263b3f 51% 70%,#dac08a54 71% 72%,transparent 73%);box-shadow:0 0 0 12px #c7bc830b,inset 0 0 24px #0b1d22}
+#modal .modeSlot122{position:absolute;top:50%;left:50%;transform:translate(calc(-50% + var(--x)*var(--radius)),calc(-50% + var(--y)*var(--radius)));min-height:48px!important;min-width:77px;width:auto;max-width:104px;margin:0!important;padding:5px 8px!important;display:flex;flex-direction:column-reverse;align-items:center;justify-content:center;gap:2px;border-radius:13px;background:#24393b;border:1px solid #b5ad825a;color:#e7e5d1;font-size:11px!important;text-align:center;line-height:1.15;transition:transform 170ms ease-out,background-color 170ms}
+#modal .modeSlot122[aria-pressed=true]{background:#d8c18c;color:#20302a;border-color:#f2dda9;font-weight:700}
+#modal .modeGlyph122{font-size:20px;line-height:1;color:inherit}
+#modal .modeCenter122{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:69px!important;height:69px;min-height:44px!important;padding:0!important;margin:0!important;border-radius:50%;background:#182c30;color:#f4e3b8;border:2px solid #c7b080;font-weight:700;font-size:16px;box-shadow:0 3px 12px #111d}
+#modal .modeControls122{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:9px;width:100%}
+#modal .modeControls122>button{margin:0!important;padding:0!important;width:44px;height:44px;font-size:29px;text-align:center}
+#modal .modeInfo122{display:flex;flex-direction:column;align-items:center;text-align:center;line-height:1.3;min-width:0}
+#modal .modeInfo122 strong{font:500 19px Georgia,serif;color:#f5e4bd}
+#modal .modeInfo122 small{color:#bfcac1;font-size:11px}
+#modal .modeWheel122 button:focus-visible{outline:2px solid #eacc87;outline-offset:2px}
+@media(max-height:450px){#modal .modeRing122{height:182px;--radius:61px}#modal .modeDial122{width:134px;height:134px}#modal .modeSlot122{min-width:70px;min-height:44px!important;padding:3px 5px!important}#modal .modeCenter122{width:54px!important;height:54px;font-size:14px}#modal .modeGlyph122{font-size:16px}}
+@media(prefers-reduced-motion:reduce){#modal .modeSlot122{transition:none}}
+
+#modal .modeSlot122[hidden]{display:none!important}

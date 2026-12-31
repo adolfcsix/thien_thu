@@ -1,0 +1,16 @@
+/* Separate all four hit regions at desktop and mobile landscape sizes. */
+#modal .modeRing122{--orbit-x:106px;--orbit-y:76px;width:min(100%,330px);height:220px;touch-action:pan-y}
+#modal .modeDial122{width:174px;height:174px;background:radial-gradient(circle,#1d3032 0 29%,#2d4443 30% 49%,#acb48a3d 50% 51%,#273e3d 52% 69%,#d4bc8359 70% 71%,transparent 72%)}
+#modal .modeSlot122{transform:translate(calc(-50% + var(--x)*var(--orbit-x)),calc(-50% + var(--y)*var(--orbit-y)));width:96px!important;min-width:0!important;max-width:none;min-height:48px!important;box-sizing:border-box;padding:5px 4px!important;text-align:center}
+#modal .modeCenter122{display:grid!important;place-items:center!important;width:62px!important;height:62px;line-height:1;text-align:center!important;padding:0!important}
+#modal .modeGlyph122{font-size:17px}
+#modal .modeControls122{gap:7px;margin-top:0}
+#modal .modeInfo122{gap:2px}
+#modal .modeRing122[data-dragging=true]{cursor:grabbing}
+@media(max-height:450px){#modal .modeRing122{--orbit-x:98px;--orbit-y:63px;height:184px}
+ #modal .modeDial122{width:142px;height:142px}
+ #modal .modeSlot122{width:89px!important;min-height:44px!important}
+ #modal .modeCenter122{width:54px!important;height:54px}
+ #modal .modeGlyph122{font-size:16px}
+}
+@media(max-width:420px){#modal .modeRing122{--orbit-x:88px;--orbit-y:65px;height:190px}#modal .modeSlot122{width:82px!important}#modal .modeCenter122{width:52px!important;height:52px}}

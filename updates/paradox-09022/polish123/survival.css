@@ -1,0 +1,33 @@
+/* Compact, contextual settings; no new loops, blur or background animation. */
+#menu #settingsTabs123{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0 3px;padding:4px;background:#17241b;border:1px solid #ac99533b;border-radius:11px}
+#menu #settingsTabs123 button{min-height:44px!important;min-width:0;margin:0!important;padding:5px 4px;font-size:13px;text-align:center;white-space:nowrap;background:transparent;border-color:transparent}
+#menu #settingsTabs123 button[aria-pressed=true]{background:#40503a;border-color:#c6aa6a;color:#f8e9c5;font-weight:700}
+#menu .settingsPanel123{border:0;padding:8px 0 4px}
+#menu .settingsPanel123[hidden]{display:none!important}
+#menu[data-context=lobby] #mainMenu .playOnly122,#menu [hidden]{display:none!important}
+#menu .settingsPanel123 button{min-height:48px}
+#menu #controlPreference select{min-height:44px;width:100%;max-width:100%}
+#menu #controlPreference{background:transparent;padding:5px 0;border:0}
+#worldMode99{flex-wrap:wrap;justify-content:flex-end}
+#worldMode99 button{min-height:44px;white-space:nowrap}
+#lobby98 #worldStorage123[hidden],#lobby98 #worldPlan99[hidden],#lobby98 #worldCreate99[hidden]{display:none!important}
+#worldStorage123{max-width:100%;padding:clamp(14px,2vw,22px);margin:14px 0}
+#worldSaveInfo123{font-size:14px;color:#dfd7bb;margin:4px 0 8px}
+#worldStorage123 #storageStatus{min-height:22px;font-size:13px}
+#worldStorage123 .worldActions122{gap:9px;margin-top:12px}
+#worldStorage123 .worldActions122 button{min-height:48px}
+#worldStorage123 .worldActions122 #save{background:#cbae73;color:#17251a;font-weight:700}
+.worldHint123{font-size:12px;color:#bbc8b4;margin:12px 0 0}
+#lobby98 button:focus-visible,#menu button:focus-visible,#menu select:focus-visible{outline:2px solid #f2d892;outline-offset:2px}
+@media(max-height:500px) and (orientation:landscape){
+ #lobby98 .lobbyHomeGrid98{margin-top:6px}
+ #lobby98 .lobbyHero98,#lobby98 .lobbyAside98{padding:10px}
+ #lobby98 .lobbyHero98 h1{font-size:clamp(29px,4.3vw,44px);margin:6px 0 10px}
+ #lobby98 .lobbyFacts98{margin-bottom:7px}
+ #lobby98 .lobbyLinks98{margin-top:6px}
+ #lobby98 .lobbyLinks98 button{min-height:44px;padding:6px 10px}
+ #lobby98 .lobbyChar98 img{height:clamp(75px,24vh,119px)}
+ #worldStorage123{margin:8px 0;padding:12px}
+ #worldStorage123 .worldActions122{margin-top:6px}
+ #menu .panel{padding-bottom:12px}
+}
