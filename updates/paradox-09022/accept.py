@@ -1,4 +1,4 @@
-"""S0.90.24 managed browser gate. Original Explore/Devil and real Survival lobby, lifecycle, saves and offline."""
+"""S0.90.25 managed browser gate. Original Explore/Devil and real Survival lobby, lifecycle, saves and offline."""
 import argparse, functools, http.server, json, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
@@ -36,7 +36,7 @@ try:
             page.goto(url,wait_until='domcontentloaded')
             card=page.locator('#featured [data-game-id=paradox]')
             card.wait_for()
-            assert '0.90.24' in card.inner_text(),card.inner_text()
+            assert '0.90.25' in card.inner_text(),card.inner_text()
             assert page.locator('#spotDots button').count()==5
             wait(page,"navigator.serviceWorker.controller && navigator.serviceWorker.controller.scriptURL.endsWith('/sw.js')")
             page.evaluate("(ns)=>localStorage.setItem(ns+'paradox-trials41',JSON.stringify({unlocked:21,deaths:19,best:{20:{seconds:78.3,deaths:2}}}))",ns)
@@ -133,6 +133,11 @@ try:
             page.locator('#menu').click()
             def lobby_ui(fr, role):
                 expect(fr.locator('#lobby98')).to_be_visible()
+                fr.locator('#lobby98').evaluate('(e)=>e.scrollTop=0')
+                if touch:
+                    for target in ['#lobbyPlay98','#lobbyJourneyBtn98','#lobbyGuide98','#lobbySettings98']:
+                        rect=fr.locator(target).bounding_box()
+                        assert rect and rect['height']>=44 and rect['y']>=0 and rect['y']+rect['height']<=h+1,(target,rect)
                 snap(page,name+'-lobby-'+role)
                 assert fr.locator('#lobbyHp124').inner_text().endswith('/100')
                 assert fr.locator('#lobbyBag124').inner_text()
@@ -158,7 +163,33 @@ try:
                 fr.locator('#lobbyHomeTab98').click()
                 fr.locator('#lobbyProfile124').click()
                 expect(fr.locator('#codexGrid124 article')).to_have_count(6 if role=='chip' else 2)
+                expect(fr.locator('#dossier125')).to_be_visible()
+                expect(fr.locator('#dossierSkills125 section')).to_have_count(4)
                 snap(page,name+'-codex-character-'+role)
+                fr.locator('#lobbyTreeTab98').click()
+                expect(fr.locator('#lobbyBranches98 [data-talent]')).to_have_count(6)
+                fr.locator('#lobbyBranches98 [data-talent=rest]').click()
+                expect(fr.locator('#treeDetailTitle125')).to_have_text('Dưỡng sức')
+                expect(fr.locator('#treeDetailPrereq125')).to_contain_text('Tiết chế')
+                snap(page,name+'-talent-detail-'+role)
+                fr.locator('#lobbyHomeTab98').click()
+                fr.locator('#lobbyJourneyBtn98').click()
+                expect(fr.locator('#journeyPanel')).to_be_visible()
+                expect(fr.locator('#journeyList [data-journey]')).to_have_count(3)
+                fr.locator('#journalTabs125 [data-journal=achieve]').click()
+                expect(fr.locator('#journeyList .achievement125')).to_have_count(10)
+                snap(page,name+'-achievements-'+role)
+                fr.locator('#journalTabs125 [data-journal=chronicle]').click()
+                expect(fr.locator('#journeyList [data-endgame]')).to_have_count(2)
+                fr.locator('#journalTabs125 [data-journal=explore]').click()
+                expect(fr.locator('#journeyList')).to_contain_text('Điện Vọng Âm')
+                fr.locator('#journalTabs125 [data-journal=base]').click()
+                expect(fr.locator('#journeyList')).to_contain_text('Toàn bộ căn cứ trên mặt đất')
+                snap(page,name+'-base-report-'+role)
+                fr.locator('#journalTabs125 [data-journal=ecology]').click()
+                expect(fr.locator('#journeyList')).to_contain_text('Quần thể lân cận')
+                fr.locator('#menuClose122').click()
+                expect(fr.locator('#lobby98')).to_be_visible()
                 fr.locator('#lobbyHomeTab98').click()
                 assert fr.evaluate('__survival.snapshot()')==state
                 assert [saved(page,'survival'),saved(page,'survival-chip')]==old_saves
@@ -208,7 +239,7 @@ try:
             def enter_survival(role='tut'):
                 wait(page,"__survivalHost12().ready")
                 fr=page.locator('#survivalHost12 iframe').element_handle().content_frame()
-                wait(fr,"window.__survival&&__survival.version==='S0.90.24'&&__survival.lobby98().open")
+                wait(fr,"window.__survival&&__survival.version==='S0.90.25'&&__survival.lobby98().open")
                 assert fr.evaluate('__survival.roster().id')==role
                 assert not fr.evaluate('__survival.metrics().raf')
                 assert fr.locator('#lobbyPlay98').is_visible()
@@ -299,6 +330,39 @@ try:
             finally:
                 frame.evaluate('()=>{Storage.prototype.setItem=window.__qaSet123;delete window.__qaSet123}')
             frame.locator('#save').click()
+            # Use a verified test-only journey fixture, exercise real UI spending and reward claims,
+            # then import the original snapshot and continue all existing save-isolation gates.
+            fixture=json.loads(json.dumps(old_state))
+            fixture['journey']={'done':15,'claimed':0};fixture['talents98']=[]
+            page.once('dialog',lambda d:d.accept())
+            frame.locator('#file').set_input_files({'name':'qa-progression.json','mimeType':'application/json','buffer':json.dumps(fixture).encode()})
+            expect(frame.locator('#storageStatus')).to_contain_text('Đã nhập')
+            frame.locator('#lobbyTreeTab98').click()
+            frame.locator('#lobbyBranches98 [data-talent=rest]').click()
+            expect(frame.locator('#treeUnlock125')).to_be_disabled()
+            frame.locator('#lobbyBranches98 [data-talent=ration]').click()
+            expect(frame.locator('#treeUnlock125')).to_be_enabled()
+            assert frame.evaluate('__survival.snapshot().talents98')==[]
+            frame.locator('#treeUnlock125').click()
+            assert frame.evaluate('__survival.snapshot().talents98')==['ration']
+            assert json.loads(saved(page,'survival'))['talents98']==['ration']
+            frame.locator('#lobbyBranches98 [data-talent=rest]').click()
+            expect(frame.locator('#treeUnlock125')).to_be_enabled()
+            snap(page,name+'-talent-earned')
+            frame.locator('#lobbyHomeTab98').click()
+            frame.locator('#lobbyJourneyBtn98').click()
+            reward=frame.locator('#journeyList [data-journey="0"]')
+            expect(reward).to_be_enabled()
+            reward.click()
+            expect(reward).to_be_disabled()
+            assert frame.evaluate('__survival.snapshot().journey.claimed')&1
+            assert json.loads(saved(page,'survival'))['journey']['claimed']&1
+            frame.locator('#menuClose122').click()
+            frame.locator('#lobbyWorldTab99').click()
+            page.once('dialog',lambda d:d.accept())
+            frame.locator('#file').set_input_files({'name':'qa-restore.json','mimeType':'application/json','buffer':json.dumps(old_state).encode()})
+            expect(frame.locator('#storageStatus')).to_contain_text('Đã nhập')
+            assert frame.evaluate('__survival.snapshot().talents98')==old_state['talents98']
             frame.locator('#lobbyHomeTab98').click()
             tut_raw=saved(page,'survival');sv=json.loads(tut_raw)
             assert sv['schema']==1 and sv['t']>=start['t']
@@ -361,7 +425,7 @@ try:
             assert not errors,errors
             results.append({'profile':name,'viewport':[w,h],'pass':True,'survivalPerfSample':perf,'note':'Real browser emulation; no physical FPS or temperature certification.'})
             (out/f'{args.engine}-s020-results.json').write_text(json.dumps(results,indent=2))
-            print('PASS',args.engine,name,'S0.90.24 original modes, skills, bag, warm resume, delayed trim, both saves and offline',flush=True)
+            print('PASS',args.engine,name,'S0.90.25 original modes, skills, bag, warm resume, delayed trim, both saves and offline',flush=True)
             ctx.close()
         browser.close()
 finally:

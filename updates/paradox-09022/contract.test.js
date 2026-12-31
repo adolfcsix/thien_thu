@@ -6,14 +6,14 @@ import vm from 'node:vm';
 import {getGame,HUB_VERSION} from '../site/catalog.js';
 const raw=readFileSync(new URL('../site/games/paradox/survival.html',import.meta.url));
 const html=raw.toString('utf8');
-test('S0.90.24 exact candidate, original host protocol and 37 syntactically valid scripts',()=>{
+test('S0.90.25 exact candidate, original host protocol and 37 syntactically valid scripts',()=>{
   const g=getGame('paradox');
   assert.equal(HUB_VERSION,'1.35.12');
-  assert.equal(g.version,'0.90.24');
-  assert.equal(createHash('sha256').update(raw).digest('hex'),'d79c1026513b505f8da386398eba3e0d61dd1cd4bb849ab1f0b8368a8a60ca52');
-  assert.equal(g.integrity['games/paradox/survival.html'],'d79c1026513b505f8da386398eba3e0d61dd1cd4bb849ab1f0b8368a8a60ca52');
+  assert.equal(g.version,'0.90.25');
+  assert.equal(createHash('sha256').update(raw).digest('hex'),'d96ae1e64d029787a58090e9ab878a62b8edcbdacb844c3ce330d03b18173424');
+  assert.equal(g.integrity['games/paradox/survival.html'],'d96ae1e64d029787a58090e9ab878a62b8edcbdacb844c3ce330d03b18173424');
   assert(html.includes('version:"S0.90",session:window.name'));
-  assert(html.includes("version:'S0.90.24'"));
+  assert(html.includes("version:'S0.90.25'"));
   const scripts=[...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
   assert.equal(scripts.length,37);
   scripts.forEach((s,i)=>new vm.Script(s[1],{filename:'survival-script-'+i}));
@@ -57,7 +57,7 @@ test('wheel supports eight modes, wrap, swipe on slot and click suppression with
  ring.ev.wheel({deltaX:0,deltaY:50,preventDefault(){}});assert.equal(slots[2].attrs['aria-pressed'],'true');assert.equal(slots.filter(x=>!x.hidden).length,3);
 });
 
-test('S0.90.24 live codex data: fuel, food, boss, profile and inventory without mutation',()=>{
+test('S0.90.25 live codex data: fuel, food, boss, profile and inventory without mutation',()=>{
  const a=html.indexOf('const CODEX_PAGE124='),b=html.indexOf('function codexRender124()',a);
  assert(a>=0&&b>a);
  const s={inv:{wood:2,crop:1,jerky:2},tools:{},freshness:{jerky:[700,800]},t:100,known:[],persona:'knowledge',chipForm:'base'};
@@ -67,3 +67,20 @@ test('S0.90.24 live codex data: fuel, food, boss, profile and inventory without 
  assert.equal(ctx.norm('ĐÁ LỬA'),'da lua');assert.match(ctx.data('food')[0].detail,/10 ngày/);assert.equal(ctx.data('character').length,1);assert.equal(ctx.data('inventory').length,3);assert.equal(JSON.stringify(s),before);
  assert(html.includes('const CODEX_PAGE124=12;'));assert(html.includes('id="lobbyCodexTab124"'));assert(html.includes('id="worldReport124"')||html.includes('class="worldReport124"'));
 });
+
+test('S0.90.25 global base reports count damaged buildings, storage, farms, animals and actual cooking jobs without touching state',()=>{
+ const a=html.indexOf('function baseReport125(){'),b=html.indexOf('function journalBase125(){',a);assert(a>=0&&b>a);
+ const s={t:100,buildings:[{k:'plot',hp:70,planted:true,growth:100},{k:'plot',hp:100,planted:true,growth:50},{k:'chest',hp:100,store:[{k:'berry',n:3,exp:[105,300,80]}]},{k:'pot',hp:100,cook102:{ready:120}},{k:'pot',hp:100,cook102:{ready:90}},{k:'pen',hp:100,animals:[{},{}]}]};
+ const ctx=vm.createContext({s,BUILD:{plot:{hp:100},chest:{hp:100},pot:{hp:100},pen:{hp:100}},repairQuote23:b=>({material:'wood',units:Math.ceil((100-b.hp)/35)}),storageKind:k=>k==='chest',storageSummary23:()=>({soon:1,expired:1}),storageCap:()=>16});
+ const before=JSON.stringify(s);vm.runInContext(html.slice(a,b)+';globalThis.report=baseReport125;',ctx);
+ const r=ctx.report();assert.equal(r.buildings,6);assert.equal(r.damaged,1);assert.equal(r.wood,1);assert.equal(r.ready,1);assert.equal(r.planted,2);assert.equal(r.animals,2);assert.equal(r.slots,1);assert.equal(r.capacity,16);assert.equal(r.soon,1);assert.equal(r.expired,1);assert.equal(r.cooking,1);assert.equal(r.mealReady,1);assert.equal(JSON.stringify(s),before);
+});
+test('S0.90.25 talent detail is inspect-only; prior unlock validation and point rollback remain required',()=>{
+ const a=html.indexOf('function treeInfo125(key){'),b=html.indexOf('function treeDetail125(){',a);assert(a>=0&&b>a);
+ const branches=[{name:'Survival',nodes:[['one','One','Effect','berry'],['two','Two','Effect 2','wood']]}],owned=[];
+ const ctx=vm.createContext({Talents98:{branches,state:()=>({available:2-owned.length}),has:k=>owned.includes(k),can:k=>!owned.includes(k)&&(k==='one'||owned.includes('one'))},s:{dead:false},storageBlocked:false,storageConflict:false,saveError:false});
+ vm.runInContext(html.slice(a,b)+';globalThis.info=treeInfo125;',ctx);
+ assert.equal(ctx.info('one').can,true);assert.equal(ctx.info('two').can,false);assert.match(ctx.info('two').reason,/One/);assert.equal(owned.length,0);owned.push('one');assert.equal(ctx.info('two').can,true);assert.equal(ctx.info('one').owned,true);ctx.saveError=true;assert.equal(ctx.info('two').can,false);assert(html.includes('if(!save()){s.talents98=old;return false}'));assert(html.includes("treeChoice125=key;$('lobbyTreeMsg98').textContent='';treeDetail125()"));
+});
+
+test('character change resets codex navigation without replacing the session',()=>{assert(html.includes('s=load();resetRoleUI125();pendingChip90=null;'));assert(html.includes("codexCategory124='recipes';codexPage124=0;codexQuery124='';codexFilter124='all'"));assert(!html.includes("notifyParent('paradox:survival:roster'"));});
