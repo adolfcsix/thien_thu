@@ -1,4 +1,4 @@
-"""S0.90.25 managed browser gate. Original Explore/Devil and real Survival lobby, lifecycle, saves and offline."""
+"""S0.90.26 managed browser gate. Original Explore/Devil and real Survival lobby, lifecycle, saves and offline."""
 import argparse, functools, http.server, json, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
@@ -36,7 +36,7 @@ try:
             page.goto(url,wait_until='domcontentloaded')
             card=page.locator('#featured [data-game-id=paradox]')
             card.wait_for()
-            assert '0.90.25' in card.inner_text(),card.inner_text()
+            assert '0.90.26' in card.inner_text(),card.inner_text()
             assert page.locator('#spotDots button').count()==5
             wait(page,"navigator.serviceWorker.controller && navigator.serviceWorker.controller.scriptURL.endsWith('/sw.js')")
             page.evaluate("(ns)=>localStorage.setItem(ns+'paradox-trials41',JSON.stringify({unlocked:21,deaths:19,best:{20:{seconds:78.3,deaths:2}}}))",ns)
@@ -167,7 +167,12 @@ try:
                 expect(fr.locator('#dossierSkills125 section')).to_have_count(4)
                 snap(page,name+'-codex-character-'+role)
                 fr.locator('#lobbyTreeTab98').click()
-                expect(fr.locator('#lobbyBranches98 [data-talent]')).to_have_count(6)
+                expect(fr.locator('#lobbyBranches98 [data-talent]')).to_have_count(20)
+                expect(fr.locator('#lobbyBranches98 [data-talent]:visible')).to_have_count(4)
+                fr.locator('#treeBranchTabs126 button').nth(4).click()
+                expect(fr.locator('[data-talent='+('peachHeal' if role=='chip' else 'dualStudy')+']')).to_be_visible()
+                snap(page,name+'-talent-personal-'+role)
+                fr.locator('#treeBranchTabs126 button').first.click()
                 fr.locator('#lobbyBranches98 [data-talent=rest]').click()
                 expect(fr.locator('#treeDetailTitle125')).to_have_text('Dưỡng sức')
                 expect(fr.locator('#treeDetailPrereq125')).to_contain_text('Tiết chế')
@@ -239,7 +244,7 @@ try:
             def enter_survival(role='tut'):
                 wait(page,"__survivalHost12().ready")
                 fr=page.locator('#survivalHost12 iframe').element_handle().content_frame()
-                wait(fr,"window.__survival&&__survival.version==='S0.90.25'&&__survival.lobby98().open")
+                wait(fr,"window.__survival&&__survival.version==='S0.90.26'&&__survival.lobby98().open")
                 assert fr.evaluate('__survival.roster().id')==role
                 assert not fr.evaluate('__survival.metrics().raf')
                 assert fr.locator('#lobbyPlay98').is_visible()
@@ -278,6 +283,19 @@ try:
             snap(page,name+'-s020-inventory')
             page.keyboard.press('Escape')
             wait(frame,"!__survival.workbench100().bagOpen")
+            page.keyboard.press('c')
+            expect(frame.locator('#craft')).to_be_visible()
+            expect(frame.locator('[data-recipe=hearthMedley]')).to_have_count(0)
+            frame.locator('#craftExperimentMode126').click()
+            expect(frame.locator('#experimentPanel126')).to_be_visible()
+            expect(frame.locator('#experimentCount126')).to_contain_text('0/6')
+            expect(frame.locator('#experimentRun126')).to_be_disabled()
+            snap(page,name+'-experimental-crafting')
+            frame.locator('#craftRecipeMode126').click()
+            expect(frame.locator('#craftList95')).to_be_visible()
+            frame.locator('#craftClose95').click()
+            expect(frame.locator('#craft')).to_be_hidden()
+
             if touch:
                 page.set_viewport_size({'width':390,'height':844})
                 wait(frame,"__landscape29.blocked()&&!__survival.metrics().raf")
@@ -425,7 +443,7 @@ try:
             assert not errors,errors
             results.append({'profile':name,'viewport':[w,h],'pass':True,'survivalPerfSample':perf,'note':'Real browser emulation; no physical FPS or temperature certification.'})
             (out/f'{args.engine}-s020-results.json').write_text(json.dumps(results,indent=2))
-            print('PASS',args.engine,name,'S0.90.25 original modes, skills, bag, warm resume, delayed trim, both saves and offline',flush=True)
+            print('PASS',args.engine,name,'S0.90.26 original modes, skills, bag, warm resume, delayed trim, both saves and offline',flush=True)
             ctx.close()
         browser.close()
 finally:
