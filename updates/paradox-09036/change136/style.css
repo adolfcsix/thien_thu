@@ -1,0 +1,12 @@
+/* Functional rack and selective pantry controls; no animations or new render layers. */
+#rackChoice136,#pantryMode136{min-height:44px;background:#202f27;border:1px solid #a89c70;color:#f4ecd3;border-radius:7px;padding:5px 7px;font:600 12px/1.2 system-ui}
+#rackChoice136[hidden],#rackHint136[hidden],#pantryMode136[hidden]{display:none!important}
+#rackChoice136{max-width:100%;min-width:100px}
+#rackHint136{width:100%;flex-basis:100%;font-size:11px;color:#d6d5b8;line-height:1.2;overflow-wrap:anywhere}
+#pantryMode136{width:100%;margin:6px 0 0}
+#pantryQuick102:not([hidden]),#pantryTake111:not([hidden]){min-height:44px;white-space:normal}
+#storage #storeHint{line-height:1.4;overflow-wrap:anywhere}
+#buildTools>#rackBatch112:not([hidden]){min-height:44px}
+#rackChoice136:focus-visible,#pantryMode136:focus-visible{outline:2px solid #e5cf95;outline-offset:1px}
+#lobby98 .readyTile132[data-level=warn]{border-color:#b5a068a2}
+#lobby98 .lobbyLinks98>button:focus-visible{outline:2px solid #ecd7a0;outline-offset:-2px}

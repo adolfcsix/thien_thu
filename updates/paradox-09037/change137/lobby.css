@@ -1,0 +1,139 @@
+/* PARADOX's expedition lodge. Static painted key art, no parallax/video/blur/continuous animation. */
+#lobby98{--ink29:#f8edd9;--muted29:#c6cdbe;--gold29:#e5c68b;--edge29:#a38a5760;--surface29:#182823;background:#101c18;padding:max(12px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
+#lobby98 .lobbyWrap98{max-width:1440px}
+#lobby98 .lobbyHead98{background:#101c18;gap:15px;border-bottom:1px solid #a58e5d50;padding-bottom:10px}
+#lobby98 .lobbyBrand98 strong{font:700 25px/1 Georgia,serif;letter-spacing:.12em;color:#f5e6c5}
+#lobby98 .lobbyHead98 nav{justify-content:center;gap:4px}
+#lobby98 .lobbyHead98 nav button{background:transparent;border:1px solid transparent;border-radius:7px;color:#c4cfc3;min-height:44px}
+#lobby98 .lobbyHead98 nav button[aria-pressed=true]{background:#d2b77d1b!important;border-color:#d2b77d55!important;color:#f5d89b!important}
+#lobby98 .lobbyUtilities29 button{background:#1c2d25;border-radius:8px}
+#lobby98 .lobbyHomeGrid98{grid-template-columns:minmax(0,1.53fr) minmax(0,1fr);gap:15px;margin-top:15px}
+#lobby98 .lobbyHero98{border:1px solid #b3985d86;border-radius:16px;background:#172720;box-shadow:0 8px 20px #09100c80}
+#lobby98 .lobbyScene29{position:relative;min-height:clamp(246px,37vh,405px);padding:clamp(18px,3vw,32px);gap:11px;background:linear-gradient(90deg,#0b1714a8 0%,#15271d54 39%,#17291e12 70%,#0d211d0a 100%),linear-gradient(0deg,#111d16b8,transparent 40%),var(--lobbyScene122) 63% center/cover no-repeat;overflow:hidden}
+#lobby98 .lobbyEyebrow98{color:#eed8a5;letter-spacing:.09em;font-size:12px}
+#lobby98 .lobbyScene29 h1{font-size:clamp(37px,4.4vw,66px);line-height:1;max-width:10ch;text-shadow:0 2px 8px #080e09;color:#fff1cf}
+#lobby98 .lobbyFacts98{gap:6px}
+#lobby98 .lobbyFacts98 span{border-color:#c5b17c55;background:#13251eda;font-variant-numeric:tabular-nums}
+#lobby98 .seasonRibbon137{display:flex;align-items:center;gap:8px;max-width:100%;color:#ebd8ab;font-size:11px;line-height:1.2}
+#lobby98 .seasonTrack137{display:block;position:relative;width:70px;height:4px;border-radius:9px;background:#e6d4a342;overflow:hidden;flex:0 0 70px}
+#lobby98 #lobbySeasonMeter137{display:block;width:0;height:100%;background:#e8c77d;border-radius:9px}
+#lobby98 .lobbyStart29{margin-top:auto;gap:5px}
+#lobby98 #lobbyPlay98{background:#e6c78c;color:#16261d;border-color:#f4dca9;width:min(100%,310px);font-size:16px;letter-spacing:.01em}
+#lobby98 #lobbyPlay98::after{content:'→';font:500 23px/1 system-ui}
+#lobby98 .lobbyReadout29{background:#182923;padding:11px 15px;gap:7px}
+#lobby98 .lobbyStat124{background:transparent;border:0;border-radius:0;padding:4px 7px;gap:5px 4px}
+#lobby98 .lobbyStat124+.lobbyStat124{border-left:1px solid #aa9a6943}
+#lobby98 .lobbyStat124 strong{display:flex;align-items:center;gap:4px;color:#c7d0c1;font-weight:550}
+#lobby98 .lobbyStat124 b{font-size:14px;color:#f8e8c3}
+#lobby98 .lobbyMeter124{height:5px;background:#091711;border-radius:9px;overflow:hidden}
+#lobby98 .lobbyMeter124 span{border-radius:9px}
+#lobby98 #lobbyHp124Bar{background:#d97468}#lobby98 #lobbyFood124Bar{background:#dfb367}#lobby98 #lobbySan124Bar{background:#a5bcd9}
+#lobby98 .lobbyAssets124{padding:5px 6px 0;border-top:1px solid #aa9a6935;color:#bbc7b8}
+#lobby98 .lobbyAside98{padding:13px 13px 11px;border:1px solid #9f895853;background:#172720;border-radius:16px;gap:10px}
+#lobby98 .rosterHead122 h2{font-size:25px;color:#faebd1}
+#lobby98 .rosterHead122 span{color:#b9c5b3;font-size:11px}
+#lobby98 .lobbyCharacters98{grid-auto-columns:minmax(0,calc((100% - 10px)/2));gap:10px}
+#lobby98 .lobbyAside98 .lobbyChar98{--roleAccent134:#f0ce85;border-radius:12px;border-color:#877e5b83;background:#1a2b24;min-height:0}
+#lobby98 .lobbyAside98 .lobbyChar98[data-character=chip]{--roleAccent134:#e5b8cf;background:#272a2b}
+#lobby98 .rolePortrait134{height:clamp(130px,26vh,218px);background:radial-gradient(ellipse at 50% 47%,#e9c87847,transparent 64%),linear-gradient(150deg,#344939,#192a23 80%);border-bottom-color:#c5ad7240}
+#lobby98 .lobbyChar98[data-character=chip] .rolePortrait134{background:radial-gradient(ellipse at 53% 45%,#c98db951,transparent 65%),linear-gradient(150deg,#514050,#252a31 80%)}
+#lobby98 .rolePortrait134::before{top:16%;width:71%;max-height:150px;background:radial-gradient(circle,#e9d2a010 54%,transparent 55%);border:1px solid #e2c99d44}
+#lobby98 .lobbyAside98 .lobbyChar98 .rolePortrait134 img{height:100%;padding:15px 10px 5px;object-fit:contain}
+#lobby98 .roleForm134{top:7px;left:7px;background:#11221cbf;border:1px solid #d2b97b38;padding:5px 7px;font-size:10px}
+#lobby98 .roleBody134{padding:9px 10px;gap:7px;grid-template-rows:auto auto auto 1fr}
+#lobby98 .lobbyAside98 .lobbyChar98 .roleBody134 strong{font-size:24px}
+#lobby98 .lobbyAside98 .lobbyChar98 .roleBody134 em{font-size:11px;color:#c3c7bc;line-height:1.25}
+#lobby98 .roleStats134{padding:1px 0;color:#c4c8bd;gap:4px}
+#lobby98 .roleStats134 b{font-size:14px;color:#f6ddac}
+#lobby98 .roleStats134 span{border-color:#c3b37a47}
+#lobby98 .lobbyChar98[aria-pressed=true]{box-shadow:0 0 0 1px #e3c68165;border-color:var(--roleAccent134)}
+#lobby98 .lobbyAside98 .lobbyChar98 .roleBody134 small{min-height:21px;align-content:center;font-size:11px;letter-spacing:.02em;border-radius:6px}
+#lobby98 .lobbyProfile124{padding:6px 0 0;border-top:1px solid #a58e5d42;margin-top:auto}
+#lobby98 .lobbyProfile124 button{background:#20382a;border:1px solid #9b895b75;color:#f0d49a;border-radius:7px;min-height:44px}
+#lobby98 .lobbyLinks98{margin-top:12px;gap:9px;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr))}
+#lobby98 .lobbyLinks98>button{min-height:78px;border:1px solid #b6a06b45;border-radius:11px;background:#1a2a23;overflow:hidden;position:relative;padding:9px 23px 9px 12px}
+#lobby98 .lobbyLinks98>button::after{color:#d7b979}
+#lobby98 .lobbyLinks98>button .lobbyLinkTitle29{display:flex;align-items:center;gap:5px;color:#f0d39a;font-size:14px}
+#lobby98 .lobbyLinkTitle29 .entryIcon137{display:inline-grid;place-items:center;width:21px;height:21px;font-size:17px;line-height:1;color:#d3b77d;flex:none}
+#lobby98 #lobbyGuide98{background:#1a2a23}
+#lobby98 #lobbyJourneyBtn98[data-reward29=true]{background:#3b4029;border-color:#d9bd7b}
+#lobby98 .ready132{background:#16271f;border-color:#9c89543e;border-radius:13px}
+#lobby98 .readyTile132{border-color:#9b986348;background:#1d3026}
+#lobby98 .worldStorage122,#lobby98 .worldBox99,#lobby98 .treeDetail125,#lobby98 .codexCard124{background:#1a2c24;border-color:#a38c584f}
+#lobby98 .codexCard124{border-radius:11px}
+#lobby98 #gearWorkshop137{margin:10px 0 14px;background:#14231d;border:1px solid #a8915e70;border-radius:13px;padding:13px}
+#lobby98 #gearWorkshop137[hidden]{display:none!important}
+#lobby98 #gearWorkshop137 h2{font:500 21px/1.15 Georgia,serif;color:#eee0be;margin:0 0 4px}
+#lobby98 #gearWorkshop137 header p{font-size:12px;color:#c0cab9;margin:0 0 10px;line-height:1.4}
+#lobby98 #gearSlots137{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#lobby98 .gearSlot137{display:flex;flex-direction:column;align-items:stretch;gap:6px;background:#20342a;border:1px solid #79865d83;border-radius:9px;padding:10px;min-width:0}
+#lobby98 .gearSlot137[data-wear=critical]{border-color:#d58670}
+#lobby98 .gearSlot137[data-wear=worn]{border-color:#c2a269}
+#lobby98 .gearSlotHead137{display:flex;gap:9px;align-items:center;min-width:0}
+#lobby98 .gearSlotHead137 i{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;background:#11241b;border:1px solid #b09e6c52;border-radius:8px}
+#lobby98 .gearSlotHead137 i img{width:36px;height:36px;object-fit:contain}
+#lobby98 .gearSlotHead137 div{min-width:0}
+#lobby98 .gearSlotHead137 small,#lobby98 .gearSlot137>small{display:block;font-size:11px;color:#c3cfbe;line-height:1.3;overflow-wrap:anywhere}
+#lobby98 .gearSlotHead137 strong{display:block;line-height:1.2;overflow-wrap:anywhere;color:#f3e8d2;font-size:15px}
+#lobby98 .gearDur137{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;align-items:center;color:#c6caba;font-size:12px}
+#lobby98 .gearDur137 b{color:#f8e2b1;font-weight:700}
+#lobby98 .gearTrack137{height:6px;border-radius:9px;background:#0e1e15;overflow:hidden}
+#lobby98 .gearTrack137 span{display:block;height:100%;background:#91b17a;border-radius:9px}
+#lobby98 .gearSlot137[data-wear=critical] .gearTrack137 span{background:#dc8d77}
+#lobby98 .gearSlot137[data-wear=worn] .gearTrack137 span{background:#d5b06d}
+#lobby98 .gearQuote137{font-size:12px;line-height:1.4;color:#e2d9bd;margin:0;overflow-wrap:anywhere}
+#lobby98 .gearRecipe137{margin-top:auto;min-height:44px;border-color:#b59b6252;color:#e7d09b;background:#182b22;text-align:left}
+#lobby98 #gearBudget137{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#lobby98 #gearBudget137 span{font-size:12px;line-height:1.25;background:#233b2c;border:1px solid #a7ba7f50;padding:6px 8px;border-radius:6px;color:#d9e2c0}
+#lobby98 #gearBudget137 span[data-enough=false]{background:#392d26;border-color:#d9a17a99;color:#ffdec2}
+#lobby98 :is(button,input,select):focus-visible{outline:2px solid #f2d590;outline-offset:-2px}
+@media(hover:hover) and (pointer:fine){#lobby98 .gearRecipe137:hover,#lobby98 .lobbyLinks98>button:hover{border-color:#d9bf85;background:#2a3c30}}
+@media(max-width:649px){
+ #lobby98 .lobbyHomeGrid98{grid-template-columns:minmax(0,1fr);gap:9px;margin-top:8px}
+ #lobby98 .lobbyScene29{min-height:260px;padding:15px}
+ #lobby98 .lobbyScene29 h1{font-size:40px}
+ #lobby98 .lobbyLinks98{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #lobby98 #gearSlots137{grid-template-columns:minmax(0,1fr)}
+ #lobby98 .rolePortrait134{height:138px}
+ #lobby98 .lobbyHead98{gap:4px 8px}
+ #lobby98 .lobbyBrand98 strong{font-size:21px}
+}
+@media(max-height:500px) and (min-width:650px){
+ #lobby98{padding:max(6px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+ #lobby98 .lobbyHead98{gap:6px;padding-bottom:4px}
+ #lobby98 .lobbyBrand98 strong{font-size:19px;letter-spacing:.08em}
+ #lobby98 .lobbyHead98 nav{gap:2px}
+ #lobby98 .lobbyHomeGrid98{margin-top:6px;gap:7px;grid-template-columns:minmax(0,1.28fr) minmax(0,1fr)}
+ #lobby98 .lobbyHero98,#lobby98 .lobbyAside98{border-radius:11px}
+ #lobby98 .lobbyScene29{min-height:0;padding:8px 11px;gap:3px;background-position:center,center,62% center}
+ #lobby98 .lobbyScene29 h1{font-size:29px;max-width:none;line-height:1.05}
+ #lobby98 .seasonRibbon137{font-size:10px;gap:5px}
+ #lobby98 .seasonTrack137{width:41px;flex-basis:41px}
+ #lobby98 .lobbyStart29{margin-top:2px}
+ #lobby98 #lobbyPlay98{min-height:44px;font-size:13px;width:100%;padding:5px 10px}
+ #lobby98 .lobbyReadout29{padding:5px 7px;gap:4px}
+ #lobby98 .lobbyStat124{padding:3px 4px;gap:3px}
+ #lobby98 .lobbyStat124 strong,#lobby98 .lobbyStat124 b{font-size:11px}
+ #lobby98 .lobbyAssets124{padding:3px 3px 0;gap:3px 6px}
+ #lobby98 .lobbyAside98{padding:7px;gap:4px}
+ #lobby98 .rosterHead122 h2{font-size:19px}
+ #lobby98 .rosterHead122 span{font-size:9px}
+ #lobby98 .lobbyCharacters98{grid-auto-columns:minmax(0,calc((100% - 6px)/2));gap:6px}
+ #lobby98 .lobbyAside98 .lobbyChar98{display:grid;grid-template-columns:minmax(34px,38%) minmax(0,1fr);grid-template-rows:1fr;align-items:stretch;align-content:stretch;justify-items:stretch;min-height:97px;gap:0;border-radius:8px;padding:0}
+ #lobby98 .rolePortrait134{height:100%;min-height:93px;border:0;border-right:1px solid #bba66d43}
+ #lobby98 .lobbyAside98 .lobbyChar98 .rolePortrait134 img{height:83px;padding:5px 1px 1px;grid-column:auto;grid-row:auto}
+ #lobby98 .roleForm134{top:2px;left:2px;padding:2px;font-size:8px}
+ #lobby98 .roleBody134{padding:4px;gap:2px;grid-template-rows:auto auto auto auto}
+ #lobby98 .lobbyAside98 .lobbyChar98 .roleBody134 strong{font-size:17px}
+ #lobby98 .lobbyAside98 .lobbyChar98 .roleBody134 em{font-size:9px;line-height:1.08}
+ #lobby98 .roleStats134{gap:1px;padding:0;font-size:8px}
+ #lobby98 .roleStats134 b{font-size:10px}
+ #lobby98 .lobbyAside98 .lobbyChar98 .roleBody134 small{font-size:9px;min-height:16px;padding:2px 3px}
+ #lobby98 .lobbyProfile124{padding-top:3px}
+ #lobby98 .lobbyLinks98{margin-top:6px;gap:5px;grid-template-columns:minmax(0,1.2fr) repeat(3,minmax(0,1fr))}
+ #lobby98 .lobbyLinks98>button{min-height:64px;padding:5px 18px 5px 7px}
+ #lobby98 .lobbyLinks98>button .lobbyLinkTitle29{font-size:12px;gap:3px}
+ #lobby98 .lobbyLinkTitle29 .entryIcon137{width:15px;height:15px;font-size:13px}
+ #lobby98 .gearSlot137{padding:7px;gap:4px}
+ #lobby98 #gearWorkshop137{padding:8px}
+}

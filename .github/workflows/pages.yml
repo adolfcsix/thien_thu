@@ -109,6 +109,11 @@ jobs:
           python3 updates/paradox-09029/apply.py release
           python3 updates/paradox-09030/apply.py release
           python3 updates/paradox-09034/apply.py release
+          python3 updates/paradox-09035/apply.py release
+          python3 updates/paradox-09036/apply.py release
+          python3 updates/paradox-09037/apply.py release
+          python3 updates/paradox-09038/apply.py release
+          python3 updates/paradox-09039/apply.py release
           sha256sum release.zip > release.sha256
       - uses: actions/upload-artifact@v4
         with:
@@ -256,13 +261,13 @@ jobs:
           unzip -q baseline-paradox0391.zip -d baseline-paradox0391
           python -u updates/paradox-038/accept.py --engine ${{ matrix.engine }} --site baseline-paradox0391/site 2>&1 | tee -a browser-acceptance.log
           sha256sum -c baseline-f125.sha256
-          python -u updates/feather-162/upgrade.py --engine ${{ matrix.engine }} --site release/site --baseline baseline-f125.zip --hub-version 1.35.20 --paradox-version 0.90.34 2>&1 | tee -a browser-acceptance.log
-      - name: PARADOX S0.90.27 integrated gameplay, lifecycle and offline acceptance
+          python -u updates/feather-162/upgrade.py --engine ${{ matrix.engine }} --site release/site --baseline baseline-f125.zip --hub-version 1.35.25 --paradox-version 0.90.39 2>&1 | tee -a browser-acceptance.log
+      - name: PARADOX S0.90.39 integrated gameplay, lifecycle and offline acceptance
         if: ${{ !cancelled() }}
         run: |
           set -o pipefail
           test -d release/site
-          python -u updates/paradox-09034/accept.py --engine ${{ matrix.engine }} --site release/site 2>&1 | tee -a browser-acceptance.log
+          python -u updates/paradox-09039/accept.py --engine ${{ matrix.engine }} --site release/site 2>&1 | tee -a browser-acceptance.log
       - name: PARADOX S0.90.27 sustained render, skill impact and pause gate
         if: ${{ !cancelled() }}
         run: |
@@ -302,9 +307,9 @@ jobs:
           sha256sum -c release.sha256
           unzip -q release.zip -d release
           python3 release/tools/verify-source.py release
-          python -u updates/paradox-09034/hub-access.py --engine ${{ matrix.engine }} --site release/site --out hub-hotfix-evidence 2>&1 | tee hub-hotfix.log
+          python -u updates/paradox-09039/hub-access.py --engine ${{ matrix.engine }} --site release/site --out hub-hotfix-evidence 2>&1 | tee hub-hotfix.log
           unzip -q baseline-hub1359.zip -d previous-hub
-          python -u updates/paradox-09034/hub-recovery.py --engine ${{ matrix.engine }} --old previous-hub/site --site release/site --out hub-hotfix-evidence 2>&1 | tee -a hub-hotfix.log
+          python -u updates/paradox-09039/hub-recovery.py --engine ${{ matrix.engine }} --old previous-hub/site --site release/site --out hub-hotfix-evidence 2>&1 | tee -a hub-hotfix.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
