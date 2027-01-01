@@ -1,0 +1,45 @@
+name: PARADOX S0.90.44 — isolated visual evidence
+on:
+  push:
+    branches: ['qa/paradox-s09044-visual']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  visual:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: xi-verified-candidate
+          run-id: 53124634683
+          github-token: ${{ github.token }}
+          path: previous
+      - name: Assemble exact PARADOX candidate only
+        run: |
+          set -euo pipefail
+          (cd previous && sha256sum -c release.sha256)
+          unzip -q previous/release.zip 'site/games/paradox/*' -d preview
+          python updates/paradox-09043/change143/upgrade.py preview/site/games/paradox
+          python updates/paradox-09044/change144/upgrade.py preview/site/games/paradox
+          echo '33b8b9e82fdee1c3353cd3364e6e822d62d1a4c5b0625a63460c0a9961c10909  preview/site/games/paradox/survival.html' | sha256sum -c -
+          echo 'ea6f4bc4e9b8ce7be625ed743e8148057155ad2fbddfc7047fe24cdd0b4d0006  preview/site/games/paradox/index.html' | sha256sum -c -
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps ${{ matrix.engine }}
+      - run: python -u updates/paradox-09044/visual.py --engine ${{ matrix.engine }} --game preview/site/games/paradox --out lobby-visual
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: paradox-09044-visual-${{ matrix.engine }}
+          path: lobby-visual/
+          if-no-files-found: warn
