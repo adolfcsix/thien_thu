@@ -1,4 +1,4 @@
-"""S0.90.44: Unified survival game stage from exact S0.90.43. No engine or save code edits."""
+"""S0.90.44: unified game stage and missing form-jump handler; no gameplay or save edits."""
 from pathlib import Path
 import hashlib,re,sys
 root=Path(sys.argv[1]); path=root/'survival.html'; here=Path(__file__).parent
@@ -23,8 +23,11 @@ one('</div>\n<section id="lobbyReady132"','</div></div>\n<section id="lobbyReady
 one('<h2>Chọn nhân vật</h2><span>Bản lưu riêng</span>','<h2>Nhân vật</h2><span>Bản lưu riêng</span>')
 end=s.index('</style>',s.index('<style id="lobbyLayout140">'))
 s=s[:end]+(here/'stage.css').read_text()+s[end:]
+jumpold="function detailInit125(){\n"
+jumpnew=jumpold+" $('formJump143').onclick=()=>{const b=$('formTabs143').querySelector('[aria-pressed=true]');if(!b)return;b.scrollIntoView({block:'center',inline:'nearest'});b.focus({preventScroll:true})};\n"
+one(jumpold,jumpnew)
 def scripts(x):return re.findall(r'<script\b[^>]*>(.*?)</script>',x,re.S|re.I)
-assert scripts(s)==scripts(old.replace('S0.90.43','S0.90.44'))
+assert scripts(s)==scripts(old.replace('S0.90.43','S0.90.44').replace(jumpold,jumpnew,1))
 assert len(scripts(s))==37
 for id in ('lobbyHome98','lobbyPlay98','lobbyCharacters98','lobbyProfile124','lobbyReady132'):assert s.count('id="'+id+'"')==1
 path.write_bytes(s.encode('utf-8'))

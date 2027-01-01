@@ -73,6 +73,18 @@ try:
       print('PASS',name,flush=True);results.append({'name':name,'pass':True,'geometry':g})
      except AssertionError as e:
       print('FAIL',name,str(e)[:1600],flush=True);results.append({'name':name,'pass':False,'geometry':g,'error':str(e)});failures.append(name)
+    # Carry over the exact S0.90.43 regression that exposed the missing click handler.
+    fr.locator('#lobbyProfile124').click()
+    expect(fr.locator('#formTabs143 button')).to_have_count(6 if role=='chip' else 2)
+    fr.locator('#formJump143').click()
+    expect(fr.locator('#formTabs143 button[aria-pressed=true]')).to_be_focused()
+    fr.locator('#formTabs143 button').first.focus()
+    fr.locator('#formTabs143 button').first.press('End')
+    expect(fr.locator('#formTabs143 button').last).to_have_attribute('aria-pressed','true')
+    assert fr.evaluate('__survival.snapshot()')==snapshot and not fr.evaluate('__survival.metrics().raf')
+    assert fr.evaluate("()=>['xi:game:paradox:survival','xi:game:paradox:survival-chip'].map(k=>localStorage.getItem(k))")==saves
+    page.screenshot(path=str(out/f'{args.engine}-{"touch" if touch else "desktop"}-{role}-form-jump.png'))
+    fr.locator('#lobbyHomeTab98').click()
    ctx.close()
   browser.close()
 finally:

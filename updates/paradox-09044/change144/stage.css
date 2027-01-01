@@ -155,3 +155,7 @@
  #lobby98 #lobbyHome98 .lobbyLinks98>button>strong,#lobby98 #lobbyHome98 .lobbyLinks98>button>small,#lobby98 #lobbyHome98 .lobbyLinks98>button .lobbyJourneyMeta29{display:none}
  #lobby98 #lobbyHome98 .lobbyLinks98>button .lobbyLinkTitle29{font-size:11px}
 }
+#lobby98 #lobbyHome98 .ready132{margin-top:max(var(--hall-gap),var(--hall-pad),env(safe-area-inset-bottom))}
+#lobby98 #lobbyHome98 .lobbyScene29{grid-template-rows:minmax(0,1fr) auto}
+@media(max-width:599px){#lobby98 #lobbyHome98 .lobbyScene29{grid-template-rows:auto auto auto}}
+@media(min-width:1051px) and (min-height:501px){#lobby98 #lobbyHome98 .lobbyAside98{align-self:stretch}}

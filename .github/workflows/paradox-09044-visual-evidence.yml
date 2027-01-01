@@ -28,7 +28,7 @@ jobs:
           unzip -q previous/release.zip 'site/games/paradox/*' -d preview
           python updates/paradox-09043/change143/upgrade.py preview/site/games/paradox
           python updates/paradox-09044/change144/upgrade.py preview/site/games/paradox
-          echo '3e44530c323356bdd023a2740d1346e2aaf9f37f2f355ab580b3804b5e4fef01  preview/site/games/paradox/survival.html' | sha256sum -c -
+          echo '6bfc016c09b97525d353602143134f6e31579e813023596106f7f8b1ccea9ad0  preview/site/games/paradox/survival.html' | sha256sum -c -
           echo 'ea6f4bc4e9b8ce7be625ed743e8148057155ad2fbddfc7047fe24cdd0b4d0006  preview/site/games/paradox/index.html' | sha256sum -c -
       - uses: actions/setup-python@v5
         with:
