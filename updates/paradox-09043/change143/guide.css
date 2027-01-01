@@ -1,0 +1,22 @@
+/* S0.90.43: compact, static form dossier. Current vs preview, no simulation. */
+#lobby98 .formGuide143{margin:12px 0 0;padding:12px;border:1px solid var(--hall-line);background:#17241d;border-radius:12px;display:grid;gap:9px;min-width:0}
+#lobby98 .formGuide143 h3{font:700 17px/1.25 system-ui,sans-serif;color:var(--hall-ink);margin:0}
+#lobby98 .formGuide143 p{font:400 12px/1.45 system-ui,sans-serif;color:var(--hall-muted);margin:0}
+#lobby98 #formTabs143{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:6px;min-width:0}
+#lobby98 #formTabs143 button{min-height:44px;min-width:0;padding:6px 7px;border:1px solid var(--hall-line);border-radius:8px;background:#26372b;color:var(--hall-ink);font:650 12px/1.25 system-ui,sans-serif;white-space:normal;overflow-wrap:anywhere;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+#lobby98 #formTabs143 button[aria-pressed=true]{border-color:var(--hall-gold);background:#3a4330;color:#ffe5a9}
+#lobby98 #formTabs143 button.formActive143 small{color:#b3d3ad;font-size:10px}
+#lobby98 #formTabs143 button:focus-visible{outline:2px solid var(--hall-gold);outline-offset:2px}
+#lobby98 #formView143{font-weight:650;color:var(--hall-gold)}
+#lobby98 #formCompare143{table-layout:fixed;border-collapse:separate;border-spacing:0;width:100%;color:var(--hall-ink);font:500 12px/1.35 system-ui,sans-serif;text-align:left}
+#lobby98 #formCompare143 :is(th,td){padding:8px 7px;border-bottom:1px solid var(--hall-line);overflow-wrap:anywhere;vertical-align:top}
+#lobby98 #formCompare143 thead th{background:#2e3d31;color:var(--hall-gold)}
+#lobby98 #formCompare143 thead th:first-child{width:32%}
+#lobby98 #formCompare143 tbody th{color:var(--hall-muted);font-weight:500}
+#lobby98 #formCompare143 :is(th,td):last-child{background:#a9c59a0b}
+#lobby98 #formCompare143 td :is(strong,small){display:block}
+#lobby98 #formCompare143 td small{margin-top:3px;color:var(--hall-muted);font:400 11px/1.35 system-ui,sans-serif}
+@media(max-width:649px){#lobby98 .formGuide143{padding:9px}#lobby98 #formTabs143{grid-template-columns:repeat(2,minmax(0,1fr))}#lobby98 #formCompare143 :is(th,td){padding:7px 4px;font-size:11px}}
+#lobby98 #formJump143{min-height:44px;padding:7px 12px;border:1px solid var(--hall-line);border-radius:8px;background:#26372b;color:var(--hall-gold);font:650 12px/1.25 system-ui,sans-serif}
+#lobby98 #formJump143:focus-visible{outline:2px solid var(--hall-gold);outline-offset:2px}
+#lobby98 #formCompare143 thead th small{display:block;color:var(--hall-muted);font:400 11px/1.25 system-ui,sans-serif;margin-top:2px}
