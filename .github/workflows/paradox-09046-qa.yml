@@ -1,0 +1,45 @@
+name: PARADOX S0.90.46 isolated visual QA
+on:
+  push:
+    branches: ['qa/paradox-s09046-arcana']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  arcana-visual:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: xi-verified-candidate
+          run-id: 53129115059
+          github-token: ${{ github.token }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install real browser
+        run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps ${{ matrix.engine }}
+      - name: Verify actual predecessor and ARCANA candidate
+        run: |
+          set -euo pipefail
+          sha256sum -c release.sha256
+          unzip -q release.zip 'site/games/paradox/*' -d qa-release
+          python updates/paradox-09046/change146/upgrade.py qa-release/site/games/paradox
+          python -u updates/paradox-09046/arcana-visual.py --engine ${{ matrix.engine }} --game qa-release/site/games/paradox --out evidence
+          python -u updates/paradox-09044/visual.py --engine ${{ matrix.engine }} --game qa-release/site/games/paradox --out survival-evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: paradox-09046-evidence-${{ matrix.engine }}
+          path: |
+            evidence/
+            survival-evidence/
+          if-no-files-found: error
