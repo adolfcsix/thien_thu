@@ -8,18 +8,20 @@ server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(http.se
 threading.Thread(target=server.serve_forever,daemon=True).start();url=f'http://127.0.0.1:{server.server_port}/'
 key='xi:game:paradox:arcana:a1';results=[]
 def measure(fr):
- return fr.evaluate("""()=>{const r=e=>{const b=e.getBoundingClientRect();return {x:b.x,y:b.y,w:b.width,h:b.height,right:b.right,bottom:b.bottom}};return {viewport:[innerWidth,innerHeight],scroll:document.documentElement.scrollWidth,buttons:[...document.querySelectorAll('.top button,.battlebar button,.endturn button,.intro .actions button,.hero')].filter(e=>e.getClientRects().length).map(e=>({action:e.dataset.action,...r(e)})),images:[...document.images].map(e=>({ok:e.complete&&e.naturalWidth>0,src:e.getAttribute('src')}))}}""")
+ return fr.evaluate("""()=>{const r=e=>{const b=e.getBoundingClientRect();return {x:b.x,y:b.y,w:b.width,h:b.height,right:b.right,bottom:b.bottom}};return {viewport:[innerWidth,innerHeight],scroll:document.documentElement.scrollWidth,buttons:[...document.querySelectorAll('.top button,.battlebar button,.endturn button,.intro .actions button,.hero')].filter(e=>e.getClientRects().length).map(e=>({action:e.dataset.action,...r(e)})),arena:document.querySelector('.arena')?r(document.querySelector('.arena')):null,combat:[...document.querySelectorAll('.combatant .names,.combatant .hp,.combatant .status,.combatant .intent')].map(r),images:[...document.images].map(e=>({ok:e.complete&&e.naturalWidth>0,src:e.getAttribute('src')}))}}""")
 def verify(g):
  w,h=g['viewport'];assert g['scroll']<=w+1,g
  assert all(b['h']>=44 and b['w']>=44 and b['x']>=-1 and b['right']<=w+1 and b['bottom']<=h+2 for b in g['buttons']),g
  assert all(i['ok'] for i in g['images']),g
+ if g['arena']:
+  ar=g['arena'];assert all(b['y']>=ar['y']-1 and b['bottom']<=ar['bottom']+1 for b in g['combat']),g
 def shot(pg,name):pg.screenshot(path=str(out/f'{a.engine}-{name}.png'))
 try:
  with sync_playwright() as pw:
   browser=getattr(pw,a.engine).launch()
   for w,h,touch in [(844,390,True),(640,360,True),(1280,720,False)]:
    ctx=browser.new_context(viewport={'width':w,'height':h},has_touch=touch,device_scale_factor=1)
-   pg=ctx.new_page();errors=[];pg.on('pageerror',lambda e:errors.append(str(e)));pg.set_default_timeout(25000)
+   pg=ctx.new_page();errors=[];pg.on('pageerror',lambda e:(errors.append(str(e)),print('PAGEERROR',str(e),flush=True)));pg.set_default_timeout(25000)
    pg.goto(url,wait_until='domcontentloaded')
    pg.wait_for_function("typeof __integration8919==='function' && pages.every(i=>i.complete&&i.naturalWidth)")
    pg.get_by_role('button',name='Bắt đầu với Tút',exact=True).click()
@@ -34,7 +36,7 @@ try:
    def open_arcana():
     pg.locator('#arcanaMode45').click()
     pg.locator('#modeEnter122').click()
-    pg.wait_for_function('__arcanaHost45().ready')
+    pg.wait_for_function('__arcanaHost45().ready',timeout=22000)
     state=pg.evaluate('__arcanaHost45()');assert state['childCount']==1 and not state['legacyRaf'],state
     fr=pg.locator('#arcanaHost45 iframe').element_handle().content_frame()
     fr.wait_for_function("window.__arcanaDebug&&__arcanaDebug().build==='A0.2'")
@@ -62,7 +64,7 @@ try:
    other=ctx.new_page();other.goto(url+'arcana.html',wait_until='domcontentloaded')
    original=pg.evaluate('(k)=>localStorage.getItem(k)',key)
    other.evaluate("([k,v])=>{const x=JSON.parse(v);x.coins+=1;localStorage.setItem(k,JSON.stringify(x))}",[key,original])
-   fr.wait_for_function("__arcanaDebug().saveIssue==='conflict'");fr.evaluate("document.dispatchEvent(new KeyboardEvent('keydown',{key:'1',bubbles:true}))");assert fr.evaluate('__arcanaDebug().state')==snapshot
+   pg.bring_to_front();fr.wait_for_function("__arcanaDebug().saveIssue==='conflict'");fr.evaluate("document.dispatchEvent(new KeyboardEvent('keydown',{key:'1',bubbles:true}))");assert fr.evaluate('__arcanaDebug().state')==snapshot
    fr.locator('[data-action="reload-save"]').click();fr.locator('[data-action="reload-confirm"]').click();assert fr.evaluate('__arcanaDebug().state.coins')==snapshot['coins']+1
    fr.locator('[data-action="exit"]').click();pg.wait_for_function('!__arcanaHost45().active')
    other.evaluate("(k)=>localStorage.setItem(k,'broken-A0.1')",key);other.close()
