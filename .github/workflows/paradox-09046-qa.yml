@@ -1,4 +1,4 @@
-name: PARADOX S0.90.46 isolated visual QA
+name: PARADOX S0.90.47 isolated visual QA
 on:
   push:
     branches: ['qa/paradox-s09046-arcana']
@@ -32,13 +32,13 @@ jobs:
           set -euo pipefail
           sha256sum -c release.sha256
           unzip -q release.zip 'site/games/paradox/*' -d qa-release
-          python updates/paradox-09046/change146/upgrade.py qa-release/site/games/paradox
-          python -u updates/paradox-09046/arcana-visual.py --engine ${{ matrix.engine }} --game qa-release/site/games/paradox --out evidence
+          python updates/paradox-09047/change146/upgrade.py qa-release/site/games/paradox
+          python -u updates/paradox-09047/arcana-visual.py --engine ${{ matrix.engine }} --game qa-release/site/games/paradox --out evidence
           python -u updates/paradox-09044/visual.py --engine ${{ matrix.engine }} --game qa-release/site/games/paradox --out survival-evidence
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: paradox-09046-evidence-${{ matrix.engine }}
+          name: paradox-09047-evidence-${{ matrix.engine }}
           path: |
             evidence/
             survival-evidence/
