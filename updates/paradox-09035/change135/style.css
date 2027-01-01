@@ -1,0 +1,21 @@
+/* First aid works inside the existing inventory; CSS has no animation or blur. */
+#conditionCare135{display:block;margin:6px 0 2px;min-height:44px;width:100%;background:#1c342c;border:1px solid #a7bd9366;color:#e8e6cc;border-radius:8px;text-align:center;font-weight:650}
+#bagCare135{margin:6px 0 8px;padding:10px;border-radius:9px;border:1px solid #a0b68975;background:#1a3129;display:grid;gap:5px}
+#bagCare135[hidden],#bagDose135[hidden]{display:none!important}
+#bagCare135 strong{font:600 15px/1.2 Georgia,serif;color:#e6e8c9}
+#bagCare135 small,#bagDose135{font-size:12px;line-height:1.45;color:#c8d7c3;overflow-wrap:anywhere}
+#bagCare135 button{min-height:44px;text-align:left;background:#315446;border-color:#b1cc9a75;color:#f2ecda}
+#bagCare135 button:disabled{opacity:.55}
+#bagDose135{border-left:3px solid #97ba91;background:#182f25;padding:7px 9px;border-radius:4px;margin:7px 0}
+#bagDose135[data-ready=false]{border-color:#bd946d;color:#e4cbb0}
+#bagGrid100 button[data-triage135=true]{border-color:#d2dca8;box-shadow:inset 0 0 0 1px #c5d9a4}
+#lobby98 .rolePortrait134{background:radial-gradient(ellipse at 50% 48%,#c6c59935,transparent 65%),linear-gradient(160deg,var(--roleDark134),#14251f)}
+#lobby98 .lobbyChar98[data-character=chip] .rolePortrait134{background:radial-gradient(ellipse at 50% 48%,#bc8fa64a,transparent 65%),linear-gradient(145deg,#493845,#252b2e)}
+#lobby98 .lobbyChar98[aria-pressed=true] .rolePortrait134{border-bottom-color:var(--roleAccent134)}
+#lobby98 .lobbyChar98 .roleBody134 small{align-self:end;justify-self:stretch;text-align:center}
+#lobby98 .roleBody134{grid-template-rows:auto auto 1fr auto}
+#lobby98 .lobbyAside98{background:linear-gradient(150deg,#2d4033,#162720 80%)}
+#lobby98 .lobbyHero98 .lobbyPlay98{background:#d4bb7a;color:#172a22;border-color:#e9d69c;font-weight:750;box-shadow:0 3px 9px #080c0860}
+#lobby98 .lobbyHero98 .lobbyPlay98:disabled{opacity:.6}
+#lobby98 .lobbyHero98 .lobbyPlay98:focus-visible,#bagCare135 button:focus-visible{outline:2px solid #f7e3a8;outline-offset:2px}
+@media(max-height:500px){#bagCare135{padding:7px;gap:3px}#bagCare135 small,#bagDose135{font-size:11px}#lobby98 .roleBody134{grid-template-rows:auto auto auto auto}}
