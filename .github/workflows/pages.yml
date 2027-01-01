@@ -118,6 +118,7 @@ jobs:
           python3 updates/paradox-09041/apply.py release
           python3 updates/paradox-09042/apply.py release
           python3 updates/paradox-09043/apply.py release
+          python3 updates/paradox-09044/apply.py release
           sha256sum release.zip > release.sha256
       - uses: actions/upload-artifact@v4
         with:
@@ -253,7 +254,20 @@ jobs:
         run: |
           python -m pip install playwright
           python -m playwright install --with-deps ${{ matrix.engine }}
+      - name: Fast PARADOX visual regression (host, seven viewports, both characters)
+        run: |
+          set -euo pipefail
+          sha256sum -c release.sha256
+          unzip -q release.zip 'site/games/paradox/*' -d lobby-preview
+          python -u updates/paradox-09044/visual.py --engine ${{ matrix.engine }} --game lobby-preview/site/games/paradox --out lobby-visual
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: paradox-lobby-visual-${{ matrix.engine }}
+          path: lobby-visual/
+          if-no-files-found: warn
       - name: F1.35 actual nine-game release acceptance
+        if: ${{ !cancelled() }}
         run: |
           set -o pipefail
           sha256sum -c release.sha256
@@ -265,13 +279,13 @@ jobs:
           unzip -q baseline-paradox0391.zip -d baseline-paradox0391
           python -u updates/paradox-038/accept.py --engine ${{ matrix.engine }} --site baseline-paradox0391/site 2>&1 | tee -a browser-acceptance.log
           sha256sum -c baseline-f125.sha256
-          python -u updates/feather-162/upgrade.py --engine ${{ matrix.engine }} --site release/site --baseline baseline-f125.zip --hub-version 1.35.29 --paradox-version 0.90.43 2>&1 | tee -a browser-acceptance.log
-      - name: PARADOX S0.90.43 integrated gameplay, lifecycle and offline acceptance
+          python -u updates/feather-162/upgrade.py --engine ${{ matrix.engine }} --site release/site --baseline baseline-f125.zip --hub-version 1.35.30 --paradox-version 0.90.44 2>&1 | tee -a browser-acceptance.log
+      - name: PARADOX S0.90.44 integrated gameplay, lifecycle and offline acceptance
         if: ${{ !cancelled() }}
         run: |
           set -o pipefail
           test -d release/site
-          python -u updates/paradox-09043/accept.py --engine ${{ matrix.engine }} --site release/site 2>&1 | tee -a browser-acceptance.log
+          python -u updates/paradox-09044/accept.py --engine ${{ matrix.engine }} --site release/site 2>&1 | tee -a browser-acceptance.log
       - name: PARADOX S0.90.27 sustained render, skill impact and pause gate
         if: ${{ !cancelled() }}
         run: |
@@ -311,9 +325,9 @@ jobs:
           sha256sum -c release.sha256
           unzip -q release.zip -d release
           python3 release/tools/verify-source.py release
-          python -u updates/paradox-09043/hub-access.py --engine ${{ matrix.engine }} --site release/site --out hub-hotfix-evidence 2>&1 | tee hub-hotfix.log
+          python -u updates/paradox-09044/hub-access.py --engine ${{ matrix.engine }} --site release/site --out hub-hotfix-evidence 2>&1 | tee hub-hotfix.log
           unzip -q baseline-hub1359.zip -d previous-hub
-          python -u updates/paradox-09043/hub-recovery.py --engine ${{ matrix.engine }} --old previous-hub/site --site release/site --out hub-hotfix-evidence 2>&1 | tee -a hub-hotfix.log
+          python -u updates/paradox-09044/hub-recovery.py --engine ${{ matrix.engine }} --old previous-hub/site --site release/site --out hub-hotfix-evidence 2>&1 | tee -a hub-hotfix.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
