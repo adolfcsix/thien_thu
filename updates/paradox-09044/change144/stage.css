@@ -159,3 +159,14 @@
 #lobby98 #lobbyHome98 .lobbyScene29{grid-template-rows:minmax(0,1fr) auto}
 @media(max-width:599px){#lobby98 #lobbyHome98 .lobbyScene29{grid-template-rows:auto auto auto}}
 @media(min-width:1051px) and (min-height:501px){#lobby98 #lobbyHome98 .lobbyAside98{align-self:stretch}}
+/* Last-resort short landscape: retain 44px controls without the bottom row
+   being clipped by a seven-pixel overflow at 640×360. */
+@media(max-height:380px) and (min-width:600px) and (max-width:720px){
+ #lobby98 #lobbyHome98 .lobbyHero98{padding-top:5px;padding-bottom:5px}
+ #lobby98 #lobbyHome98 .lobbyReadout29{padding:2px 7px;gap:1px}
+ #lobby98 #lobbyHome98 .lobbyAssets124{line-height:1.15}
+ #lobby98 #lobbyHome98 .lobbyAside98{padding-top:2px;padding-bottom:2px}
+ #lobby98 #lobbyHome98 .roleBody134{padding-top:2px;padding-bottom:2px}
+ #lobby98 #lobbyHome98 .roleIdentity141{gap:1px 2px}
+ #lobby98 #lobbyHome98 .roleForm134{font-size:9px}
+}

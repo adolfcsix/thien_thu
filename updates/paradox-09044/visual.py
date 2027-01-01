@@ -66,7 +66,7 @@ try:
       for v in g['vitals']:assert inside(v['box'],v['label']) and inside(v['box'],v['value']) and separate(v['label'],v['value']),g
       assert g['ready']['y']>=h-3,g
       if w==640 and h==360:assert g['readout']['bottom']<=h+1,g
-      if w==844 and h==390:assert all(q['bottom']<=h+1 and q['h']>=44 for q in g['quick']),g
+      assert all(q['bottom']<=h+1 and q['h']>=44 for q in g['quick']),g
       assert fr.evaluate('__survival.snapshot()')==snapshot and not fr.evaluate('__survival.metrics().raf'),g
       assert fr.evaluate("()=>['xi:game:paradox:survival','xi:game:paradox:survival-chip'].map(k=>localStorage.getItem(k))")==saves,g
       assert not errors,errors
