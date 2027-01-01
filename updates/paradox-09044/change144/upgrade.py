@@ -18,6 +18,8 @@ readout=s[start+len(' </div>\n '):end]
 assert readout.startswith('<div class="lobbyReadout29">') and readout.endswith('</div>')
 s=s[:start]+'\n'+s[end:]
 one('</div><button id="lobbyProfile124">Hồ sơ kỹ năng</button></div></section></div>','</div><button id="lobbyProfile124">Hồ sơ kỹ năng</button></div></section>\n '+readout+'\n</div></div>')
+one('<div id="lobbyHome98"><div class="lobbyHomeGrid98">','<div id="lobbyHome98"><div class="homeFold144"><div class="lobbyHomeGrid98">')
+one('</div>\n<section id="lobbyReady132"','</div></div>\n<section id="lobbyReady132"')
 one('<h2>Chọn nhân vật</h2><span>Bản lưu riêng</span>','<h2>Nhân vật</h2><span>Bản lưu riêng</span>')
 end=s.index('</style>',s.index('<style id="lobbyLayout140">'))
 s=s[:end]+(here/'stage.css').read_text()+s[end:]

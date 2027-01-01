@@ -113,3 +113,45 @@
  #lobby98 #lobbyHome98 .lobbyAside98 .lobbyChar98 .roleBody134 small{grid-column:1;grid-row:4;justify-self:start}
  #lobby98 #lobbyHome98 .roleStats134 span{font-size:10px;white-space:normal}
 }
+/* The initial screen is a deliberate fold; readiness opens by its existing
+   shortcut or scrolling, not a partially visible dashboard card. */
+#lobby98 #lobbyHome98 .homeFold144{display:flex;flex-direction:column;min-height:max(0px,calc(100dvh - var(--hall-head) - var(--hall-gap) - var(--hall-pad)));gap:var(--hall-gap)}
+#lobby98 #lobbyHome98 .lobbyHomeGrid98{display:flex;flex:1;min-height:0}
+#lobby98 #lobbyHome98 .lobbyScene29{flex:1;width:100%;min-width:0}
+#lobby98 #lobbyHome98 .lobbyLinks98{margin-top:0;flex:none}
+#lobby98 #lobbyHome98 .lobbyLinks98>button .lobbyLinkHint29{display:none}
+#lobby98 #lobbyHome98 .lobbyLinks98>button small{margin:0}
+#lobby98 #lobbyHome98 .lobbyLinks98>button,#lobby98 #lobbyHome98 #lobbyReadyJump132{min-height:60px}
+#lobby98 #lobbyHome98 .lobbyLinks98>button .lobbyJourneyMeta29{gap:4px}
+#lobby98 #lobbyHome98 .lobbyLinks98>button .entryIcon137{background:transparent;color:#f0d49a}
+#lobby98 #lobbyHome98 .lobbyLinks98>button::after{font-size:17px}
+#lobby98 #lobbyHome98 .lobbyStat124 strong{overflow-wrap:anywhere;white-space:normal;min-width:0}
+@media(min-width:1051px) and (min-height:501px){
+ #lobby98 #lobbyHome98 .rolePortrait134{height:clamp(142px,35vh,280px)}
+}
+@media(max-height:500px) and (min-width:721px){
+ #lobby98 #lobbyHome98 .rolePortrait134{height:clamp(84px,26vh,119px)}
+ #lobby98 #lobbyHome98 .lobbyLinks98>button,#lobby98 #lobbyHome98 #lobbyReadyJump132{min-height:48px}
+}
+@media(max-height:500px) and (min-width:600px) and (max-width:720px){
+ #lobby98{--hall-head:49px;--hall-pad:7px;--hall-gap:5px}
+ #lobby98 .lobbyHead98{grid-template-areas:"brand nav actions";grid-template-columns:auto minmax(0,1fr) auto;gap:3px;padding:2px 0}
+ #lobby98 .lobbyBrand98 strong{font-size:16px;letter-spacing:.03em}
+ #lobby98 .lobbyBrand98 small{font-size:9px;letter-spacing:0}
+ #lobby98 .lobbyHead98 nav{max-width:none;gap:1px}
+ #lobby98 .lobbyHead98 nav button{font-size:10px;padding:2px 1px}
+ #lobby98 .lobbyUtilities29{gap:2px}
+ #lobby98 .lobbyUtilities29 button{font-size:10px;padding:3px 4px}
+ #lobby98 #lobbyHome98 .lobbyAside98{padding:3px 4px 3px 2px;gap:2px 4px}
+ #lobby98 #lobbyHome98 .lobbyProfile124 strong{font-size:9px}
+ #lobby98 #lobbyHome98 .rosterHead122 span{font-size:9px}
+ #lobby98 #lobbyHome98 .rolePortrait134{height:clamp(76px,22vh,100px)}
+ #lobby98 #lobbyHome98 .roleBody134{padding:3px 4px;gap:2px 3px}
+ #lobby98 #lobbyHome98 .lobbyAside98 .lobbyChar98 .roleBody134 em{font-size:10px}
+ #lobby98 #lobbyHome98 .lobbyReadout29{grid-template-columns:minmax(0,1fr);gap:3px;padding:4px 7px}
+ #lobby98 #lobbyHome98 .lobbyStat124{grid-template-columns:minmax(0,1fr) auto}
+ #lobby98 #lobbyHome98 .lobbyAssets124{font-size:10px}
+ #lobby98 #lobbyHome98 .lobbyLinks98>button,#lobby98 #lobbyHome98 #lobbyReadyJump132{min-height:44px;padding:4px 12px 4px 5px;gap:2px;justify-content:center}
+ #lobby98 #lobbyHome98 .lobbyLinks98>button>strong,#lobby98 #lobbyHome98 .lobbyLinks98>button>small,#lobby98 #lobbyHome98 .lobbyLinks98>button .lobbyJourneyMeta29{display:none}
+ #lobby98 #lobbyHome98 .lobbyLinks98>button .lobbyLinkTitle29{font-size:11px}
+}

@@ -17,7 +17,8 @@ measure="""()=>{
  return {vw:innerWidth,vh:innerHeight,scroll:root.scrollWidth,client:root.clientWidth,stage:r(q('.lobbyScene29')),hero:r(q('.lobbyHero98')),cast:r(q('.lobbyAside98')),readout:r(q('.lobbyReadout29')),
   cta:r(q('#lobbyPlay98')),routes:[...q('.worldRoutes142').children].map(r),quick:[...q('.lobbyLinks98').children].map(r),
   cards:[...q('#lobbyCharacters98').children].map(e=>({box:r(e),portrait:r(e.querySelector('.rolePortrait134')),img:r(e.querySelector('img')),identity:r(e.querySelector('.roleIdentity141')),status:r(e.querySelector('.roleBody134 small'))})),
-  active:q('#lobbyCharacters98 [aria-pressed=true]').dataset.character};
+  vitals:[...q('.lobbyStats124').children].map(e=>{let a=e.querySelector('strong'),b=e.querySelector('b');const textRect=e=>{const range=document.createRange();range.selectNodeContents(e);const x=range.getBoundingClientRect();return {x:x.x,y:x.y,w:x.width,h:x.height,right:x.right,bottom:x.bottom}};return {box:r(e),label:textRect(a),value:textRect(b)}}),
+  ready:r(q('#lobbyReady132')),active:q('#lobbyCharacters98 [aria-pressed=true]').dataset.character};
 }"""
 def inside(outer,i,tol=2):
  return i['x']>=outer['x']-tol and i['right']<=outer['right']+tol and i['y']>=outer['y']-tol and i['bottom']<=outer['bottom']+tol
@@ -62,6 +63,9 @@ try:
        assert inside(g['cast'],c['box']) and inside(c['portrait'],c['img']) and separate(c['identity'],c['status']),g
        assert c['img']['h']>=75 if h<=500 else c['img']['h']>=140,g
       assert separate(g['cards'][0]['box'],g['cards'][1]['box']),g
+      for v in g['vitals']:assert inside(v['box'],v['label']) and inside(v['box'],v['value']) and separate(v['label'],v['value']),g
+      assert g['ready']['y']>=h-3,g
+      if w==640 and h==360:assert g['readout']['bottom']<=h+1,g
       if w==844 and h==390:assert all(q['bottom']<=h+1 and q['h']>=44 for q in g['quick']),g
       assert fr.evaluate('__survival.snapshot()')==snapshot and not fr.evaluate('__survival.metrics().raf'),g
       assert fr.evaluate("()=>['xi:game:paradox:survival','xi:game:paradox:survival-chip'].map(k=>localStorage.getItem(k))")==saves,g
