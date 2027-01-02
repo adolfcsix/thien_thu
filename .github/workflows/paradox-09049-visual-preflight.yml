@@ -1,0 +1,49 @@
+name: PARADOX S0.90.49 isolated visual preflight
+on:
+  push:
+    branches: ['qa/paradox-s09049-visual']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  visual:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: xi-verified-candidate
+          run-id: 53154310762
+          github-token: ${{ github.token }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          set -euo pipefail
+          sha256sum -c release.sha256
+          unzip -q release.zip 'site/games/paradox/*' -d preview
+          python - <<'PY'
+          from pathlib import Path
+          import json,hashlib,shutil
+          p=Path('updates/paradox-09049/payload')
+          g=Path('preview/site/games/paradox')
+          assert hashlib.sha256((g/'arcana.html').read_bytes()).hexdigest()=='d873ff11ac0aadb62338eabcd68be094e652b639d70d72d0134a9d3df7e23d0f'
+          for k,v in json.loads((p.parent/'payload-sha256.json').read_text()).items():
+           assert hashlib.sha256((p/k).read_bytes()).hexdigest()==v
+           shutil.copyfile(p/k,g/k)
+          PY
+          python -m pip install playwright
+          python -m playwright install --with-deps ${{ matrix.engine }}
+      - name: ARCANA interactive layout, lifecycle and data retention
+        run: python -u updates/paradox-09049/arcana-visual.py --engine ${{ matrix.engine }} --game preview/site/games/paradox --out evidence
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: paradox-09049-qa-${{ matrix.engine }}
+          path: evidence/
+          if-no-files-found: error
