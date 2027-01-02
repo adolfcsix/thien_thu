@@ -82,6 +82,19 @@
  .battle .piles button{min-width:44px;min-height:44px;padding:2px;font-size:10px}
  .battle .piles button:last-child{grid-column:auto}
 }
+
+@media(max-height:380px) and (min-width:600px){
+ .lobby{padding:4px 7px;gap:8px}
+ .lobby .roster{padding:5px;gap:3px;align-content:center}
+ .lobby .heroes{gap:7px}
+ .lobby .hero{min-height:88px;padding:3px;grid-template-rows:auto auto auto;align-content:center;gap:2px}
+ .lobby .hero img{height:34px}
+ .lobby .hero strong{font-size:12px}
+ .lobby .hero small{line-height:1.2;font-size:10px}
+ .lobby .roster .note{padding:3px;font-size:10px;line-height:1.2}
+ .lobby .difficulty{gap:2px}
+ .lobby .difficulty-row button{padding:3px;min-height:44px}
+}
 </style></head><body><main id="app" class="screen" aria-live="off"></main><div id="modal" hidden class="overlay" role="dialog" aria-modal="true"></div>
 <script>
 (()=>{
