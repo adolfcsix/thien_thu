@@ -66,8 +66,25 @@
 @media(max-height:430px) and (min-width:600px){
  .lobby{padding:7px;gap:8px}.intro{padding:9px;gap:6px}.roster{padding:6px;gap:4px}.roster h2{font-size:15px}.hero{min-height:88px;padding:4px;gap:3px}.hero img{height:42px}.hero small{font-size:10px}.difficulty{gap:3px}.difficulty-row{gap:4px}.lobby-actions{gap:4px}.lobby-actions button{min-height:44px;padding:5px;font-size:12px}.roster .note{font-size:10px;padding:4px}.top .tools button{padding:4px 8px}.battle-actions button{min-width:44px}
 }
+
+@media(max-height:500px) and (min-width:600px){
+ .battlebar{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:4px;align-items:center;padding:2px 8px}
+ .battlebar .chain{min-height:44px;min-width:44px;padding:4px}
+ .battlebar .chain b{display:none}
+ .battlebar .focus{min-width:0;max-width:142px;flex-wrap:wrap;gap:3px}
+ .battlebar .polarity{white-space:normal;min-width:0;overflow-wrap:anywhere;line-height:1.15}
+ .battlebar .battle-actions{display:flex;gap:4px;margin:0;white-space:nowrap}
+ .battlebar .battle-actions button{min-height:44px;min-width:44px;padding:4px 6px}
+ .battle .hand{grid-template-columns:minmax(0,1fr) 150px;gap:6px;padding:4px 7px}
+ .battle .endturn{gap:4px;align-content:center}
+ .battle .endturn .primary{min-height:44px}
+ .battle .piles{grid-template-columns:repeat(3,minmax(44px,1fr));gap:3px}
+ .battle .piles button{min-width:44px;min-height:44px;padding:2px;font-size:10px}
+ .battle .piles button:last-child{grid-column:auto}
+}
 </style></head><body><main id="app" class="screen" aria-live="off"></main><div id="modal" hidden class="overlay" role="dialog" aria-modal="true"></div>
 <script>
+(()=>{
 'use strict';
 const ART={};
 const art=name=>ART[name]||'arcana-assets/'+name+'.webp';
@@ -400,4 +417,5 @@ document.addEventListener('click',e=>{if(blocked())return;const b=e.target.close
 document.addEventListener('keydown',e=>{if(blocked()||saveIssue==='conflict')return;if(!modal.hidden&&e.key==='Tab'){const buttons=[...modal.querySelectorAll('button:not(:disabled)')],first=buttons[0],last=buttons.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus()}return}if(e.repeat||e.altKey||e.ctrlKey||e.metaKey)return;if(e.key==='Escape'){if(!modal.hidden)hideModal();else if(screen==='run'){screen='lobby';save();render()}else exit();return}if(!modal.hidden||screen!=='run'||run?.phase!=='combat'||['INPUT','TEXTAREA'].includes(document.activeElement?.tagName))return;if(/^[1-9]$/.test(e.key)){e.preventDefault();play(+e.key-1)}else if(e.code==='Space'&&document.activeElement?.tagName!=='BUTTON'){e.preventDefault();endTurn()}});
 window.addEventListener('storage',e=>{if((e.key===SAVE||e.key===null)&&e.newValue!==lastSavedRaw){saveOK=false;saveIssue='conflict';toast='Có thay đổi bản lưu từ tab khác. Hãy tải lại để lấy bản mới.';render()}});load();profile=readProfile();if(run?.phase==='end'&&saveOK)recordResult();render();if(window.parent!==window)window.parent.postMessage({type:'paradox:arcana:ready',session:window.name},location.protocol==='file:'?'*':location.origin);
 window.__arcanaDebug=()=>({build:BUILD,screen,selected,difficulty,saveOK,saveIssue,profile:JSON.parse(JSON.stringify(profile)),state:run?JSON.parse(JSON.stringify(run)):null});
+})();
 </script></body></html>
